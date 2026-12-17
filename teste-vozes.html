@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2"><title>Teste de vozes offline</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6f2;--card:#fff;--ink:#24232b;--muted:#777482;--line:#e7e4ec;--accent:#5948d8;--soft:#efedff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px 16px 56px}
+h1{font:600 clamp(26px,5vw,38px)/1.15 Georgia,serif;margin:8px 0}h2{font:600 22px Georgia,serif;margin:0}p{margin:8px 0;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:30px;padding:6px 11px;font-size:12px;color:var(--muted)}
+.intro{margin:18px 0 20px}.panel,.engine{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 6px}select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;color:var(--ink);width:100%;min-height:44px}
+textarea{resize:vertical;min-height:112px;line-height:1.6}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{cursor:pointer;font-weight:600}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.engine-head p{font-size:13px}
+.status{font-size:13px;color:var(--muted);margin:10px 0;min-height:20px}progress{width:100%;height:8px;accent-color:var(--accent)}audio{width:100%;margin-top:10px}
+.small{font-size:12px;color:var(--muted)}.note{background:var(--soft);padding:12px;border-radius:12px;font-size:13px;margin-top:12px}
+.engine-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:520px){main{padding:18px 12px 40px}.row{grid-template-columns:1fr}.engine{padding:14px}}
+</style></head><body><main>
+<div class="top"><span class="pill">Laboratório de áudio · processamento local</span><span class="pill" id="network">Verificando conexão…</span></div>
+<h1>Teste de vozes</h1><p class="intro">Compare os mecanismos usando exatamente o mesmo trecho. O texto é processado no seu aparelho; não é enviado para uma API de voz.</p>
+<section class="panel">
+<div class="row"><div><label for="lang">Idioma do trecho</label><select id="lang"><option value="pt">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></div>
+<div><label for="speed">Velocidade</label><select id="speed"><option value="1">Normal</option><option value="0.9">Um pouco mais lento</option><option value="1.1">Um pouco mais rápido</option></select></div></div>
+<label for="sample">Trecho para testar (pode editar)</label><textarea id="sample"></textarea>
+<p class="small">Use o mesmo texto nos três mecanismos para comparar pronúncia, ritmo e naturalidade.</p></section>
+<section class="engine">
+<div class="engine-head"><div><h2>1. Piper</h2><p>O mecanismo que já está no leitor. Modelos de voz separados por idioma.</p></div><span class="pill">Offline</span></div>
+<label for="piperVoice">Voz</label><select id="piperVoice"></select>
+<div class="engine-actions"><button id="piperPrepare">Baixar / preparar voz</button><button class="primary" id="piperSpeak">Gerar áudio</button></div>
+<div class="status" id="piperStatus">A voz precisa ser preparada antes do primeiro teste.</div><progress id="piperProgress" max="100" value="0" hidden></progress><audio id="piperAudio" controls hidden></audio></section>
+<section class="engine">
+<div class="engine-head"><div><h2>2. Kokoro</h2><p>Modelo neural aberto, com várias vozes femininas e masculinas.</p></div><span class="pill">Apache 2.0</span></div>
+<label for="kokoroVoice">Voz</label><select id="kokoroVoice"></select>
+<div class="engine-actions"><button id="kokoroPrepare">Baixar / preparar modelo</button><button class="primary" id="kokoroSpeak">Gerar áudio</button></div>
+<div class="status" id="kokoroStatus">Pesos quantizados: cerca de 90 MB, além dos arquivos auxiliares.</div><progress id="kokoroProgress" max="100" value="0" hidden></progress><audio id="kokoroAudio" controls hidden></audio></section>
+<section class="engine">
+<div class="engine-head"><div><h2>3. Phonon</h2><p>Modelo multilíngue compacto, executado no próprio navegador.</p></div><span class="pill">CC BY-NC 4.0</span></div>
+<div class="note">Este teste usa a voz padrão incluída no modelo. A licença permite uso não comercial; não é a opção indicada se o leitor for usado comercialmente.</div>
+<div class="engine-actions" style="margin-top:12px"><button id="phononPrepare">Baixar / preparar modelo</button><button class="primary" id="phononSpeak">Gerar áudio</button></div>
+<div class="status" id="phononStatus">Pesos quantizados: cerca de 75 MB, além dos arquivos auxiliares.</div><progress id="phononProgress" max="100" value="0" hidden></progress><audio id="phononAudio" controls hidden></audio></section>
+<p class="small">Depois do primeiro carregamento, os pesos dos modelos são mantidos no armazenamento/cache do navegador. Para testar sem internet, prepare o modelo enquanto estiver conectado e depois recarregue esta página offline. O funcionamento offline completo também depende de o navegador manter os arquivos do aplicativo e do runtime.</p>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const samples={
+pt:"Às vezes, a melhor maneira de avançar é parar por um instante, respirar fundo e observar o caminho que já percorremos. Cada página traz uma nova ideia, e cada ideia pode abrir uma porta.",
+en:"Sometimes, the best way to move forward is to pause for a moment, take a deep breath, and notice how far we have come. Every page brings a new idea, and every idea can open a door.",
+es:"A veces, la mejor manera de avanzar es detenerse un momento, respirar profundamente y observar el camino que ya hemos recorrido. Cada página trae una nueva idea, y cada idea puede abrir una puerta."
+};
+const voices={
+pt:{piper:[["pt_BR-faber-medium","Faber · masculina"],["pt_BR-edresson-low","Edresson · masculina"]],kokoro:[["pf_dora","Dora · feminina"],["pm_alex","Alex · masculina"],["pm_santa","Santa · masculina"]]},
+en:{piper:[["en_US-hfc_female-medium","HFC · feminina"],["en_US-amy-medium","Amy · feminina"],["en_US-lessac-high","Lessac · feminina"],["en_US-ryan-medium","Ryan · masculina"]],kokoro:[["af_heart","Heart · feminina (EUA)"],["af_bella","Bella · feminina (EUA)"],["am_michael","Michael · masculina (EUA)"],["bf_emma","Emma · feminina (Reino Unido)"],["bm_george","George · masculina (Reino Unido)"]]},
+es:{piper:[["es_ES-davefx-medium","Davefx · masculina (Espanha)"],["es_ES-sharvard-medium","Sharvard · masculina (Espanha)"],["es_MX-claude-high","Claude · masculina (México)"]],kokoro:[["ef_dora","Dora · feminina"],["em_alex","Alex · masculina"],["em_santa","Santa · masculina"]]}
+};
+let piperWorker,requestId=0,pending=new Map(),kokoro,phonon,urls={};
+function status(id,msg){$(id).textContent=msg}
+function setAudio(id,blob){if(urls[id])URL.revokeObjectURL(urls[id]);urls[id]=URL.createObjectURL(blob);const a=$(id);a.src=urls[id];a.hidden=false}
+function updateNetwork(){$("network").textContent=navigator.onLine?"Conectado":"Offline"}
+addEventListener("online",updateNetwork);addEventListener("offline",updateNetwork);updateNetwork();
+function fillVoices(){const lang=$("lang").value;for(const engine of ["piper","kokoro"]){const sel=$(engine+"Voice");sel.replaceChildren(...voices[lang][engine].map(([v,n])=>{const o=document.createElement("option");o.value=v;o.textContent=n;return o}))}$("sample").value=samples[lang]}
+$("lang").onchange=()=>{fillVoices();if(phonon){phonon.dispose?.();phonon=null;status("phononStatus","Idioma alterado. Prepare o modelo novamente.")}};fillVoices();
+navigator.storage?.persist?.().catch(()=>{});
+function worker(){if(piperWorker)return piperWorker;piperWorker=new Worker("./voz.js",{type:"module"});piperWorker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if("pct" in data){p.progress(data.pct);return}pending.delete(data.id);data.erro?p.reject(Error(data.erro)):p.resolve(data.ok)};piperWorker.onerror=()=>{for(const p of pending.values())p.reject(Error("Falha ao iniciar o worker Piper."));pending.clear();piperWorker=null};return piperWorker}
+function piperCall(data,onProgress=()=>{}){const w=worker(),id=++requestId;return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject,progress:onProgress});w.postMessage({...data,id})})}
+$("piperPrepare").onclick=async()=>{const b=$("piperPrepare"),voice=$("piperVoice").value;b.disabled=true;status("piperStatus","Baixando os arquivos da voz…");try{await piperCall({baixar:true,voz:voice},p=>status("piperStatus",p?"Baixando modelo: "+p+"%":"Baixando modelo…"));status("piperStatus","Voz preparada e armazenada neste navegador.")}catch(e){status("piperStatus","Não foi possível preparar a voz: "+e.message)}finally{b.disabled=false}};
+$("piperSpeak").onclick=async()=>{const b=$("piperSpeak");b.disabled=true;status("piperStatus","Gerando áudio no aparelho…");try{const blob=await piperCall({texto:$("sample").value,voz:$("piperVoice").value});setAudio("piperAudio",blob);status("piperStatus","Áudio gerado localmente.")}catch(e){status("piperStatus","Erro: "+e.message)}finally{b.disabled=false}};
+async function loadKokoro(){if(kokoro)return kokoro;status("kokoroStatus","Carregando biblioteca e pesos do modelo…");const mod=await import("https://esm.sh/kokoro-js@1.2.1?bundle");kokoro=await mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX",{dtype:"q8",device:"wasm",progress_callback:x=>{const p=x?.progress??(x?.loaded&&x?.total?x.loaded/x.total*100:0);status("kokoroStatus",x?.file?"Carregando "+x.file+(p?" · "+Math.round(p)+"%":""):"Carregando modelo…")}});status("kokoroStatus","Modelo Kokoro pronto. Pesos armazenados no cache do navegador.");return kokoro}
+$("kokoroPrepare").onclick=async()=>{const b=$("kokoroPrepare");b.disabled=true;try{await loadKokoro()}catch(e){status("kokoroStatus","Falha ao carregar Kokoro: "+e.message)}finally{b.disabled=false}};
+$("kokoroSpeak").onclick=async()=>{const b=$("kokoroSpeak");b.disabled=true;try{const t=await loadKokoro();status("kokoroStatus","Sintetizando no aparelho…");const out=await t.generate($("sample").value,{voice:$("kokoroVoice").value,speed:Number($("speed").value)});setAudio("kokoroAudio",out.toBlob());status("kokoroStatus","Áudio gerado localmente.")}catch(e){status("kokoroStatus","Erro no Kokoro: "+e.message)}finally{b.disabled=false}};
+async function loadPhonon(){if(phonon)return phonon;status("phononStatus","Carregando biblioteca e modelo multilíngue…");const mod=await import("https://esm.sh/phonon-tts@0.9.0?bundle");phonon=await mod.PhononTTS.load({lang:$("lang").value,model:"hf://ldenoue/phonon-40m-multilingual",quant:"q8",device:"cpu",cache:true,onProgress:x=>{const p=x?.total?x.loaded/x.total*100:0;status("phononStatus","Carregando "+(x?.file||"modelo")+(p?" · "+Math.round(p)+"%":"")+(x?.cached?" · cache":""))}});status("phononStatus","Modelo Phonon pronto. Arquivos armazenados no cache.");return phonon}
+$("phononPrepare").onclick=async()=>{const b=$("phononPrepare");b.disabled=true;try{await loadPhonon()}catch(e){status("phononStatus","Falha ao carregar Phonon: "+e.message)}finally{b.disabled=false}};
+$("phononSpeak").onclick=async()=>{const b=$("phononSpeak");b.disabled=true;try{const t=await loadPhonon();status("phononStatus","Sintetizando no aparelho…");const wav=await t.synthWav($("sample").value);setAudio("phononAudio",wav);status("phononStatus","Áudio gerado localmente.")}catch(e){status("phononStatus","Erro no Phonon: "+e.message)}finally{b.disabled=false}};
+</script></body></html>
