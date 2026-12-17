@@ -6,7 +6,11 @@ const rede=self.fetch.bind(self);
 const extras={
   'pt_BR-jeff-medium':'pt/pt_BR/jeff/medium/pt_BR-jeff-medium.onnx',
   'pt_BR-helena-medium':'pt/pt_BR/helena/medium/pt_BR-helena-medium.onnx',
-  'pt_BR-dii-medium':'pt/pt_BR/dii/medium/pt_BR-dii-medium.onnx'
+  'pt_BR-dii-medium':'pt/pt_BR/dii/medium/pt_BR-dii-medium.onnx',
+  'es_ES-victor-medium':'es/es_ES/victor/medium/es_ES-victor-medium.onnx',
+  'es_ES-creador-medium':'es/es_ES/creador/medium/es_ES-creador-medium.onnx',
+  'es_ES-alba-medium':'es/es_ES/alba/medium/es_ES-alba-medium.onnx',
+  'es_AR-daniela-medium':'es/es_AR/daniela/medium/es_AR-daniela-medium.onnx'
 };
 Object.assign(tts.PATH_MAP,extras);
 
@@ -16,7 +20,15 @@ const remote={
   'pt_BR-helena-medium.onnx':'https://huggingface.co/brunodbarros/piper-tts-pt_BR-helena-medium/resolve/main/pt_BR-helena-medium.onnx',
   'pt_BR-helena-medium.onnx.json':'https://huggingface.co/brunodbarros/piper-tts-pt_BR-helena-medium/resolve/main/pt_BR-helena-medium.onnx.json',
   'pt_BR-dii-medium.onnx':'https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx',
-  'pt_BR-dii-medium.onnx.json':'https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx.json'
+  'pt_BR-dii-medium.onnx.json':'https://huggingface.co/Phoonnx/pipertts_pt-BR_dii/resolve/main/dii_pt-BR.onnx.json',
+  'es_ES-victor-medium.onnx':'https://huggingface.co/Dancenteno/piper-es-victor/resolve/main/es_ES-victor-mejor_mos-medium.onnx',
+  'es_ES-victor-medium.onnx.json':'https://huggingface.co/Dancenteno/piper-es-victor/resolve/main/es_ES-victor-mejor_mos-medium.onnx.json',
+  'es_ES-creador-medium.onnx':'https://huggingface.co/Dancenteno/voz-creador-piper/resolve/main/es_ES-creador-mejor_mos-medium.onnx',
+  'es_ES-creador-medium.onnx.json':'https://huggingface.co/Dancenteno/voz-creador-piper/resolve/main/es_ES-creador-mejor_mos-medium.onnx.json',
+  'es_ES-alba-medium.onnx':'https://huggingface.co/Dancenteno/voz-alba-piper/resolve/main/es_ES-alba-mejor_mos-medium.onnx',
+  'es_ES-alba-medium.onnx.json':'https://huggingface.co/Dancenteno/voz-alba-piper/resolve/main/es_ES-alba-mejor_mos-medium.onnx.json',
+  'es_AR-daniela-medium.onnx':'https://huggingface.co/Dancenteno/voz-daniela-piper/resolve/main/es_AR-daniela-mejor_mos-medium.onnx',
+  'es_AR-daniela-medium.onnx.json':'https://huggingface.co/Dancenteno/voz-daniela-piper/resolve/main/es_AR-daniela-mejor_mos-medium.onnx.json'
 };
 
 self.fetch=async(u,o)=>{
