@@ -1,0 +1,120 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f1e3"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><title>Meu Leitor</title>
+<style>
+:root{--bg:#f7f1e3;--ink:#222;--soft:#77705f;--line:#e2dac6;--fala:#6fd6ee;--marca:#ffe27a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#17191a;--ink:#e8e4da;--soft:#9b968a;--line:#33363a;--fala:#155e70;--marca:#6b5a10;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select,.imp{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:22px;padding:10px 14px;cursor:pointer}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+h1{font-size:18px;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+main{flex:1;overflow:auto;padding:8px 20px}
+#texto{font-size:19px;line-height:1.75;max-width:40em;margin:auto}
+#texto span{cursor:pointer;border-radius:4px}
+#texto span.m{background:var(--marca)}
+#texto span.f{background:var(--fala)}
+#texto span.n{text-decoration:underline dotted}
+.item{display:flex;gap:8px;margin:10px 0}.item button:first-child{flex:1;text-align:left;border-radius:12px}
+progress{width:calc(100% - 40px);margin:0 20px;height:8px;accent-color:var(--ink)}
+#play{font-size:24px;width:68px;height:68px;border-radius:50%;background:var(--ink);color:var(--bg)}
+select{max-width:55%;background:var(--bg)}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(94%,440px);margin:auto auto 12px}
+textarea{width:100%;height:90px;font:inherit;background:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px}
+dialog div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style></head><body>
+<header><button id="voltar" aria-label="Voltar à estante" hidden>‹</button><h1 id="titulo">Minha estante</h1>
+<button id="verMarcas" hidden>Marcações</button><label class="imp" id="imp">Importar PDF<input id="arq" type="file" accept="application/pdf" hidden></label></header>
+<main><div id="texto"></div></main>
+<section id="player" hidden>
+<nav><button id="pAnt" aria-label="Página anterior">‹</button><span id="pag"></span><button id="pProx" aria-label="Próxima página">›</button></nav>
+<progress id="prog"></progress>
+<nav><button id="ant">Frase anterior</button><button id="play" aria-label="Ouvir ou pausar">▶</button><button id="prox">Próxima frase</button></nav>
+<nav><select id="voz" aria-label="Voz"></select><button id="vel">1x</button></nav></section>
+<dialog id="dlg"><textarea id="nota" placeholder="Sua anotação"></textarea>
+<div><button id="ouvir">Ouvir daqui</button><button id="salvar">Marcar e salvar</button><button id="tirar">Remover marcação</button><button id="fechar">Fechar</button></div></dialog>
+<script type="module">
+import * as pdfjs from './pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
+const $=id=>document.getElementById(id);
+let livro,i=0,pg=1,tocando=false,vez=0,sel=0,vel=1;
+const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',1);r.onupgradeneeded=()=>r.result.createObjectStore('livros',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const op=(modo,f)=>new Promise((ok,no)=>{const t=db.transaction('livros',modo),r=f(t.objectStore('livros'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)});
+const salvar=()=>op('readwrite',s=>s.put(livro));
+const el=(tag,txt,fn)=>{const e=document.createElement(tag);e.textContent=txt;if(fn)e.onclick=fn;return e};
+
+async function estante(){
+ parar();livro=null;$('titulo').textContent='Minha estante';
+ $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=true;$('imp').hidden=false;
+ const todos=await op('readonly',s=>s.getAll());
+ $('texto').replaceChildren(...todos.map(l=>{const d=el('div','');d.className='item';
+  d.append(el('button',l.titulo,()=>abrir(l)),el('button','Excluir',async()=>{if(confirm('Excluir este livro e suas anotações?')){await op('readwrite',s=>s.delete(l.id));estante()}}));return d}));
+ if(!todos.length)$('texto').textContent='Sua estante está vazia. Toque em “Importar PDF” para começar.';
+}
+$('arq').onchange=async e=>{
+ const a=e.target.files[0];if(!a)return;e.target.value='';
+ try{
+  const doc=await pdfjs.getDocument({data:await a.arrayBuffer(),isEvalSupported:false}).promise,frases=[];
+  const seg=new Intl.Segmenter('pt-BR',{granularity:'sentence'});
+  for(let p=1;p<=doc.numPages;p++){
+   $('titulo').textContent=`Importando ${p} de ${doc.numPages}`;
+   const c=await(await doc.getPage(p)).getTextContent();
+   const t=c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('').replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/\s+/g,' ');
+   for(const s of seg.segment(t))if(s.segment.trim())frases.push({p,t:s.segment.trim()});
+  }
+  if(!frases.length){alert('Este PDF não tem texto (parece escaneado).');return estante()}
+  livro={id:Date.now(),titulo:a.name.replace(/\.pdf$/i,''),frases,paginas:doc.numPages,pos:0,marcas:{}};
+  await salvar();navigator.storage?.persist?.();abrir(livro);
+ }catch(err){alert('Não consegui importar: '+err.message);estante()}
+};
+function abrir(l){
+ livro=l;i=l.pos;pg=l.frases[i].p;$('titulo').textContent=l.titulo;
+ $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=false;$('imp').hidden=true;mostrar();
+}
+function mostrar(){
+ const spans=[];
+ livro.frases.forEach((f,n)=>{if(f.p!==pg)return;const s=el('span',f.t,()=>{sel=n;$('nota').value=livro.marcas[n]?.nota||'';$('dlg').showModal()});
+  const m=livro.marcas[n];s.className=[m&&'m',m?.nota&&'n',n===i&&'f'].filter(Boolean).join(' ');spans.push(s,' ')});
+ $('texto').replaceChildren(...spans);
+ if(!spans.length)$('texto').textContent='Página sem texto.';
+ $('pag').textContent=`${pg} de ${livro.paginas}`;$('prog').max=livro.frases.length;$('prog').value=i+1;
+ $('texto').querySelector('.f')?.scrollIntoView({block:'center'});
+}
+function ir(n){i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;salvar();mostrar();if(tocando)falar()}
+function falar(){
+ const v=++vez;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(livro.frases[i].t);
+ u.voice=speechSynthesis.getVoices().find(x=>x.voiceURI===$('voz').value)||null;u.lang=u.voice?.lang||'pt-BR';u.rate=vel;
+ u.onend=()=>{if(v!==vez)return;i<livro.frases.length-1?ir(i+1):parar()};
+ u.onerror=()=>{if(v===vez)parar()};
+ speechSynthesis.speak(u);
+}
+function tocar(){tocando=true;$('play').textContent='❚❚';falar()}
+function parar(){tocando=false;vez++;speechSynthesis.cancel();$('play').textContent='▶'}
+function vozes(){
+ const atual=$('voz').value||localStorage.voz;
+ const nota=v=>(/natural|neural/i.test(v.name)?2:0)+(v.lang.replace('_','-')==='pt-BR'?1:0);
+ $('voz').replaceChildren(...speechSynthesis.getVoices().filter(v=>v.lang.startsWith('pt')).sort((a,b)=>nota(b)-nota(a)).map(v=>new Option(v.name+(v.localService?' (offline)':' (online)'),v.voiceURI)));
+ if([...$('voz').options].some(o=>o.value===atual))$('voz').value=atual;
+}
+speechSynthesis.onvoiceschanged=vozes;vozes();
+$('voz').onchange=()=>{localStorage.voz=$('voz').value;if(tocando)falar()};
+$('play').onclick=()=>tocando?parar():tocar();
+$('ant').onclick=()=>ir(i-1);$('prox').onclick=()=>ir(i+1);
+const pagina=d=>{let n=d>0?livro.frases.findIndex(f=>f.p>pg):livro.frases.findLastIndex(f=>f.p<pg);if(n<0)return;const p=livro.frases[n].p;ir(livro.frases.findIndex(f=>f.p===p))};
+$('pAnt').onclick=()=>pagina(-1);$('pProx').onclick=()=>pagina(1);
+$('vel').onclick=()=>{const l=[1,1.25,1.5,2,.75];vel=l[(l.indexOf(vel)+1)%l.length];$('vel').textContent=vel+'x';if(tocando)falar()};
+$('salvar').onclick=()=>{livro.marcas[sel]={nota:$('nota').value.trim()};salvar();$('dlg').close();mostrar()};
+$('tirar').onclick=()=>{delete livro.marcas[sel];salvar();$('dlg').close();mostrar()};
+$('fechar').onclick=()=>$('dlg').close();
+$('ouvir').onclick=()=>{$('dlg').close();parar();ir(sel);tocar()};
+$('voltar').onclick=estante;
+$('verMarcas').onclick=()=>{
+ parar();$('player').hidden=true;
+ const itens=Object.entries(livro.marcas).map(([n,m])=>{const b=el('button',`p. ${livro.frases[n].p}: ${livro.frases[n].t}${m.nota?' | Nota: '+m.nota:''}`,()=>{$('player').hidden=false;ir(+n)});const d=el('div','');d.className='item';d.append(b);return d});
+ $('texto').replaceChildren(el('button','Voltar à leitura',()=>{$('player').hidden=false;mostrar()}),...itens);
+};
+navigator.serviceWorker?.register('sw.js');
+estante();
+</script></body></html>
