@@ -193,7 +193,7 @@ function tocar(){tocando=true;$('play').textContent='❚❚';falar()}
 function parar(){tocando=false;vez++;audio.pause();speechSynthesis.cancel();$('play').textContent='▶'}
 function vozes(){
  const atual=localStorage.voz;
- $('voz').replaceChildren(...baixadas.filter(id=>VOZES[id]).map(id=>new Option(VOZES[id],id)),...speechSynthesis.getVoices().filter(v=>/^(pt|en|es)/.test(v.lang)).map(v=>new Option('Celular: '+v.name,v.voiceURI)));
+ $('voz').replaceChildren(...Object.entries(VOZES).map(([id,nome])=>new Option(nome,id)),...speechSynthesis.getVoices().filter(v=>/^(pt|en|es)/.test(v.lang)).map(v=>new Option('Celular: '+v.name,v.voiceURI)));
  if([...$('voz').options].some(o=>o.value===atual))$('voz').value=atual;
 }
 speechSynthesis.onvoiceschanged=vozes;
