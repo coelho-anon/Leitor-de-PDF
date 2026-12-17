@@ -53,11 +53,13 @@ async function downloadVoice(voice,onProgress=()=>{}){
     {url:base,name:voice+'.onnx',model:true},
     {url:base+'.json',name:voice+'.onnx.json',model:false}
   ];
+  await tts.remove(voice);
   const root=await navigator.storage.getDirectory();
   const dir=await root.getDirectoryHandle('piper',{create:true});
   for(const item of files){
     const response=await self.fetch(item.url);
-    if(!response.ok)throw Error('Falha ao baixar '+item.name+' (HTTP '+response.status+'). Verifique o endereço do modelo.');
+    if(!response.ok)throw Error('Falha ao baixar '+item.name+' (HTTP '+response.status+'): '+response.statusText);
+    if(!item.model){const check=await response.clone().text();if(check.trim()==='Entry not found')throw Error('O Hugging Face retornou “Entry not found” para '+item.name+'. O arquivo de configuração não está disponível nesse endereço.');}
     const blob=await response.blob();
     if(!blob.size)throw Error('O servidor retornou um arquivo vazio: '+item.name);
     if(item.model){
@@ -65,7 +67,7 @@ async function downloadVoice(voice,onProgress=()=>{}){
     }else{
       let config;
       try{config=JSON.parse(await blob.text())}
-      catch{throw Error('O servidor não retornou um JSON válido para '+item.name+'. O arquivo pode não existir no Hugging Face.')}
+      catch(e){throw Error('Configuração inválida em '+item.name+': '+String(e.message||e))}
       if(!config.audio||!config.espeak)throw Error('Configuração Piper incompleta: '+item.name);
     }
     const handle=await dir.getFileHandle(item.name,{create:true});
