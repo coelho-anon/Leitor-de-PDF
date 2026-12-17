@@ -16,7 +16,7 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 .engine-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:520px){main{padding:18px 12px 40px}.row{grid-template-columns:1fr}.engine{padding:14px}}
 </style></head><body><main>
-<div class="top"><span class="pill">Laboratório de áudio · processamento local</span><span class="pill" id="network">Verificando conexão…</span></div>
+<div class="top"><span class="pill">Laboratório de áudio · versão 2 · 17/12/2026</span><span class="pill" id="network">Verificando conexão…</span></div>
 <h1>Teste de vozes</h1><p class="intro">Compare os mecanismos usando exatamente o mesmo trecho. O texto é processado no seu aparelho; não é enviado para uma API de voz.</p>
 <section class="panel">
 <div class="row"><div><label for="lang">Idioma do trecho</label><select id="lang"><option value="pt">Português (Brasil)</option><option value="en">English</option><option value="es">Español</option></select></div>
@@ -25,6 +25,7 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 <p class="small">Use o mesmo texto nos três mecanismos para comparar pronúncia, ritmo e naturalidade.</p></section>
 <section class="engine">
 <div class="engine-head"><div><h2>1. Piper</h2><p>O mecanismo que já está no leitor. Modelos de voz separados por idioma.</p></div><span class="pill">Offline</span></div>
+<div class="note">A voz Edresson foi retirada temporariamente: no teste atual, ela gera erro de índice no modelo ONNX. As demais vozes Piper continuam disponíveis para comparação.</div>
 <label for="piperVoice">Voz</label><select id="piperVoice"></select>
 <div class="engine-actions"><button id="piperPrepare">Baixar / preparar voz</button><button class="primary" id="piperSpeak">Gerar áudio</button></div>
 <div class="status" id="piperStatus">A voz precisa ser preparada antes do primeiro teste.</div><progress id="piperProgress" max="100" value="0" hidden></progress><audio id="piperAudio" controls hidden></audio></section>
@@ -47,7 +48,7 @@ en:"Sometimes, the best way to move forward is to pause for a moment, take a dee
 es:"A veces, la mejor manera de avanzar es detenerse un momento, respirar profundamente y observar el camino que ya hemos recorrido. Cada página trae una nueva idea, y cada idea puede abrir una puerta."
 };
 const voices={
-pt:{piper:[["pt_BR-faber-medium","Faber · masculina"],["pt_BR-edresson-low","Edresson · masculina"]],kokoro:[]},
+pt:{piper:[["pt_BR-faber-medium","Faber · masculina"]],kokoro:[]},
 en:{piper:[["en_US-hfc_female-medium","HFC · feminina"],["en_US-amy-medium","Amy · feminina"],["en_US-lessac-high","Lessac · feminina"],["en_US-ryan-medium","Ryan · masculina"]],kokoro:[["af_bella","Bella · feminina (EUA)"],["af_nicole","Nicole · feminina (EUA)"],["af_sarah","Sarah · feminina (EUA)"],["af_sky","Sky · feminina (EUA)"],["am_adam","Adam · masculina (EUA)"],["am_michael","Michael · masculina (EUA)"],["bf_emma","Emma · feminina (Reino Unido)"],["bf_isabella","Isabella · feminina (Reino Unido)"],["bm_george","George · masculina (Reino Unido)"],["bm_lewis","Lewis · masculina (Reino Unido)"]]},
 es:{piper:[["es_ES-davefx-medium","Davefx · masculina (Espanha)"],["es_ES-sharvard-medium","Sharvard · masculina (Espanha)"],["es_MX-claude-high","Claude · masculina (México)"]],kokoro:[]}
 };
