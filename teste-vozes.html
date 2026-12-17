@@ -25,7 +25,7 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 <p class="small">Use o mesmo texto nos três mecanismos para comparar pronúncia, ritmo e naturalidade.</p></section>
 <section class="engine">
 <div class="engine-head"><div><h2>1. Piper</h2><p>O mecanismo que já está no leitor. Modelos de voz separados por idioma.</p></div><span class="pill">Offline</span></div>
-<div class="note">A voz Edresson foi retirada temporariamente: no teste atual, ela gera erro de índice no modelo ONNX. As demais vozes Piper continuam disponíveis para comparação.</div>
+<div class="note">Edresson foi retirada porque gera erro no ONNX. Foram adicionadas três vozes brasileiras para comparação: Jeff (masculina, CC0), Helena (feminina, MIT) e Dii (feminina, CC BY-NC-ND 4.0 — uso não comercial e sem redistribuição de versões modificadas). Cada modelo é baixado separadamente e fica armazenado no aparelho.</div>
 <label for="piperVoice">Voz</label><select id="piperVoice"></select>
 <div class="engine-actions"><button id="piperPrepare">Baixar / preparar voz</button><button class="primary" id="piperSpeak">Gerar áudio</button></div>
 <div class="status" id="piperStatus">A voz precisa ser preparada antes do primeiro teste.</div><progress id="piperProgress" max="100" value="0" hidden></progress><audio id="piperAudio" controls hidden></audio></section>
@@ -38,7 +38,7 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 <div class="engine-head"><div><h2>3. Phonon</h2><p>Modelo multilíngue para execução local.</p></div><span class="pill">Não disponível nesta página</span></div>
 <div class="note">Correção: o modelo Phonon multilíngue de 40M exige acesso aprovado no Hugging Face. O navegador não consegue baixá-lo anonimamente. A versão pública padrão é somente em inglês. Removi o botão de download que falhava.</div>
 </section>
-<p class="small">Depois do primeiro carregamento, os pesos dos modelos são mantidos no armazenamento/cache do navegador. Para testar sem internet, prepare o modelo enquanto estiver conectado e depois recarregue esta página offline. O funcionamento offline completo também depende de o navegador manter os arquivos do aplicativo e do runtime.</p>
+<p class="small">As vozes adicionais são experimentais nesta versão do runtime web; teste cada uma antes de escolher. Depois do primeiro carregamento, os pesos dos modelos são mantidos no armazenamento/cache do navegador. Para testar sem internet, prepare o modelo enquanto estiver conectado e depois recarregue esta página offline. O funcionamento offline completo também depende de o navegador manter os arquivos do aplicativo e do runtime.</p>
 </main>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -48,7 +48,7 @@ en:"Sometimes, the best way to move forward is to pause for a moment, take a dee
 es:"A veces, la mejor manera de avanzar es detenerse un momento, respirar profundamente y observar el camino que ya hemos recorrido. Cada página trae una nueva idea, y cada idea puede abrir una puerta."
 };
 const voices={
-pt:{piper:[["pt_BR-faber-medium","Faber · masculina"]],kokoro:[]},
+pt:{piper:[["pt_BR-faber-medium","Faber · masculina (original)"],["pt_BR-jeff-medium","Jeff · masculina (CC0)"],["pt_BR-helena-medium","Helena · feminina (MIT)"],["pt_BR-dii-medium","Dii · feminina (uso não comercial)"]],kokoro:[]},
 en:{piper:[["en_US-hfc_female-medium","HFC · feminina"],["en_US-amy-medium","Amy · feminina"],["en_US-lessac-high","Lessac · feminina"],["en_US-ryan-medium","Ryan · masculina"]],kokoro:[["af_bella","Bella · feminina (EUA)"],["af_nicole","Nicole · feminina (EUA)"],["af_sarah","Sarah · feminina (EUA)"],["af_sky","Sky · feminina (EUA)"],["am_adam","Adam · masculina (EUA)"],["am_michael","Michael · masculina (EUA)"],["bf_emma","Emma · feminina (Reino Unido)"],["bf_isabella","Isabella · feminina (Reino Unido)"],["bm_george","George · masculina (Reino Unido)"],["bm_lewis","Lewis · masculina (Reino Unido)"]]},
 es:{piper:[["es_ES-davefx-medium","Davefx · masculina (Espanha)"],["es_ES-sharvard-medium","Sharvard · masculina (Espanha)"],["es_MX-claude-high","Claude · masculina (México)"]],kokoro:[]}
 };
@@ -60,7 +60,7 @@ addEventListener("online",updateNetwork);addEventListener("offline",updateNetwor
 function fillVoices(){const lang=$("lang").value;for(const engine of ["piper","kokoro"]){const sel=$(engine+"Voice");sel.replaceChildren(...voices[lang][engine].map(([v,n])=>{const o=document.createElement("option");o.value=v;o.textContent=n;return o}));if(engine==="kokoro"&&!voices[lang].kokoro.length){const o=document.createElement("option");o.value="";o.textContent="Indisponível neste idioma";sel.append(o);sel.disabled=true}else if(engine==="kokoro"){sel.disabled=false}}$("sample").value=samples[lang]}
 $("lang").onchange=()=>{fillVoices();if(phonon){phonon.dispose?.();phonon=null;status("phononStatus","Idioma alterado. Prepare o modelo novamente.")}};fillVoices();
 navigator.storage?.persist?.().catch(()=>{});
-function worker(){if(piperWorker)return piperWorker;piperWorker=new Worker("./voz.js",{type:"module"});piperWorker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if("pct" in data){p.progress(data.pct);return}pending.delete(data.id);data.erro?p.reject(Error(data.erro)):p.resolve(data.ok)};piperWorker.onerror=()=>{for(const p of pending.values())p.reject(Error("Falha ao iniciar o worker Piper."));pending.clear();piperWorker=null};return piperWorker}
+function worker(){if(piperWorker)return piperWorker;piperWorker=new Worker("./teste-voz-worker.js",{type:"module"});piperWorker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if("pct" in data){p.progress(data.pct);return}pending.delete(data.id);data.erro?p.reject(Error(data.erro)):p.resolve(data.ok)};piperWorker.onerror=()=>{for(const p of pending.values())p.reject(Error("Falha ao iniciar o worker Piper."));pending.clear();piperWorker=null};return piperWorker}
 function piperCall(data,onProgress=()=>{}){const w=worker(),id=++requestId;return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject,progress:onProgress});w.postMessage({...data,id})})}
 $("piperPrepare").onclick=async()=>{const b=$("piperPrepare"),voice=$("piperVoice").value;b.disabled=true;status("piperStatus","Baixando os arquivos da voz…");try{await piperCall({baixar:true,voz:voice},p=>status("piperStatus",p?"Baixando modelo: "+p+"%":"Baixando modelo…"));status("piperStatus","Voz preparada e armazenada neste navegador.")}catch(e){status("piperStatus","Não foi possível preparar a voz: "+e.message)}finally{b.disabled=false}};
 $("piperSpeak").onclick=async()=>{const b=$("piperSpeak");b.disabled=true;status("piperStatus","Gerando áudio no aparelho…");try{const blob=await piperCall({texto:$("sample").value,voz:$("piperVoice").value});setAudio("piperAudio",blob);status("piperStatus","Áudio gerado localmente.")}catch(e){status("piperStatus","Erro: "+e.message)}finally{b.disabled=false}};
