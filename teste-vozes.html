@@ -34,10 +34,9 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 <div class="engine-actions"><button id="kokoroPrepare">Baixar / preparar modelo</button><button class="primary" id="kokoroSpeak">Gerar áudio</button></div>
 <div class="status" id="kokoroStatus">Pesos quantizados: cerca de 90 MB, além dos arquivos auxiliares.</div><progress id="kokoroProgress" max="100" value="0" hidden></progress><audio id="kokoroAudio" controls hidden></audio></section>
 <section class="engine">
-<div class="engine-head"><div><h2>3. Phonon</h2><p>Modelo multilíngue compacto, executado no próprio navegador.</p></div><span class="pill">CC BY-NC 4.0</span></div>
-<div class="note">Este teste usa a voz padrão incluída no modelo. A licença permite uso não comercial; não é a opção indicada se o leitor for usado comercialmente.</div>
-<div class="engine-actions" style="margin-top:12px"><button id="phononPrepare">Baixar / preparar modelo</button><button class="primary" id="phononSpeak">Gerar áudio</button></div>
-<div class="status" id="phononStatus">Pesos quantizados: cerca de 75 MB, além dos arquivos auxiliares.</div><progress id="phononProgress" max="100" value="0" hidden></progress><audio id="phononAudio" controls hidden></audio></section>
+<div class="engine-head"><div><h2>3. Phonon</h2><p>Modelo multilíngue para execução local.</p></div><span class="pill">Não disponível nesta página</span></div>
+<div class="note">Correção: o modelo Phonon multilíngue de 40M exige acesso aprovado no Hugging Face. O navegador não consegue baixá-lo anonimamente. A versão pública padrão é somente em inglês. Removi o botão de download que falhava.</div>
+</section>
 <p class="small">Depois do primeiro carregamento, os pesos dos modelos são mantidos no armazenamento/cache do navegador. Para testar sem internet, prepare o modelo enquanto estiver conectado e depois recarregue esta página offline. O funcionamento offline completo também depende de o navegador manter os arquivos do aplicativo e do runtime.</p>
 </main>
 <script type="module">
