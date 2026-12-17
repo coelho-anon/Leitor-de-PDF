@@ -45,26 +45,44 @@ self.fetch=async(u,o)=>{
 };
 
 let atual,fila=Promise.resolve();
-async function waitForFiles(voice){
+async function downloadVoice(voice,onProgress=()=>{}){
+  const path=tts.PATH_MAP[voice];
+  if(!path)throw Error('Voz não cadastrada: '+voice);
+  const base=HF+'/'+path;
+  const files=[
+    {url:base,name:voice+'.onnx',model:true},
+    {url:base+'.json',name:voice+'.onnx.json',model:false}
+  ];
   const root=await navigator.storage.getDirectory();
   const dir=await root.getDirectoryHandle('piper',{create:true});
-  for(let i=0;i<120;i++){
-    try{
-      await dir.getFileHandle(voice+'.onnx');
-      await dir.getFileHandle(voice+'.onnx.json');
-      if((await tts.stored()).includes(voice))return true;
-    }catch{}
-    await new Promise(resolve=>setTimeout(resolve,100));
+  for(const item of files){
+    const response=await self.fetch(item.url);
+    if(!response.ok)throw Error('Falha ao baixar '+item.name+' (HTTP '+response.status+'). Verifique o endereço do modelo.');
+    const blob=await response.blob();
+    if(!blob.size)throw Error('O servidor retornou um arquivo vazio: '+item.name);
+    if(item.model){
+      if(blob.size<1000000)throw Error('O arquivo do modelo parece inválido ('+blob.size+' bytes): '+item.name);
+    }else{
+      let config;
+      try{config=JSON.parse(await blob.text())}
+      catch{throw Error('O servidor não retornou um JSON válido para '+item.name+'. O arquivo pode não existir no Hugging Face.')}
+      if(!config.audio||!config.espeak)throw Error('Configuração Piper incompleta: '+item.name);
+    }
+    const handle=await dir.getFileHandle(item.name,{create:true});
+    const writable=await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    if(item.model)onProgress(100);
   }
-  return false;
+  const saved=await tts.stored();
+  if(!saved.includes(voice))throw Error('Os arquivos foram baixados, mas o Piper não reconheceu a voz no armazenamento.');
 }
 
 onmessage=({data:d})=>{
   fila=fila.then(async()=>{
     try{
       if(d.baixar){
-        await tts.download(d.voz,p=>postMessage({id:d.id,pct:p.total?Math.round(p.loaded*100/p.total):0}));
-        if(!(await waitForFiles(d.voz)))throw Error('O navegador não conseguiu guardar os dois arquivos da voz. Verifique o espaço livre e tente novamente.');
+        await downloadVoice(d.voz,p=>postMessage({id:d.id,pct:p}));
         postMessage({id:d.id,ok:true});
       }else if(d.lista){
         postMessage({id:d.id,ok:await tts.stored()});
