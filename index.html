@@ -46,11 +46,21 @@ button{transition:transform .15s,background .25s,opacity .25s}button:active{tran
 #tempo{display:flex;justify-content:space-between;padding:0 16px}
 dialog[open]{animation:sobe .25s ease-out}@keyframes sobe{from{transform:translateY(24px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Ajustes de leitura e player */
+#player{position:sticky;bottom:6px;z-index:4;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#player nav{max-width:560px;padding:5px 10px;gap:6px}
+#player nav button{min-width:42px}
+#play{box-shadow:0 5px 18px #4b3fd633}
+#barra{position:sticky;bottom:8px;z-index:5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#texto span{user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.voz button{white-space:nowrap}
+@media(max-width:480px){#player{width:calc(100% - 12px);border-radius:20px}#player nav{gap:3px;padding-inline:5px}#player nav button{padding:7px 9px;min-width:36px}#voz{max-width:118px}}
 </style></head><body>
 <header><button id="voltar" aria-label="Voltar" hidden>‹</button><h1 id="titulo">Biblioteca</h1><button id="instalar" class="pri">Instalar</button><button id="verMarcas" hidden>Marcações</button></header>
 <main><div id="texto"></div></main><input id="arq" type="file" accept="application/pdf" hidden>
 <div id="barra" hidden><button class="cor amarelo" data-c="amarelo" aria-label="Marcar em amarelo"></button><button class="cor verde" data-c="verde" aria-label="Marcar em verde"></button><button class="cor rosa" data-c="rosa" aria-label="Marcar em rosa"></button>
-<button id="copiar">Copiar</button><button id="anotar">Nota</button><button id="ouvir">Ouvir</button><button id="tirar">Remover</button><button id="fechar" aria-label="Limpar seleção">✕</button></div>
+<button id="copiar">Copiar</button><button id="anotar">Notas</button><button id="ouvir">Ouvir</button><button id="tirar">Remover</button><button id="fechar" aria-label="Limpar seleção">✕</button></div>
 <section id="player" hidden><input id="prog" type="range" min="0" aria-label="Posição no livro"><div id="tempo"><span id="tPag"></span><span id="tLivro"></span></div>
 <nav><button id="pAnt" aria-label="Página anterior">«</button><button id="ant" aria-label="Frase anterior">⏮</button><button id="play" class="pri" aria-label="Ouvir ou pausar">▶</button><button id="prox" aria-label="Próxima frase">⏭</button><button id="pProx" aria-label="Próxima página">»</button></nav>
 <nav><button id="vel">1x</button><span id="pag"></span><select id="voz" aria-label="Voz" style="width:130px"></select></nav></section>
@@ -61,7 +71,7 @@ pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
 const $=id=>document.getElementById(id);
 let livro,i=0,pg=1,tocando=false,vez=0,vel=1,instalar,pend=[];
 const CPS=15,dur=c=>{const m=Math.ceil(c/CPS/60);return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
-const VOZES={'pt_BR-faber-medium':'Português: Faber','pt_BR-edresson-low':'Português: Edresson','en_US-hfc_female-medium':'English: HFC (female)','en_US-ryan-medium':'English: Ryan','es_ES-davefx-medium':'Español: Davefx','es_MX-claude-high':'Español: Claude (MX)'};
+const VOZES={'pt_BR-faber-medium':'Português: Faber','pt_BR-edresson-low':'Português: Edresson','en_US-hfc_female-medium':'English: HFC (female)','en_US-ryan-medium':'English: Ryan','en_US-amy-medium':'English: Amy','en_US-lessac-high':'English: Lessac (high)','es_ES-davefx-medium':'Español: Davefx','es_ES-sharvard-medium':'Español: Sharvard','es_MX-claude-high':'Español: Claude (MX)'};
 let baixadas=[];
 const soma=f=>f.reduce((a,x)=>a+x.t.length,0);
 const audio=new Audio(),esperas={};let w,n=0,prox=new Map();
@@ -152,8 +162,12 @@ function marcar(c,nota){
  for(const x of [...pend].sort((a,b)=>a.a-b.a)){
   const velhas=livro.marcas.filter(m=>m.p===pg&&toca(m,x.a,x.b));
   livro.marcas=livro.marcas.filter(m=>!velhas.includes(m));
-  if(c)livro.marcas.push({p:pg,a:Math.min(x.a,...velhas.map(m=>m.a)),b:Math.max(x.b,...velhas.map(m=>m.b)),c,nota:nota??velhas.map(m=>m.nota).filter(Boolean).join('\n')});
-  nota=nota===undefined?undefined:'';
+  if(c){
+   const a=Math.min(x.a,...velhas.map(m=>m.a));
+   const b=Math.max(x.b,...velhas.map(m=>m.b));
+   const anotacao=nota===undefined?velhas.map(m=>m.nota).filter(Boolean).join('\n'):nota;
+   livro.marcas.push({p:pg,a,b,c,nota:anotacao});
+  }
  }
  salvar();
 }
