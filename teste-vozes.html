@@ -25,7 +25,7 @@ button:disabled{opacity:.55;cursor:wait}.engine-head{display:flex;justify-conten
 <p class="small">Use o mesmo texto nos três mecanismos para comparar pronúncia, ritmo e naturalidade.</p></section>
 <section class="engine">
 <div class="engine-head"><div><h2>1. Piper</h2><p>O mecanismo que já está no leitor. Modelos de voz separados por idioma.</p></div><span class="pill">Offline</span></div>
-<div class="note">Edresson foi retirada porque gera erro no ONNX. Foram adicionadas três vozes brasileiras para comparação: Jeff (masculina, CC0), Helena (feminina, MIT) e Dii (feminina, CC BY-NC-ND 4.0 — uso não comercial e sem redistribuição de versões modificadas). Cada modelo é baixado separadamente e fica armazenado no aparelho.</div>
+<div class="note">Edresson foi retirada porque gera erro no ONNX. Em português: Jeff (masculina, CC0), Helena (feminina, MIT) e Dii (feminina, CC BY-NC-ND 4.0 — uso não comercial). Em espanhol: Victor (masculina, CC0), Creador (masculina, Apache 2.0), Alba (feminina, Apache 2.0) e Daniela (feminina, CC BY-SA 4.0, exige atribuição e compartilhamento de adaptações sob a mesma licença). Cada modelo é baixado separadamente e fica armazenado no aparelho.</div>
 <label for="piperVoice">Voz</label><select id="piperVoice"></select>
 <div class="engine-actions"><button id="piperPrepare">Baixar / preparar voz</button><button class="primary" id="piperSpeak">Gerar áudio</button></div>
 <div class="status" id="piperStatus">A voz precisa ser preparada antes do primeiro teste.</div><progress id="piperProgress" max="100" value="0" hidden></progress><audio id="piperAudio" controls hidden></audio></section>
@@ -50,7 +50,7 @@ es:"A veces, la mejor manera de avanzar es detenerse un momento, respirar profun
 const voices={
 pt:{piper:[["pt_BR-faber-medium","Faber · masculina (original)"],["pt_BR-jeff-medium","Jeff · masculina (CC0)"],["pt_BR-helena-medium","Helena · feminina (MIT)"],["pt_BR-dii-medium","Dii · feminina (uso não comercial)"]],kokoro:[]},
 en:{piper:[["en_US-hfc_female-medium","HFC · feminina"],["en_US-amy-medium","Amy · feminina"],["en_US-lessac-high","Lessac · feminina"],["en_US-ryan-medium","Ryan · masculina"]],kokoro:[["af_bella","Bella · feminina (EUA)"],["af_nicole","Nicole · feminina (EUA)"],["af_sarah","Sarah · feminina (EUA)"],["af_sky","Sky · feminina (EUA)"],["am_adam","Adam · masculina (EUA)"],["am_michael","Michael · masculina (EUA)"],["bf_emma","Emma · feminina (Reino Unido)"],["bf_isabella","Isabella · feminina (Reino Unido)"],["bm_george","George · masculina (Reino Unido)"],["bm_lewis","Lewis · masculina (Reino Unido)"]]},
-es:{piper:[["es_ES-davefx-medium","Davefx · masculina (Espanha)"],["es_ES-sharvard-medium","Sharvard · masculina (Espanha)"],["es_MX-claude-high","Claude · masculina (México)"]],kokoro:[]}
+es:{piper:[["es_ES-victor-medium","Victor · masculina (Espanha, CC0)"],["es_ES-creador-medium","Creador · masculina grave (Espanha, Apache 2.0)"],["es_ES-alba-medium","Alba · feminina (Espanha, Apache 2.0)"],["es_AR-daniela-medium","Daniela · feminina (Argentina, CC BY-SA 4.0)"]],kokoro:[]}
 };
 let piperWorker,requestId=0,pending=new Map(),kokoro,phonon,urls={};
 function status(id,msg){$(id).textContent=msg}
