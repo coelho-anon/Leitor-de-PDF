@@ -571,8 +571,7 @@ async function ouvirAmostra(it){
   if(it.ap){amostraFala=true;const u=new SpeechSynthesisUtterance(texto);u.voice=speechSynthesis.getVoices().find(x=>x.voiceURI===it.id)||null;u.lang=it.sub;u.onend=u.onerror=()=>pararAmostra();speechSynthesis.speak(u)}
   else{
    if(!baixadas.includes(it.id)&&!await baixarVoz(it.id)){marcaAmostra(it.id,false,false);return}
-   const chave=it.id+'\
-'+texto;
+   const chave=it.id+'\n'+texto;
    let blob=cacheAmostras.get(chave);
    if(!blob){
     blob=await pedir({texto,voz:it.id});
