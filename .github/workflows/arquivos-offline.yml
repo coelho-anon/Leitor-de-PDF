@@ -1,0 +1,55 @@
+name: Baixar fontes e motor de voz
+# Baixa, uma vez, os arquivos que o app precisa para funcionar sem internet e os guarda no repositório:
+#   fonts/   fonte Literata (licença OFL)
+#   vendor/  motor de voz: onnxruntime-web 1.18.0 (vendor/ort) e piper-wasm 1.0.0 (vendor/piper)
+# Roda sozinho quando este arquivo é enviado ao GitHub e também manualmente
+# (Actions > Baixar fontes e motor de voz > Run workflow). Só baixa o que ainda não está no repositório.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/arquivos-offline.yml']
+permissions:
+  contents: write
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fonte Literata (pacote @fontsource/literata, só arquivos de dados)
+        run: |
+          mkdir -p fonts
+          if ls fonts/literata-*.woff2 >/dev/null 2>&1 && [ "$(ls fonts/literata-*.woff2 | wc -l)" -ge 4 ]; then echo "Fontes já estão no repositório."; exit 0; fi
+          T=$(mktemp -d)
+          (cd "$T" && npm pack @fontsource/literata --silent --ignore-scripts && mkdir pacote && tar -xzf ./*.tgz -C pacote)
+          for w in 400 600; do
+            for sub in latin latin-ext; do
+              f="$T/pacote/package/files/literata-$sub-$w-normal.woff2"
+              if [ ! -s "$f" ]; then echo "Arquivo não encontrado: $f"; ls "$T/pacote/package/files" | grep -i "$sub" | head -20; exit 1; fi
+              cp "$f" fonts/
+            done
+          done
+          [ -f "$T/pacote/package/LICENSE" ] && cp "$T/pacote/package/LICENSE" fonts/LICENSE-Literata-OFL.txt
+          ls -l fonts
+      - name: Motor de voz (onnxruntime-web 1.18.0 e piper-wasm 1.0.0, versões fixas)
+        run: |
+          if [ -s vendor/ort/ort.wasm.min.js ] && [ -s vendor/piper/piper_phonemize.wasm ] && [ -s vendor/piper/piper_phonemize.data ] && ls vendor/ort/ort-wasm*.wasm >/dev/null 2>&1; then echo "Motor já está no repositório."; exit 0; fi
+          T=$(mktemp -d)
+          (cd "$T" && npm pack onnxruntime-web@1.18.0 @diffusionstudio/piper-wasm@1.0.0 --silent --ignore-scripts \
+            && mkdir ort piper && tar -xzf onnxruntime-web-1.18.0.tgz -C ort && tar -xzf diffusionstudio-piper-wasm-1.0.0.tgz -C piper)
+          mkdir -p vendor/ort vendor/piper
+          for f in "$T/ort/package/dist/esm/ort.wasm.min.js" "$T/piper/package/build/piper_phonemize.wasm" "$T/piper/package/build/piper_phonemize.data"; do
+            if [ ! -s "$f" ]; then echo "Arquivo não encontrado: $f"; find "$T" -name "*.wasm" -o -name "*.data" | head -30; exit 1; fi
+          done
+          cp "$T/ort/package/dist/esm/ort.wasm.min.js" vendor/ort/
+          # todos os .wasm "puros" do onnxruntime (sem os de GPU/jsep): o navegador pede só o que o aparelho usa
+          for f in "$T"/ort/package/dist/ort-wasm*.wasm; do case "$f" in *jsep*) ;; *) cp "$f" vendor/ort/ ;; esac; done
+          ls vendor/ort/ort-wasm*.wasm >/dev/null 2>&1 || { echo "Nenhum ort-wasm*.wasm encontrado"; exit 1; }
+          cp "$T/piper/package/build/piper_phonemize.wasm" "$T/piper/package/build/piper_phonemize.data" vendor/piper/
+          [ -f "$T/ort/package/LICENSE" ] && cp "$T/ort/package/LICENSE" vendor/ort/LICENSE-onnxruntime-web.txt
+          ls -l vendor/ort vendor/piper
+      - name: Guardar no repositório
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add fonts vendor
+          git diff --cached --quiet || (git commit -m "Adiciona arquivos para uso offline" && git push)

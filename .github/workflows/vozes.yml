@@ -1,6 +1,8 @@
 name: Baixar vozes
 # Roda sozinho quando este arquivo é enviado ao GitHub e também manualmente (Actions > Baixar vozes > Run workflow).
 # Só baixa o que ainda não está na pasta vozes/.
+# ATENÇÃO: antes de publicar o repositório, confira a licença de cada voz (cada uma tem a sua, na página dela no Hugging Face:
+# https://huggingface.co/diffusionstudio/piper-voices). Algumas licenças limitam o uso comercial ou pedem crédito ao autor.
 on:
   workflow_dispatch:
   push:
