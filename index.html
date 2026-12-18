@@ -529,6 +529,8 @@ const hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
 /* amostra da voz: toca um trecho do livro aberto (ou uma frase padrão) antes de baixar o áudio do livro */
 const AMOSTRA={pt:'Olá! Esta é uma amostra de como esta voz vai soar durante a leitura.',en:'Hello! This is a sample of how this voice will sound while you read.',es:'¡Hola! Esta es una muestra de cómo sonará esta voz durante la lectura.'};
 let amostraAu=null,amostraUrl=null,amostraFala=false;
+/* Cache das amostras: evita executar o Piper novamente para a mesma voz e frase. */
+const cacheAmostras=new Map();
 const botoesAmostra=id=>[...document.querySelectorAll('.ouvir-amostra')].filter(b=>b.dataset.v===id);
 const marcaAmostra=(id,on,carrega)=>botoesAmostra(id).forEach(b=>{b.disabled=!!carrega;b.classList.toggle('on',!!on);b.replaceChildren(ico(on?'pause':'play'))});
 function pararAmostra(){
@@ -548,7 +550,13 @@ async function ouvirAmostra(it){
   if(it.ap){amostraFala=true;const u=new SpeechSynthesisUtterance(texto);u.voice=speechSynthesis.getVoices().find(x=>x.voiceURI===it.id)||null;u.lang=it.sub;u.onend=u.onerror=()=>pararAmostra();speechSynthesis.speak(u)}
   else{
    if(!baixadas.includes(it.id)&&!await baixarVoz(it.id)){marcaAmostra(it.id,false,false);return}
-   const blob=await pedir({texto,voz:it.id});
+   const chave=it.id+'\\n'+texto;
+   let blob=cacheAmostras.get(chave);
+   if(!blob){
+    blob=await pedir({texto,voz:it.id});
+    cacheAmostras.set(chave,blob);
+    if(cacheAmostras.size>24)cacheAmostras.delete(cacheAmostras.keys().next().value);
+   }
    amostraUrl=URL.createObjectURL(blob);amostraAu=new Audio(amostraUrl);amostraAu.onended=pararAmostra;await amostraAu.play();
   }
   marcaAmostra(it.id,true,false);
