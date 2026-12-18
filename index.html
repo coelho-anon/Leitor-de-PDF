@@ -409,6 +409,13 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #tabs button[aria-current="page"]{color:var(--ac);background:var(--tom)}
 #tabs button i svg{width:22px;height:22px}
 #tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta-w{display:grid;gap:12px;width:100%;height:auto;padding:18px 20px;text-align:left;border-radius:24px;background:var(--card);color:var(--ink);box-shadow:var(--sombra);font-weight:400}
+.meta-w .mw-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.meta-w .mw-nome{font:600 18px/1.2 Literata,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta-w .mw-link{flex:none;color:var(--ac);font-size:13px;font-weight:600}
+.meta-w .mw-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.meta-w .mw-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.meta-w .mw-num{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
@@ -885,24 +892,34 @@ async function instalarApp(){
  if(instalar){instalar.prompt();await instalar.userChoice.catch(()=>{});instalar=null;return}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('infoT').textContent='Instalar o app';
  $('infoP').textContent=ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.';$('info').showModal()}
+/* widget da meta principal ativa: a fonte de dados das metas entra na etapa 3 */
+const metaAtiva=()=>null;
+function widgetMeta(){
+ const m=metaAtiva(),w=el('button','',()=>$('tabMetas').click(),'meta-w'),top=el('div','',0,'mw-top'),link=el('span','Abrir Metas',0,'mw-link');
+ if(!m){top.append(el('b','Sem meta ativa',0,'mw-nome'),link);w.append(top,el('span','Crie uma meta de leitura para acompanhar seu progresso.',0,'sub'));return w}
+ const pct=Math.min(100,Math.round(m.feito*100/Math.max(1,m.objetivo))),bar=el('div','',0,'mw-bar'),fill=el('span');fill.style.width=pct+'%';bar.append(fill);
+ top.append(el('b',m.nome,0,'mw-nome'),link);w.append(top,bar,el('span',`${m.feito} de ${m.objetivo} ${m.unidade} · ${pct}%`,0,'mw-num'));return w
+}
 async function estante(){
  abrirTk++;limpar();if(!tocando){parar();livro=null;ocupado='';prox=new Map();preTk++;preChave=''}$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
  $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=$('baixarTudo').hidden=true;atualizaMini();
  const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],I=new Map(todos.map(l=>[l,inf(l)])),pc=l=>Math.round(l.pos*100/Math.max(1,I.get(l).n-1));
  await contarAudios(todos);const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
  if(!matchMedia('(display-mode: standalone)').matches){const b=el('div','',0,'banner'),t=el('div'),ic=ico('down');t.append(el('b','Instale o app'),el('span','Tela cheia e leitura offline.'));b.append(ic,t,el('button','Instalar',instalarApp,'pri sm'));tela.push(b)}
+ tela.push(widgetMeta());
  if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,I.get(l0).n-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
   hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${I.get(l0).pag} de ${l0.paginas} · faltam ${dur(I.get(l0).chars-I.get(l0).antes)}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
- const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
- if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
- const det=el('div','',0,'cartaoV'),sm=el('summary'),st=el('div'),mi=ico('mic');det.open=!!estante.aberto;det.classList.toggle('aberto',det.open);det.ontoggle=()=>estante.aberto=det.open;sm.onclick=()=>{det.open=!det.open;det.classList.toggle('aberto',det.open);det.ontoggle()};
+  const det=el('div','',0,'cartaoV'),sm=el('summary'),st=el('div'),mi=ico('mic');det.open=!!estante.aberto;det.classList.toggle('aberto',det.open);det.ontoggle=()=>estante.aberto=det.open;sm.onclick=()=>{det.open=!det.open;det.classList.toggle('aberto',det.open);det.ontoggle()};
  st.append(el('b','Vozes naturais'),Object.assign(el('span',resumoVoz(),0,'sub'),{id:'vsub'}));const sv=ico('chev');sv.className='sv';sm.append(mi,st,sv);
- const corpo=el('div','',0,'corpo');corpo.append(painel());det.append(sm,corpo);tela.push(det);tela.push(cartaoMetas(),cartaoArmazenamento(todos));
+ const corpo=el('div','',0,'corpo');corpo.append(painel());det.append(sm,corpo);
  if(l0){const t=el('div','',0,'sec-t');t.append(el('h3','Seus livros'),el('span',`${todos.length} ${todos.length>1?'livros':'livro'}`,0,'sub'));tela.push(t);const g=el('div','',0,'grade');
   todos.forEach(l=>{const d=el('div','',0,'livro'),c=el('button','',()=>abrir(l),'capa'),fio=el('div','',0,'fio'),s=el('span');c.append(capaEl(l));c.setAttribute('aria-label',l.titulo);s.style.width=pc(l)+'%';fio.append(s);
    const ac=el('div','',0,'ac'),lx=el('button','',async()=>{if(!await confirmarExclusao(l))return;try{await excluirLivro(l.id)}catch(e){return alert('Não consegui excluir: '+(e?.message||e))}aviso('Livro excluído');estante()},'lixo');
    lx.append(ico('trash'));lx.title='Excluir livro';lx.setAttribute('aria-label','Excluir '+l.titulo);ac.append(chipOffline(l),lx);
    d.append(c,el('b',l.titulo),fio,el('div',`${pc(l)}% · ${dur(I.get(l).chars)} · ${tamanho(I.get(l).chars+(l.capa?.length||0))}`),ac);g.append(d)});tela.push(g)}
+ const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
+ if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
+ tela.push(det,cartaoArmazenamento(todos));
  tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
  $('texto').replaceChildren(...tela);
  todos.filter(l=>!l.capa&&!l.capaWeb&&!l.capaTentou).forEach(l=>buscarCapa(l).then(()=>{if(l.capaWeb&&!livro)estante()}));
