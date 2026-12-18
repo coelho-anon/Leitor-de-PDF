@@ -416,6 +416,19 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .meta-w .mw-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
 .meta-w .mw-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .meta-w .mw-num{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.campo{display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.campo input,.campo select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.meta-erro{margin:0;font-size:14px;color:var(--bad,#b3261e)}
+.mw-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.mw-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.mw-nome{font:600 17px/1.2 Literata,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mw-num{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.meta-c{display:grid;gap:10px;padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:var(--sombra)}
+.meta-c .mw-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.meta-st{flex:none;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--tom);color:var(--ac)}
+.meta-st.concluida{background:var(--verde);color:var(--ink)}
+.meta-st.vencida{background:var(--rosa);color:var(--ink)}
+.meta-ac{display:flex;flex-wrap:wrap;gap:8px}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
@@ -432,6 +445,14 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <nav class="ctl2"><button id="capDl" aria-label="Baixar esta página" title="Baixar esta página"></button><button id="capPill" class="chip sec" aria-label="Ir para uma página"><i data-i="file"></i><span id="capNome"></span></button><button id="vozBtn" aria-label="Vozes" title="Vozes"><i data-i="voz"></i><span id="vozNome" hidden></span></button></nav>
 </section><section id="pmin" class="sai" hidden><div class="pmin-handle" aria-hidden="true"></div><input class="prog" type="range" min="0" aria-label="Posição na página"><div class="pmin-pagina"><i data-i="file"></i><span id="miniPag">Página 1 / 1</span></div><nav class="ctl"><button id="vozMini" class="pmin-voz" aria-label="Vozes" title="Vozes"><i data-i="voz"></i></button><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav></section></div>
 <dialog id="dlg" class="sheet dlg-n"><div class="folha"><div class="cab"><div><h3>Anotação</h3><small id="ref"></small></div><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><p id="notaPreview" aria-live="polite"></p><div id="nota" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva sua anotação"></div><div class="fmt" role="toolbar" aria-label="Formatação"><button class="ib sm" data-f="bold" aria-label="Negrito" title="Negrito"><i data-i="bold"></i></button><button class="ib sm" data-f="italic" aria-label="Itálico" title="Itálico"><i data-i="italic"></i></button><button class="ib sm" data-f="underline" aria-label="Sublinhado" title="Sublinhado"><i data-i="underline"></i></button><button class="ib sm" data-f="strikeThrough" aria-label="Tachado" title="Tachado"><i data-i="strike"></i></button></div><div id="fCores" class="cores n fcores" aria-label="Cores do texto"></div><button id="salvar" class="pri">Salvar</button></div></dialog>
+<dialog id="dMeta" class="sheet"><div class="folha"><div class="cab"><div><h3 id="mTit">Nova meta</h3><small>Quanto quer ler e até quando</small></div><button class="ib" data-x="dMeta" aria-label="Fechar"><i data-i="close"></i></button></div>
+<label class="campo">Nome<input id="mNome" maxlength="60" placeholder="Ex.: Ler 12 livros em 2027"></label>
+<label class="campo">Medida<select id="mTipoSel"><option value="livros">Livros</option><option value="paginas">Páginas</option></select></label>
+<label class="campo">Objetivo<input id="mObj" type="number" min="1" inputmode="numeric"></label>
+<label class="campo">Prazo (opcional)<input id="mPrazo" type="date"></label>
+<p id="mErro" class="meta-erro" hidden></p>
+<button id="mSalvar" class="pri">Salvar meta</button>
+</div></dialog>
 <dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Ajustes</h3><small>Tema e fonte da leitura</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
 <div class="step"><button id="pgMenos" class="ib" aria-label="Menos uma"><i data-i="minus"></i></button><input id="pgNum" type="number" inputmode="numeric" min="1" aria-label="Número da página"><button id="pgMais" class="ib" aria-label="Mais uma"><i data-i="plus"></i></button></div>
@@ -893,7 +914,84 @@ async function instalarApp(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('infoT').textContent='Instalar o app';
  $('infoP').textContent=ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.';$('info').showModal()}
 /* widget da meta principal ativa: a fonte de dados das metas entra na etapa 3 */
-const metaAtiva=()=>null;
+/* ---------- metas de leitura ---------- */
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dataBR=s=>s.split('-').reverse().join('/');
+const lerJSON=(k,v)=>{try{return JSON.parse(localStorage[k])??v}catch{return v}};
+const gravarJSON=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+const contagem=()=>Object.assign({livros:0,paginas:0},lerJSON('contagem',{}));
+const contar=(tipo,n)=>{const c=contagem();c[tipo]+=n;gravarJSON('contagem',c)};
+/* páginas contam na primeira vez que a leitura chega a elas; livro conta ao chegar à última frase */
+function progressoLeitura(){
+ if(!livro)return;
+ if(livro.maxPag===undefined)livro.maxPag=pg;
+ if(pg>livro.maxPag){contar('paginas',pg-livro.maxPag);livro.maxPag=pg}
+ if(i>=livro.frases.length-1&&!livro.lido){livro.lido=true;contar('livros',1)}
+}
+const metasLista=()=>lerJSON('metas',[]);
+const salvarMetas=l=>gravarJSON('metas',l);
+const feitoDe=m=>Math.max(0,contagem()[m.tipo]-m.base);
+const estadoDe=m=>feitoDe(m)>=m.objetivo?'concluida':m.prazo&&m.prazo<hojeISO()?'vencida':'ativa';
+/* meta principal ativa para o widget da tela inicial */
+function metaAtiva(){
+ const ativas=metasLista().filter(m=>estadoDe(m)==='ativa').sort((a,b)=>(a.prazo||'9999')<(b.prazo||'9999')?-1:1);
+ const m=ativas.find(x=>x.principal)||ativas[0];
+ return m?{nome:m.nome,feito:feitoDe(m),objetivo:m.objetivo,unidade:m.tipo==='livros'?'livros':'páginas'}:null;
+}
+let metaEditId=null;
+function abrirMetaDlg(m){
+ metaEditId=m?m.id:null;
+ $('mTit').textContent=m?'Editar meta':'Nova meta';
+ $('mNome').value=m?m.nome:'';
+ $('mTipoSel').value=m?m.tipo:'livros';
+ $('mObj').value=m?m.objetivo:'';
+ $('mPrazo').value=m?.prazo||'';
+ $('mErro').hidden=true;
+ $('dMeta').showModal();
+}
+function salvarMeta(){
+ const nome=$('mNome').value.trim(),tipo=$('mTipoSel').value,obj=Math.floor(+$('mObj').value),prazo=$('mPrazo').value;
+ const erro=!nome?'Dê um nome para a meta.':!(obj>=1)?'Defina um objetivo maior que zero.':prazo&&prazo<hojeISO()?'O prazo já passou.':'';
+ if(erro){$('mErro').textContent=erro;$('mErro').hidden=false;return}
+ const l=metasLista();
+ if(metaEditId){
+  const m=l.find(x=>x.id===metaEditId);
+  if(m){if(m.tipo!==tipo)m.base=contagem()[tipo];Object.assign(m,{nome,tipo,objetivo:obj,prazo})}
+ }else{
+  l.push({id:Date.now().toString(36),nome,tipo,objetivo:obj,prazo,criada:hojeISO(),base:contagem()[tipo],principal:!l.some(x=>x.principal&&estadoDe(x)==='ativa')});
+ }
+ salvarMetas(l);fecha($('dMeta'));aviso(metaEditId?'Meta atualizada':'Meta criada');telaMetas();
+}
+function alterarMeta(id,fn){const l=metasLista();const m=l.find(x=>x.id===id);if(!m)return;fn(m,l);salvarMetas(l);telaMetas()}
+const tornarPrincipal=id=>alterarMeta(id,(m,l)=>l.forEach(x=>x.principal=x.id===id));
+function excluirMeta(id){if(!confirm('Excluir esta meta? Os livros e páginas lidos continuam guardados.'))return;alterarMeta(id,(m,l)=>l.splice(l.indexOf(m),1))}
+function cartaoMeta(m){
+ const est=estadoDe(m),feito=feitoDe(m),pct=Math.min(100,Math.round(feito*100/m.objetivo));
+ const c=el('div','',0,'meta-c'),top=el('div','',0,'mw-top');
+ const rotulo={ativa:m.principal?'Principal':'Em andamento',concluida:'Concluída',vencida:'Prazo encerrado'}[est];
+ top.append(el('b',m.nome,0,'mw-nome'),el('span',rotulo,0,'meta-st '+est));
+ const bar=el('div','',0,'mw-bar'),fill=el('span');fill.style.width=pct+'%';bar.append(fill);
+ const unid=m.tipo==='livros'?'livros':'páginas';
+ const num=el('span',`${feito} de ${m.objetivo} ${unid} · ${pct}%`+(m.prazo?` · até ${dataBR(m.prazo)}`:' · sem prazo'),0,'mw-num');
+ const acs=el('div','',0,'meta-ac');
+ if(est==='ativa'&&!m.principal)acs.append(el('button','Tornar principal',()=>tornarPrincipal(m.id),'sec sm'));
+ acs.append(el('button','Editar',()=>abrirMetaDlg(m),'sec sm'),el('button','Excluir',()=>excluirMeta(m.id),'ghost sm'));
+ c.append(top,bar,num,acs);return c
+}
+function telaMetas(){
+ limpar();
+ $('texto').className='metas';$('titulo').textContent='Metas';$('logo').hidden=true;$('voltar').hidden=false;
+ $('player').hidden=true;$('verMarcas').hidden=true;$('baixarTudo').hidden=true;
+ atualizaMini();
+ const l=metasLista(),ativas=l.filter(m=>estadoDe(m)==='ativa'),antes=l.filter(m=>estadoDe(m)!=='ativa');
+ const topo=el('div','',0,'topo');topo.append(el('small','Acompanhe o que você quer ler'),el('h2','Metas de leitura'));
+ const blocos=[topo,el('button','Nova meta',()=>abrirMetaDlg(null),'pri')];
+ if(!l.length)blocos.push(el('p','Crie uma meta para ler mais livros ou páginas, com prazo se quiser.',0,'vazio'));
+ if(ativas.length){const t=el('div','',0,'sec-t');t.append(el('h3','Em andamento'));blocos.push(t,...ativas.map(cartaoMeta))}
+ if(antes.length){const t=el('div','',0,'sec-t');t.append(el('h3','Metas anteriores'));blocos.push(t,...antes.map(cartaoMeta))}
+ blocos.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
+ $('texto').replaceChildren(...blocos);
+}
 function widgetMeta(){
  const m=metaAtiva(),w=el('button','',()=>$('tabMetas').click(),'meta-w'),top=el('div','',0,'mw-top'),link=el('span','Abrir Metas',0,'mw-link');
  if(!m){top.append(el('b','Sem meta ativa',0,'mw-nome'),link);w.append(top,el('span','Crie uma meta de leitura para acompanhar seu progresso.',0,'sub'));return w}
@@ -1264,7 +1362,7 @@ function excluirSel(){
 const fim_=()=>{limpar();$('player').hidden=false;mostrar()};
 const trechos=()=>[...pend].sort((a,b)=>a.a-b.a).map(x=>textoPagina().slice(x.a,x.b)).join(' ');
 function naLeitura(){return !!livro&&$('texto').className==='lendo'}
-function ir(n,auto){limpar();i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;livro.charsAntes=ac[i];livro.pagAtual=pg;salvar();if(naLeitura())mostrar();atualizaMini();if(tocando)falar()}
+function ir(n,auto){limpar();i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;livro.charsAntes=ac[i];livro.pagAtual=pg;progressoLeitura();salvar();if(naLeitura())mostrar();atualizaMini();if(tocando)falar()}
 async function falar(){
  const v=++vez;audio.pause();speechSynthesis.cancel();gerando=false;
  const fim=()=>{if(v!==vez)return;i<livro.frases.length-1?ir(i+1,true):parar()},id=voz;
@@ -1307,7 +1405,7 @@ $('faixaMin').onclick=e=>{e.stopPropagation();$('faixa').style.setProperty('--mi
 $('faixa').addEventListener('click',e=>{if($('faixa').dataset.swiped){delete $('faixa').dataset.swiped;e.preventDefault();e.stopImmediatePropagation();return}if($('faixa').classList.contains('minimizada')){$('faixa').classList.remove('minimizada');$('faixa').style.removeProperty('--arrasto-x');$('faixa').style.removeProperty('--min-x');$('faixa').style.removeProperty('--min-y');e.preventDefault();e.stopImmediatePropagation()}});
 (()=>{const f=$('faixa');let x=0,y=0,dx=0,dy=0,ativo=false,mini=false,mx=0,my=0;f.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;mini=f.classList.contains('minimizada');ativo=true;x=e.clientX;y=e.clientY;dx=0;dy=0;mx=parseFloat(getComputedStyle(f).getPropertyValue('--min-x'))||0;my=parseFloat(getComputedStyle(f).getPropertyValue('--min-y'))||0;f.classList.add('arrastando');f.setPointerCapture(e.pointerId)});f.addEventListener('pointermove',e=>{if(!ativo)return;dx=e.clientX-x;dy=e.clientY-y;if(mini){const r=f.getBoundingClientRect(),nx=Math.max(-innerWidth/2+28,Math.min(innerWidth/2-28,mx+dx)),ny=Math.max(-r.top,Math.min(innerHeight-r.bottom,my+dy));if(Math.abs(dx)+Math.abs(dy)>5){f.style.setProperty('--min-x',nx+'px');f.style.setProperty('--min-y',ny+'px')}}else if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))f.style.setProperty('--arrasto-x',dx+'px')});const fim=()=>{if(!ativo)return;ativo=false;f.classList.remove('arrastando');f.style.removeProperty('--arrasto-x');if(mini&&(Math.abs(dx)>7||Math.abs(dy)>7))f.dataset.swiped='1';else if(!mini&&Math.abs(dx)>55)f.classList.add('minimizada')};f.addEventListener('pointerup',fim);f.addEventListener('pointercancel',fim)})();
 /* mini player: visível quando está tocando e o player não está na tela */
-function atualAba(){const n=!livro?'lib':$('texto').className==='marcas'?'marcas':naLeitura()?'leitor':'';document.querySelectorAll('#tabs button').forEach(b=>b.dataset.aba===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function atualAba(){const k=$('texto').className,n=k==='metas'?'metas':k==='marcas'?'marcas':!livro?'lib':naLeitura()?'leitor':'';document.querySelectorAll('#tabs button').forEach(b=>b.dataset.aba===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 function atualizaMini(){atualAba();const m=$('mini');if(!m)return;m.classList.toggle('on',!!livro&&!naLeitura());m.setAttribute('aria-label',tocando?'Pausar o livro':'Ouvir o livro');m.querySelector('.mp').replaceChildren(ico(tocando?'pause':'play'))}
 $('mini').onclick=()=>{tocando?parar():tocar()};
 $('faixa').onclick=()=>{if($('faixa').classList.contains('minimizada'))return;renderCap();if(!$('dCap').open)$('dCap').showModal();const r=$('capLista').querySelector('.ativo,.fila');if(r)$('capLista').scrollTo({top:Math.max(0,r.offsetTop-8),behavior:'smooth'})};
@@ -1384,14 +1482,15 @@ CORES_TXT.forEach(c=>{const b=el('button','',()=>{fmt('foreColor',c);$('notaPrev
 $('dlg').onclose=()=>{const h=limpaHtml($('nota').innerHTML),t=$('nota').textContent.trim()?h:'';
  if(edit){edit.nota=t;edit.c=nc;edit=null;salvar();telaMarcas();$('notaPreview').textContent='';return}
  if(t||marcasSel().length)aplicar(nc,t);$('notaPreview').textContent='';fim_()};
-$('voltar').onclick=()=>naLeitura()?estante():voltarLeitura();
+$('voltar').onclick=()=>!livro||naLeitura()?estante():voltarLeitura();
 $('verMarcas').onclick=()=>{limpar();$('player').hidden=true;atualizaMini();telaMarcas();atualAba()};
 /* menu inferior fixo */
 document.querySelectorAll('#tabs button').forEach(b=>b.prepend(ico(b.dataset.icone)));
 $('tabLib').onclick=()=>estante();
 $('tabLeitor').onclick=()=>{if(!livro)return aviso('Abra um livro na Biblioteca');if(!naLeitura())voltarLeitura()};
 $('tabMarcas').onclick=()=>{if(!livro)return aviso('Abra um livro para ver as marcações');$('verMarcas').click()};
-$('tabMetas').onclick=()=>aviso('Metas em breve');
+$('tabMetas').onclick=()=>telaMetas();
+$('mSalvar').onclick=salvarMeta;
 const cabeca=m=>{const q=el('q',m.q??textoDe(m.p).slice(m.a,m.b));q.className=m.c;return q};
 const remover=(c,fn)=>{c.style.height=c.offsetHeight+'px';void c.offsetHeight;c.classList.add('some');setTimeout(()=>{c.remove();fn?.()},380)};
 function cartaoMarca(m,acoes,ir_){
