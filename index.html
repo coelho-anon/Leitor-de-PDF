@@ -1120,17 +1120,41 @@ $('main').addEventListener('scroll',()=>{const m=$('main'),max=Math.max(0,m.scro
  if(t<24)setCompacto(false);else if(d>12)setCompacto(true);else if(d<-12&&t<max-4)setCompacto(false);
  if(Math.abs(d)>12)ult=t},{passive:true});
 $('min').onclick=()=>{ignorar=Date.now()+700;setCompacto(!compacto)};
-/* Arrastar em qualquer área do player: para cima maximiza, para baixo minimiza.
-   Cliques simples nos controles continuam funcionando; só o gesto de arrastar é cancelado. */
+/* Gesto direcional nos dois players:
+   - horizontal na barra de progresso = busca normal;
+   - vertical claro em qualquer área = minimizar/maximizar;
+   - diagonal/curto = não executa ação.
+   Não captura o ponteiro no contêiner, para não sequestrar o slider. */
 let arrastouAte=0;
 document.addEventListener('click',e=>{if(Date.now()<arrastouAte){e.preventDefault();e.stopImmediatePropagation();arrastouAte=0}},true);
-[$('player'),$('pmin')].forEach(p=>{let y0=0,x0=0,t0=0,rec0=false,ativo=false,moveu=false,pid=null;
- p.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;ativo=true;moveu=false;pid=e.pointerId;y0=e.clientY;x0=e.clientX;t0=performance.now();rec0=compacto;try{p.setPointerCapture(pid)}catch{}});
- p.addEventListener('pointermove',e=>{if(!ativo||e.pointerId!==pid)return;if(Math.hypot(e.clientX-x0,e.clientY-y0)>9){moveu=true;p.classList.add('arrastando')}});
- const soltar=e=>{if(!ativo||e.pointerId!==pid)return;ativo=false;p.classList.remove('arrastando');const dy=e.clientY-y0,v=dy/Math.max(1,performance.now()-t0);
-  if(moveu){arrastouAte=Date.now()+450;if(rec0&&(dy<-35||v<-.55))setCompacto(false);else if(!rec0&&(dy>35||v>.55))setCompacto(true);ignorar=Date.now()+650}
-  pid=null};
- p.addEventListener('pointerup',soltar);p.addEventListener('pointercancel',()=>{ativo=false;pid=null;p.classList.remove('arrastando')});
+[$('player'),$('pmin')].forEach(p=>{
+ let x0=0,y0=0,t0=0,ativo=false,pid=null,origemRange=false;
+ const limparGesto=()=>{ativo=false;pid=null;origemRange=false;p.classList.remove('arrastando')};
+ p.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  ativo=true;pid=e.pointerId;x0=e.clientX;y0=e.clientY;t0=performance.now();
+  origemRange=!!e.target.closest('.prog');
+ });
+ p.addEventListener('pointermove',e=>{
+  if(!ativo||e.pointerId!==pid)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ay>=12&&ay>ax*1.3)p.classList.add('arrastando');
+  else p.classList.remove('arrastando');
+ });
+ const soltar=e=>{
+  if(!ativo||e.pointerId!==pid)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0,ax=Math.abs(dx),ay=Math.abs(dy);
+  const vertical=ay>=32&&ay>ax*1.3;
+  if(vertical){
+   arrastouAte=Date.now()+450;
+   if(dy<0)setCompacto(false);
+   else setCompacto(true);
+   ignorar=Date.now()+650;
+  }
+  limparGesto();
+ };
+ p.addEventListener('pointerup',soltar);
+ p.addEventListener('pointercancel',limparGesto);
 });
 const textoPagina=()=>livro.frases.filter(f=>f.p===pg).map(f=>f.t).join(' ');
 function limpar(){pend=[];$('barra').classList.remove('on');$('player').classList.remove('off');$('pmin').classList.remove('off');getSelection().removeAllRanges()}
