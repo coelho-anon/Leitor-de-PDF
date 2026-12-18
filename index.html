@@ -366,6 +366,19 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #pmin .pmin-max:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #player,#pmin{touch-action:none}
 
+
+/* Alça compacta, brilho neon durante o gesto e player reduzido */
+#pmin{gap:4px;padding:5px 12px 8px}
+#pmin .pmin-handle{justify-self:center;width:76px;height:5px;margin:0 auto 1px;border-radius:99px;background:color-mix(in srgb,var(--ink) 28%,transparent);transition:background .18s,box-shadow .18s,filter .18s}
+#min::before{width:58px;height:5px;background:color-mix(in srgb,var(--ink) 28%,transparent);transition:background .18s,box-shadow .18s,filter .18s}
+#player.arrastando #min::before,#pmin.arrastando .pmin-handle{background:var(--ac);filter:brightness(1.25);box-shadow:0 0 5px var(--ac),0 0 12px var(--ac),0 0 22px color-mix(in srgb,var(--ac) 75%,#38cfff)}
+#pmin .prog{height:14px}
+#pmin .playB{width:44px!important;height:44px!important}
+#pmin .playB i svg{width:20px;height:20px}
+#pmin .ctl button:not(.playB){width:36px;height:36px;min-height:36px;padding:0}
+#pmin .ctl{margin-top:-1px}
+.cap{border-color:color-mix(in srgb,var(--ac) 55%,var(--line))!important;transition:border-color .3s var(--e),transform .4s var(--mola),box-shadow .3s}
+
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="bookDown"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button></div></div></section>
@@ -380,7 +393,7 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <div class="ext"><div class="int"><div id="tempo"><span id="tEl">0:00</span><span class="lab">Página</span><span id="tRest">-0:00</span></div></div></div>
 <nav class="ctl"><button id="dlBtn" class="dlb" aria-label="Downloads" title="Downloads"><i data-i="down"></i></button><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav>
 <nav class="ctl2"><button id="capDl" aria-label="Baixar esta página" title="Baixar esta página"></button><button id="capPill" class="chip sec" aria-label="Ir para uma página"><i data-i="file"></i><span id="capNome"></span></button><button id="vozBtn" aria-label="Vozes" title="Vozes"><i data-i="voz"></i><span id="vozNome" hidden></span></button></nav>
-</section><section id="pmin" class="sai" hidden><button id="max" class="pmin-max" aria-label="Maximizar player" title="Maximizar"><i data-i="up"></i></button><input class="prog" type="range" min="0" aria-label="Posição na página"><div class="pmin-pagina"><i data-i="file"></i><span id="miniPag">Página 1 / 1</span></div><nav class="ctl"><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav></section></div>
+</section><section id="pmin" class="sai" hidden><div class="pmin-handle" aria-hidden="true"></div><input class="prog" type="range" min="0" aria-label="Posição na página"><div class="pmin-pagina"><i data-i="file"></i><span id="miniPag">Página 1 / 1</span></div><nav class="ctl"><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav></section></div>
 <dialog id="dlg" class="sheet dlg-n"><div class="folha"><div class="cab"><div><h3>Anotação</h3><small id="ref"></small></div><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><div class="fmt" role="toolbar" aria-label="Formatação"><button class="ib sm" data-f="bold" aria-label="Negrito" title="Negrito"><i data-i="bold"></i></button><button class="ib sm" data-f="italic" aria-label="Itálico" title="Itálico"><i data-i="italic"></i></button><button class="ib sm" data-f="underline" aria-label="Sublinhado" title="Sublinhado"><i data-i="underline"></i></button><button class="ib sm" data-f="strikeThrough" aria-label="Tachado" title="Tachado"><i data-i="strike"></i></button></div><div id="fCores" class="cores n fcores" aria-label="Cores do texto"></div><div id="nota" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva sua anotação"></div><button id="salvar" class="pri">Salvar</button></div></dialog>
 <dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Ajustes</h3><small>Tema e fonte da leitura</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
@@ -1113,13 +1126,12 @@ let arrastouAte=0;
 document.addEventListener('click',e=>{if(Date.now()<arrastouAte){e.preventDefault();e.stopImmediatePropagation();arrastouAte=0}},true);
 [$('player'),$('pmin')].forEach(p=>{let y0=0,x0=0,t0=0,rec0=false,ativo=false,moveu=false,pid=null;
  p.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;ativo=true;moveu=false;pid=e.pointerId;y0=e.clientY;x0=e.clientX;t0=performance.now();rec0=compacto;try{p.setPointerCapture(pid)}catch{}});
- p.addEventListener('pointermove',e=>{if(!ativo||e.pointerId!==pid)return;if(Math.hypot(e.clientX-x0,e.clientY-y0)>9)moveu=true});
- const soltar=e=>{if(!ativo||e.pointerId!==pid)return;ativo=false;const dy=e.clientY-y0,v=dy/Math.max(1,performance.now()-t0);
+ p.addEventListener('pointermove',e=>{if(!ativo||e.pointerId!==pid)return;if(Math.hypot(e.clientX-x0,e.clientY-y0)>9){moveu=true;p.classList.add('arrastando')}});
+ const soltar=e=>{if(!ativo||e.pointerId!==pid)return;ativo=false;p.classList.remove('arrastando');const dy=e.clientY-y0,v=dy/Math.max(1,performance.now()-t0);
   if(moveu){arrastouAte=Date.now()+450;if(rec0&&(dy<-35||v<-.55))setCompacto(false);else if(!rec0&&(dy>35||v>.55))setCompacto(true);ignorar=Date.now()+650}
   pid=null};
- p.addEventListener('pointerup',soltar);p.addEventListener('pointercancel',()=>{ativo=false;pid=null});
+ p.addEventListener('pointerup',soltar);p.addEventListener('pointercancel',()=>{ativo=false;pid=null;p.classList.remove('arrastando')});
 });
-$('max').onclick=e=>{e.stopPropagation();ignorar=Date.now()+700;setCompacto(false)};
 const textoPagina=()=>livro.frases.filter(f=>f.p===pg).map(f=>f.t).join(' ');
 function limpar(){pend=[];$('barra').classList.remove('on');$('player').classList.remove('off');$('pmin').classList.remove('off');getSelection().removeAllRanges()}
 const marcasSel=()=>livro.marcas.filter(m=>m.p===pg&&pend.some(x=>toca(m,x.a,x.b)));
@@ -1294,7 +1306,7 @@ function telaMarcas(){
  ord.forEach(m=>lst.append(cartaoMarca(m,[
   ['edit','Editar',()=>{edit=m;abrirNota(textoDe(m.p).slice(m.a,m.b),m.nota||'',m.c,refDe(m.p))}],
   ['trash','Excluir',c=>{livro.marcas=livro.marcas.filter(x=>x!==m);livro.lixeira.push(lixo(m));salvar();aviso('Movida para a lixeira');remover(c,()=>{atual()});conta()},'del']
- ],()=>ir(livro.frases.findIndex(f=>f.p===m.p)))));
+ ],()=>{if(m.nota){edit=m;abrirNota(textoDe(m.p).slice(m.a,m.b),m.nota,m.c,refDe(m.p))}else ir(livro.frases.findIndex(f=>f.p===m.p))})));
  atual();$('texto').replaceChildren(topo,tit,lst);atualizaMini();
 }
 function telaLixeira(){
