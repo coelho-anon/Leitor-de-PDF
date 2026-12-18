@@ -174,7 +174,7 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:360px){.heroi{grid-template-columns:1fr}.heroi .cap{display:none}.l2 button{font-size:11px}}
 @media(prefers-color-scheme:dark){#tirar{color:#ff8da0}}
-#faixa{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:calc(100% - 24px);max-width:560px;z-index:60;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px;box-shadow:0 14px 30px -12px #000a}
+#faixa{position:fixed;left:50%;transform:translateX(calc(-50% + var(--arrasto-x,0px)));top:calc(10px + env(safe-area-inset-top));width:calc(100% - 24px);max-width:560px;z-index:60;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px;box-shadow:0 14px 30px -12px #000a;opacity:1;transition:transform .3s var(--mola),opacity .3s var(--e),width .3s var(--e),padding .3s var(--e)}#faixa.minimizada{left:auto;right:12px;width:48px;transform:translateX(0);padding:10px;opacity:.72;cursor:pointer}#faixa.minimizada .fxt,#faixa.minimizada #faixaPause,#faixa.minimizada #faixaMin,#faixa.minimizada #faixaX{display:none}#faixa.minimizada .fx{justify-content:center}#faixa.arrastando{transition:none;opacity:.82}
 #faixa[hidden]{display:none}
 .fx{display:flex;align-items:center;gap:10px}.fx>i svg{width:20px;height:20px;color:var(--ac)}
 .fxt{flex:1;min-width:0;display:grid;gap:6px}#faixaT{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -220,7 +220,7 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 #capDl{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:none;color:var(--ink);flex:none}
 #capDl i svg{width:24px;height:24px}
 #baixarTudo,#verMarcas{width:44px;padding:0}
-#baixarTudo i svg,#verMarcas i svg,#crAbrir i svg{width:22px;height:22px}#crAbrir{color:var(--ac);background:var(--tom)}
+#baixarTudo i svg,#verMarcas i svg,#crAbrir i svg{width:22px;height:22px}#crAbrir{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;background:var(--tom);color:var(--ink);transition:transform .35s var(--mola),background .3s,color .3s}#crAbrir.aberto{transform:rotate(90deg)}#baixarTudo.download-progresso{width:44px;height:44px;min-height:44px;padding:5px 4px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink)}#baixarTudo .dl-pct{font-size:12px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}#baixarTudo .dl-bar{display:block;width:25px;height:3px;border-radius:9px;background:var(--tom);overflow:hidden}#baixarTudo .dl-bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:9px;transition:width .25s var(--e)}
 .mini{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 6px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 30px -12px #000a;color:var(--ink);opacity:0;transform:translateY(16px) scale(.96);pointer-events:none;transition:opacity .35s var(--e),transform .45s var(--mola)}
 .mini.on{opacity:1;transform:none;pointer-events:auto}
 .mp{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}.mp i svg{width:18px;height:18px;margin-left:2px}
@@ -295,7 +295,7 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #ajRestaurar{width:100%;margin:0 0 8px}
 .aj-fonte{padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left;font-size:17px;justify-content:flex-start;font-weight:400;min-height:50px}
 .aj-fonte.on{border-color:var(--ac)}
-.crono{width:100%;max-width:720px;margin:0 auto;padding:0 var(--p) 4px}
+.crono{width:100%;max-width:720px;margin:0 auto;padding:0 var(--p) 4px;overflow:hidden;max-height:190px;opacity:1;transform:translateY(0);transition:max-height .42s var(--e),opacity .32s var(--e),transform .42s var(--mola),padding .42s var(--e)}.crono.fechado{max-height:0;opacity:0;transform:translateY(-10px);padding-top:0;padding-bottom:0;pointer-events:none}
 .cr-min{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 6px 0 4px;margin:0 auto;width:max-content;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px -14px #3b2f8a66}
 .cr-t{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0 6px;min-width:6.5ch;text-align:center;color:var(--ink)}
 .cr-exp{display:grid;justify-items:center;gap:10px;padding:14px 16px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px -14px #3b2f8a66}
@@ -400,9 +400,10 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #pmin .ctl{margin-top:-1px}
 .cap{border-color:color-mix(in srgb,var(--ac) 55%,var(--line))!important;transition:border-color .3s var(--e),transform .4s var(--mola),box-shadow .3s}
 
-</style></head><body>
-<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" hidden><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
-<section id="crono" class="crono" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
+
+#faixa .fx>i{flex:none}#faixa .ib{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;color:inherit;background:color-mix(in srgb,currentColor 10%,transparent)}#faixa .ib svg{width:17px;height:17px}#crAbrir.aberto i{transition:transform .35s var(--mola)}#crono.fechado{visibility:hidden;transition:visibility 0s .42s,max-height .42s var(--e),opacity .32s var(--e),transform .42s var(--mola),padding .42s var(--e)}#crono:not(.fechado){visibility:visible;transition:visibility 0s,max-height .42s var(--e),opacity .32s var(--e),transform .42s var(--mola),padding .42s var(--e)}</style></head><body>
+<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
+<section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
 <main id="main"><div id="texto"></div></main><input id="arq" type="file" accept="application/pdf" hidden><input id="arqBkp" type="file" accept=".json,application/json" hidden>
 <div id="dock">
 <div id="barra"><div class="l1"><div id="cores" class="cores"></div><button id="fechar" class="ib sm" aria-label="Limpar seleção"><i data-i="close"></i></button></div>
@@ -423,8 +424,8 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <div class="acoes"><button class="sec" data-x="dPag">Cancelar</button><button id="pgIr" class="pri">Ir</button></div></div></dialog>
 <dialog id="dVoz" class="sheet"><div class="folha"><div class="cab"><div><h3>Voz de leitura</h3><small>Escolha uma voz natural ou do aparelho</small></div><button class="ib" data-x="dVoz" aria-label="Fechar"><i data-i="close"></i></button></div><div id="vozPainel"></div></div></dialog>
 <dialog id="dSair" class="flut"><div class="folha"><h3>Sair do app?</h3><p class="sub" style="font-size:15px"></p><div class="acoes"><button class="sec" data-x="dSair">Ficar</button><button id="sairOk" class="pri">Sair</button></div></div></dialog><dialog id="dBaixar" class="flut"><div class="folha"><div class="bx-i"><i data-i="down"></i></div><h3 id="bxT"></h3><div class="bx-st"><div><b id="bxPg"></b><small>páginas</small></div><div><b id="bxMb"></b><small>no aparelho</small></div></div><p class="sub" style="font-size:14px">Os downloads continuam em segundo plano, página por página. Você pode fechar a janela e seguir lendo.</p><div class="acoes"><button class="sec" data-x="dBaixar">Agora não</button><button id="bxOk" class="pri">Baixar</button></div></div></dialog><dialog id="dGer" class="sheet"><div class="folha"><div class="cab"><div><h3 id="gerT"></h3><small id="gerS"></small></div><button class="ib" data-x="dGer" aria-label="Fechar"><i data-i="close"></i></button></div><div id="gerL" class="gerl"></div></div></dialog><dialog id="dExc" class="flut"><div class="folha"><div class="exc-i"><i data-i="trash"></i></div><h3 id="excT"></h3><p id="excP" class="sub" style="font-size:15px"></p><div class="acoes"><button class="sec" data-x="dExc">Cancelar</button><button id="excOk" class="perigo">Excluir</button></div></div></dialog>
-<dialog id="dPausa" class="flut"><div class="folha"><div class="exc-i"><i data-i="pause"></i></div><h3>Pausar os downloads?</h3><p id="pausaP" class="sub" style="font-size:15px"></p><div class="acoes"><button class="sec" data-x="dPausa">Continuar</button><button id="pausaOk" class="pri">Pausar</button></div></div></dialog><dialog id="dCap" class="sheet"><div class="folha"><div class="capfix"><div class="cab"><div><h3>Capítulos</h3><small id="capInfo"></small></div><button class="ib" data-x="dCap" aria-label="Fechar"><i data-i="close"></i></button></div><button id="capRetorno" class="sec"><i data-i="book"></i>Retornar ao livro</button><button id="capTudo" class="pri"><i data-i="down"></i>Baixar livro inteiro em fila</button></div><div id="capLista" class="capl"></div></div></dialog><dialog id="info" class="flut"><div class="folha"><h3 id="infoT"></h3><p id="infoP" class="sub" style="font-size:15px"></p><button data-x="info" class="pri">Entendi</button></div></dialog>
-<button id="mini" class="mini" aria-label="Ouvir ou pausar o livro"><span class="mp"><i data-i="play"></i></span><span class="esp"><b></b><b></b><b></b><b></b></span></button><div id="faixa" hidden role="status"><div class="fx"><i data-i="down"></i><div class="fxt"><span id="faixaT"></span><span id="faixaD"></span><div class="cbar"><span id="faixaB"></span></div></div><button id="faixaX" class="ib sm" aria-label="Cancelar os downloads"><i data-i="close"></i></button></div></div><div id="toast" role="status"></div>
+<dialog id="dPausa" class="flut"><div class="folha"><div class="exc-i"><i data-i="download"></i></div><h3>Gerenciar downloads</h3><p id="pausaP" class="sub" style="font-size:15px"></p><div class="acoes" style="flex-wrap:wrap"><button id="pausaCancelar" class="perigo">Cancelar</button><button id="pausaOk" class="sec">Pausar</button><button id="pausaContinuar" class="pri">Continuar</button></div></div></dialog><dialog id="dCap" class="sheet"><div class="folha"><div class="capfix"><div class="cab"><div><h3>Capítulos</h3><small id="capInfo"></small></div><button class="ib" data-x="dCap" aria-label="Fechar"><i data-i="close"></i></button></div><button id="capRetorno" class="sec"><i data-i="book"></i>Retornar ao livro</button><button id="capTudo" class="pri"><i data-i="down"></i>Baixar livro inteiro em fila</button></div><div id="capLista" class="capl"></div></div></dialog><dialog id="info" class="flut"><div class="folha"><h3 id="infoT"></h3><p id="infoP" class="sub" style="font-size:15px"></p><button data-x="info" class="pri">Entendi</button></div></dialog>
+<button id="mini" class="mini" aria-label="Ouvir ou pausar o livro"><span class="mp"><i data-i="play"></i></span><span class="esp"><b></b><b></b><b></b><b></b></span></button><div id="faixa" hidden role="status"><div class="fx"><i data-i="down"></i><div class="fxt"><span id="faixaT"></span><span id="faixaD"></span><div class="cbar"><span id="faixaB"></span></div></div><button id="faixaPause" class="ib sm" aria-label="Pausar downloads" title="Pausar"><i data-i="pause"></i></button><button id="faixaMin" class="ib sm" aria-label="Minimizar downloads" title="Minimizar"><i data-i="minus"></i></button><button id="faixaX" class="ib sm" aria-label="Mais opções de download" title="Mais opções"><i data-i="close"></i></button></div></div><div id="toast" role="status"></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
@@ -633,7 +634,10 @@ const idiomaL=l=>l.lang||'pt';
 const prontoVoz=v=>!!v&&baixadas.includes(v);
 const vozDoLivro=l=>VOZES[voz]?.l===idiomaL(l)?voz:Object.keys(VOZES).find(id=>VOZES[id].l===idiomaL(l));
 const audioSet={},audioPr={};          /* "livro|voz" -> Set com a posição (k) de cada frase que já tem áudio */
-const filaDl=[];let rodando=false,frCache={},uiPend=false,vozDl=null;
+const filaDl=[];let rodando=false,frCache={},uiPend=false,vozDl=null,downloadsPausados=false,esperaRetomar=[];
+const aguardarDownload=()=>downloadsPausados?new Promise(r=>esperaRetomar.push(r)):Promise.resolve();
+function pausarDownloads(){downloadsPausados=true;atualizarFaixa()}
+function retomarDownloads(){downloadsPausados=false;esperaRetomar.splice(0).forEach(r=>r());atualizarFaixa()}
 const nF=l=>l.nFrases||0;
 /* estimativa: WAV 16 bits a 22050 Hz (44 KB por segundo) */
 const estimaMB=l=>((l.chars||0)/CPS)*44100/MB;
@@ -718,7 +722,7 @@ function pagClick(l,p){
 async function processar(){
  if(rodando)return;rodando=true;let feitas=0;
  try{
-  while(filaDl.length){const j=filaDl[0];if(!j.cancel){if(await executar(j))feitas++}filaDl.shift();ui()}
+  while(filaDl.length){await aguardarDownload();const j=filaDl[0];if(!j.cancel){if(await executar(j))feitas++}filaDl.shift();ui()}
  }finally{rodando=false;frCache={};ui();if(feitas)aviso('Download concluído',2000)}
 }
 async function executar(j){
@@ -727,7 +731,7 @@ async function executar(j){
  fr.forEach((f,k)=>{if(f.p===j.p)idx.push(k)});
  j.t=idx.length;j.n=0;ui();
  for(const k of idx){
-  if(j.cancel)return false;
+  await aguardarDownload();if(j.cancel)return false;
   if(!ks.has(k)){
    try{const b=await pedir({texto:fr[k].t,voz:j.v});if(j.cancel)return false;await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k)}
    catch(e){aviso('Download parou: '+(e.message||'erro'),3000);filaDl.forEach(x=>{if(x.lid===j.lid)x.cancel=true});return false}
@@ -736,17 +740,19 @@ async function executar(j){
  }
  return true;
 }
+function atualizaBotaoDownload(pct,ativo){const b=$('baixarTudo');if(!b)return;if(!ativo){b.classList.remove('download-progresso');b.innerHTML='<i data-i="download"></i>';const i=b.querySelector('[data-i]');if(i)i.innerHTML=svg('download');b.setAttribute('aria-label','Baixar livro inteiro');b.title='Baixar livro inteiro';return}const p=Math.max(0,Math.min(100,Math.round(pct||0)));b.classList.add('download-progresso');b.innerHTML=`<span class="dl-pct">${p}%</span><span class="dl-bar"><i style="width:${p}%"></i></span>`;b.setAttribute('aria-label',`Download do livro: ${p}%`);b.title=`Download do livro: ${p}%`}
 function atualizarFaixa(){
  const f=$('faixa'),a=filaDl.filter(j=>!j.cancel),vd=vozDl&&prog[vozDl]!==undefined?vozDl:null;
- if(!a.length&&!vd){f.hidden=true;return}
+ if(!a.length&&!vd){f.hidden=true;atualizaBotaoDownload(0,false);return}
  f.hidden=false;
- if(vd){const p=prog[vd];$('faixaT').textContent=`Baixando a voz ${VOZES[vd]?.n||''}`.trim();$('faixaD').textContent=p<0?'Preparando… pode levar alguns minutos':`${p}% concluído`;$('faixaB').style.width=Math.max(0,p)+'%';return}
+ if(vd){const p=prog[vd];$('faixaT').textContent=`Baixando a voz ${VOZES[vd]?.n||''}`.trim();$('faixaD').textContent=p<0?'Preparando… pode levar alguns minutos':`${p}% concluído`;$('faixaB').style.width=Math.max(0,p)+'%';atualizaBotaoDownload(p,p>=0);return}
  const j=a[0],pct=Math.min(100,Math.round(cont(j.lid,j.v)*100/Math.max(1,j.nf)));
  $('faixaT').textContent=`Baixando “${j.titulo}” · página ${j.p}`;
  let d=j.t?`Frase ${Math.min(j.n+1,j.t)} de ${j.t} · ${pct}% do livro`:'Preparando a página…';
  if(a.length>1)d+=` · ${a.length-1} ${a.length-1>1?'páginas':'página'} na fila`;
  $('faixaD').textContent=d;
- $('faixaB').style.width=pct+'%';
+ $('faixaB').style.width=pct+'%';atualizaBotaoDownload(pct,true);
+ $('faixaPause').replaceChildren(ico(downloadsPausados?'play':'pause'));$('faixaPause').setAttribute('aria-label',downloadsPausados?'Retomar downloads':'Pausar downloads');$('faixaPause').title=downloadsPausados?'Retomar':'Pausar';
 }
 /* capítulos: detecta títulos "Capítulo ..." no texto; se o livro não tiver, agrupa de 20 em 20 páginas */
 const RX_CAP=/^(cap[ií]tulo|parte)\s+([0-9]+|[ivxlcdm]+|[a-zà-ú]+)\b/i;
@@ -1267,8 +1273,14 @@ $('capDl').onclick=()=>{if(livro)pagClick(livro,pg)};
 $('baixarTudo').onclick=()=>{if(livro)baixarLivro(livro)};
 $('capTudo').onclick=()=>{if(livro)baixarLivro(livro)};
 $('capRetorno').onclick=()=>{if(!livro)return;fecha($('dCap'));setCompacto(false);$('player').hidden=false;$('player').classList.remove('off');$('pmin').classList.remove('off');mostrar()};
-$('faixaX').onclick=e=>{e.stopPropagation();const na=filaDl.filter(j=>!j.cancel).length;if(!na)return;$('pausaP').textContent=`${na} ${na>1?'páginas na fila':'página na fila'}. As páginas já baixadas continuam salvas e o restante pode ser retomado depois.`;$('dPausa').showModal()};
-$('pausaOk').onclick=()=>{fecha($('dPausa'));filaDl.forEach(j=>{j.cancel=true});ui();aviso('Downloads pausados')};
+$('faixaX').onclick=e=>{e.stopPropagation();const na=filaDl.filter(j=>!j.cancel).length;if(!na)return;$('pausaP').textContent=`${na} ${na>1?'páginas na fila':'página na fila'}. Você pode cancelar o restante, pausar agora ou continuar normalmente.`;$('dPausa').showModal()};
+$('pausaOk').onclick=()=>{fecha($('dPausa'));pausarDownloads();aviso('Downloads pausados')};
+$('pausaCancelar').onclick=()=>{fecha($('dPausa'));filaDl.forEach(j=>{j.cancel=true});retomarDownloads();ui();aviso('Downloads cancelados')};
+$('pausaContinuar').onclick=()=>{fecha($('dPausa'));retomarDownloads()};
+$('faixaPause').onclick=e=>{e.stopPropagation();if(downloadsPausados){retomarDownloads();aviso('Downloads retomados')}else{pausarDownloads();aviso('Downloads pausados')}};
+$('faixaMin').onclick=e=>{e.stopPropagation();$('faixa').classList.add('minimizada')};
+$('faixa').addEventListener('click',e=>{if($('faixa').classList.contains('minimizada')){$('faixa').classList.remove('minimizada');$('faixa').style.removeProperty('--arrasto-x')}});
+(()=>{const f=$('faixa');let x=0,y=0,dx=0,ativo=false;f.addEventListener('pointerdown',e=>{if(e.target.closest('button')||f.classList.contains('minimizada'))return;ativo=true;x=e.clientX;y=e.clientY;dx=0;f.classList.add('arrastando');f.setPointerCapture(e.pointerId)});f.addEventListener('pointermove',e=>{if(!ativo)return;dx=e.clientX-x;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-y))f.style.setProperty('--arrasto-x',dx+'px')});const fim=()=>{if(!ativo)return;ativo=false;f.classList.remove('arrastando');f.style.removeProperty('--arrasto-x');if(Math.abs(dx)>55)f.classList.add('minimizada')};f.addEventListener('pointerup',fim);f.addEventListener('pointercancel',fim)})();
 /* mini player: visível quando está tocando e o player não está na tela */
 function atualizaMini(){const m=$('mini');if(!m)return;m.classList.toggle('on',!!livro&&!naLeitura());m.setAttribute('aria-label',tocando?'Pausar o livro':'Ouvir o livro');m.querySelector('.mp').replaceChildren(ico(tocando?'pause':'play'))}
 $('mini').onclick=()=>{tocando?parar():tocar()};
@@ -1406,9 +1418,9 @@ const crAlterna=()=>{if(CR.run){CR.base=crMs();CR.run=false}else{CR.ini=Date.now
 $('crPlay1').onclick=crAlterna;$('crPlay2').onclick=crAlterna;
 $('crZera').onclick=()=>{CR.base=0;CR.run=false;CR.ini=0;crSalva();crVisual()};
 $('crExp').onclick=()=>{CR.exp=true;crSalva();crVisual()};
-const crFecha=()=>{$('crono').hidden=true;$('crAbrir').hidden=false};
+const crFecha=()=>{$('crono').classList.add('fechado');$('crAbrir').classList.remove('aberto')};
 $('crFechar1').onclick=crFecha;$('crFechar2').onclick=crFecha;
-$('crAbrir').onclick=()=>{$('crono').hidden=false;$('crAbrir').hidden=true};
+$('crAbrir').onclick=()=>{const fechado=$('crono').classList.toggle('fechado');$('crAbrir').classList.toggle('aberto',!fechado)};
 $('crMin').onclick=()=>{if(CR.fixo)return;CR.exp=false;crSalva();crVisual()};
 $('crPin').onclick=()=>{CR.fixo=!CR.fixo;if(CR.fixo)CR.exp=true;crSalva();crVisual()};
 setInterval(()=>{if(!CR.run)return;crTxt();if(Date.now()-CR.seen>10000){CR.seen=Date.now();crSalva()}},250);
