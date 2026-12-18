@@ -446,7 +446,9 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .cfg-vels{display:flex;gap:8px;flex-wrap:wrap}
 .cfg-c .chip.on{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
 .vel{width:58px!important;min-width:58px!important;max-width:58px;flex:0 0 58px!important;white-space:nowrap;font-variant-numeric:tabular-nums;justify-content:center;transition:none!important}
-.vel:hover,.vel:active{transform:none!important;box-shadow:none!important}
+.ctl .vel{transform:none!important;translate:0 -50%}
+#pmin .ctl .vel{translate:none}
+.vel:hover,.vel:active{box-shadow:none!important}
 .playB.carrega::after{content:none!important}
 .playB.carrega>*:not(.dots){opacity:0!important}
 .playB .dots{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;pointer-events:none}
@@ -470,6 +472,39 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .cat-corpo{display:grid;gap:10px;padding:0 14px 14px}
 .cat-corpo .chip{justify-self:start}
 .cat-mk.atual .cat-corpo .mc{background:var(--card)}
+.mt-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mt-est{display:grid;gap:3px;justify-items:center;padding:12px 6px;border-radius:18px;background:var(--card);box-shadow:var(--sombra);text-align:center}
+.mt-est b{font:600 22px/1 Literata,serif;font-variant-numeric:tabular-nums}
+.mt-est span{font-size:11px;color:var(--soft)}
+.mt-card{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:16px;border-radius:22px;background:var(--card);box-shadow:var(--sombra);align-items:center;transition:background .35s var(--e)}
+.mt-card.principal{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.mt-card.principal .mw-nome,.mt-card.principal .mt-tipo,.mt-card.principal .mt-prog,.mt-card.principal .mt-seq{color:#fff}
+.mt-card.principal .meta-st{background:#ffffff33;color:#fff}
+.mt-card.ant{opacity:.7}
+.mt-card .meta-ac,.mt-card .mt-semana,.mt-card .mt-seq{grid-column:1/-1}
+.mt-ring{position:relative;width:64px;height:64px}
+.mt-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mt-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.mt-fundo{stroke:var(--line)}
+.mt-frente{stroke:var(--ac);transition:stroke-dashoffset .8s var(--e)}
+.mt-card.principal .mt-fundo{stroke:#ffffff44}
+.mt-card.principal .mt-frente{stroke:#fff}
+.mt-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.mt-info{display:grid;gap:4px;min-width:0}
+.mt-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mt-cab .mw-nome{min-width:0}
+.mt-tipo,.mt-prog{font-size:12px;color:var(--soft)}
+.mt-semana{display:flex;gap:6px;margin-top:2px}
+.mt-semana i{flex:1;height:8px;border-radius:999px;background:var(--line)}
+.mt-semana i.ok{background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.mt-card.principal .mt-semana i{background:#ffffff44}
+.mt-card.principal .mt-semana i.ok{background:#fff}
+.mt-seq{font-size:13px;font-weight:600}
+.mt-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.mt-seg button{min-height:38px;border-radius:999px;background:none;color:var(--soft)}
+.mt-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 10px -3px #0003}
+#mKindSeg[hidden]{display:none}
+.meta-st.encerrada{background:var(--line);color:var(--soft)}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
@@ -486,11 +521,12 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <nav class="ctl2"><button id="capDl" aria-label="Baixar esta página" title="Baixar esta página"></button><button id="capPill" class="chip sec" aria-label="Ir para uma página"><i data-i="file"></i><span id="capNome"></span></button><button id="vozBtn" aria-label="Vozes" title="Vozes"><i data-i="voz"></i><span id="vozNome" hidden></span></button></nav>
 </section><section id="pmin" class="sai" hidden><div class="pmin-handle" aria-hidden="true"></div><input class="prog" type="range" min="0" aria-label="Posição na página"><div class="pmin-pagina"><i data-i="file"></i><span id="miniPag">Página 1 / 1</span></div><nav class="ctl"><button id="vozMini" class="pmin-voz" aria-label="Vozes" title="Vozes"><i data-i="voz"></i></button><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav></section></div>
 <dialog id="dlg" class="sheet dlg-n"><div class="folha"><div class="cab"><div><h3>Anotação</h3><small id="ref"></small></div><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><p id="notaPreview" aria-live="polite"></p><div id="nota" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva sua anotação"></div><div class="fmt" role="toolbar" aria-label="Formatação"><button class="ib sm" data-f="bold" aria-label="Negrito" title="Negrito"><i data-i="bold"></i></button><button class="ib sm" data-f="italic" aria-label="Itálico" title="Itálico"><i data-i="italic"></i></button><button class="ib sm" data-f="underline" aria-label="Sublinhado" title="Sublinhado"><i data-i="underline"></i></button><button class="ib sm" data-f="strikeThrough" aria-label="Tachado" title="Tachado"><i data-i="strike"></i></button></div><div id="fCores" class="cores n fcores" aria-label="Cores do texto"></div><button id="salvar" class="pri">Salvar</button></div></dialog>
-<dialog id="dMeta" class="sheet"><div class="folha"><div class="cab"><div><h3 id="mTit">Nova meta</h3><small>Quanto quer ler e até quando</small></div><button class="ib" data-x="dMeta" aria-label="Fechar"><i data-i="close"></i></button></div>
+<dialog id="dMeta" class="sheet"><div class="folha"><div class="cab"><div><h3 id="mTit">Nova meta</h3><small id="mDica"></small></div><button class="ib" data-x="dMeta" aria-label="Fechar"><i data-i="close"></i></button></div>
+<div class="mt-seg" id="mKindSeg"><button type="button" data-k="fixa" class="on">Meta fixa</button><button type="button" data-k="diaria">Constância</button></div>
 <label class="campo">Nome<input id="mNome" maxlength="60" placeholder="Ex.: Ler 12 livros em 2027"></label>
-<label class="campo">Medida<select id="mTipoSel"><option value="livros">Livros</option><option value="paginas">Páginas</option></select></label>
-<label class="campo">Objetivo<input id="mObj" type="number" min="1" inputmode="numeric"></label>
-<label class="campo">Prazo (opcional)<input id="mPrazo" type="date"></label>
+<label class="campo">Medida<select id="mMedidaSel"></select></label>
+<label class="campo"><span id="mLblObj">Objetivo total</span><input id="mObj" type="number" min="1" inputmode="numeric"></label>
+<label class="campo" id="mPrazoWrap">Prazo (opcional)<input id="mPrazo" type="date"></label>
 <p id="mErro" class="meta-erro" hidden></p>
 <button id="mSalvar" class="pri">Salvar meta</button>
 </div></dialog>
@@ -964,83 +1000,131 @@ async function instalarApp(){
  $('infoP').textContent=ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.';$('info').showModal()}
 /* widget da meta principal ativa: a fonte de dados das metas entra na etapa 3 */
 /* ---------- metas de leitura ---------- */
-const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hojeISO=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const diaAnterior=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-1);return hojeISO(d)};
 const dataBR=s=>s.split('-').reverse().join('/');
 const lerJSON=(k,v)=>{try{return JSON.parse(localStorage[k])??v}catch{return v}};
 const gravarJSON=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
 const contagem=()=>Object.assign({livros:0,paginas:0},lerJSON('contagem',{}));
 const contar=(tipo,n)=>{const c=contagem();c[tipo]+=n;gravarJSON('contagem',c)};
+const diario=()=>lerJSON('diario',{});
+const diaDe=k=>diario()[k]||{p:0,ms:0};
+function contarDia(campo,n){const d=diario(),k=hojeISO();d[k]=d[k]||{p:0,ms:0};d[k][campo]+=n;gravarJSON('diario',d)}
 /* páginas contam na primeira vez que a leitura chega a elas; livro conta ao chegar à última frase */
 function progressoLeitura(){
  if(!livro)return;
  if(livro.maxPag===undefined)livro.maxPag=pg;
- if(pg>livro.maxPag){contar('paginas',pg-livro.maxPag);livro.maxPag=pg}
+ if(pg>livro.maxPag){const n=pg-livro.maxPag;contar('paginas',n);contarDia('p',n);livro.maxPag=pg}
  if(i>=livro.frases.length-1&&!livro.lido){livro.lido=true;contar('livros',1)}
 }
+/* tempo de leitura: conta enquanto o áudio toca ou o cronômetro está rodando */
+let ultTick=Date.now(),pendMs=0;
+const fluxoAtivo=()=>tocando||CR.run;
+setInterval(()=>{const a=Date.now(),d=Math.min(5000,a-ultTick);ultTick=a;if(fluxoAtivo())pendMs+=d;if(pendMs>=10000||(!fluxoAtivo()&&pendMs)){contarDia('ms',pendMs);pendMs=0}},1000);
+addEventListener('pagehide',()=>{if(pendMs){contarDia('ms',pendMs);pendMs=0}});
+const diaAtivo=k=>{const x=diaDe(k);return x.p>0||x.ms>=60000};
+function sequenciaLeitura(){let k=hojeISO(),n=0;if(!diaAtivo(k))k=diaAnterior(k);while(diaAtivo(k)){n++;k=diaAnterior(k)}return n}
 const metasLista=()=>lerJSON('metas',[]);
 const salvarMetas=l=>gravarJSON('metas',l);
-const feitoDe=m=>Math.max(0,contagem()[m.tipo]-m.base);
-const estadoDe=m=>feitoDe(m)>=m.objetivo?'concluida':m.prazo&&m.prazo<hojeISO()?'vencida':'ativa';
+const ehDiaria=m=>m.kind==='diaria';
+const unidadeDe=m=>ehDiaria(m)?(m.tipo==='minutos'?'min':'págs'):(m.tipo==='livros'?'livros':'páginas');
+const valorDia=(m,x)=>m.tipo==='minutos'?Math.floor(x.ms/60000):x.p;
+function feitoDe(m){return ehDiaria(m)?valorDia(m,diaDe(hojeISO())):Math.max(0,contagem()[m.tipo]-m.base)}
+const estadoDe=m=>{if(ehDiaria(m))return m.encerrada?'encerrada':'ativa';const f=feitoDe(m);return f>=m.objetivo?'concluida':m.prazo&&m.prazo<hojeISO()?'vencida':'ativa'};
+/* últimos 7 dias de uma meta diária: se foi cumprida em cada dia */
+function ultimosDias(m,n=7){const out=[],d=diario();let k=hojeISO();for(let j=0;j<n;j++){out.unshift(valorDia(m,d[k]||{p:0,ms:0})>=m.objetivo);k=diaAnterior(k)}return out}
+function sequenciaMeta(m){const d=diario(),ok=k=>valorDia(m,d[k]||{p:0,ms:0})>=m.objetivo;let k=hojeISO(),n=0;if(!ok(k))k=diaAnterior(k);while(ok(k)){n++;k=diaAnterior(k)}return n}
 /* meta principal ativa para o widget da tela inicial */
 function metaAtiva(){
  const ativas=metasLista().filter(m=>estadoDe(m)==='ativa').sort((a,b)=>(a.prazo||'9999')<(b.prazo||'9999')?-1:1);
  const m=ativas.find(x=>x.principal)||ativas[0];
- return m?{nome:m.nome,feito:feitoDe(m),objetivo:m.objetivo,unidade:m.tipo==='livros'?'livros':'páginas'}:null;
+ if(!m)return null;
+ return{nome:m.nome,feito:feitoDe(m),objetivo:m.objetivo,unidade:ehDiaria(m)?(m.tipo==='minutos'?'min hoje':'págs hoje'):unidadeDe(m)};
 }
-let metaEditId=null;
+let metaEditId=null,mKind='fixa';
+function mudarKind(k){mKind=k;document.querySelectorAll('#mKindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));ajustarCamposMeta()}
+function ajustarCamposMeta(){
+ const d=mKind==='diaria';
+ $('mMedidaSel').innerHTML=d?'<option value="paginas">Páginas por dia</option><option value="minutos">Minutos por dia</option>':'<option value="livros">Livros</option><option value="paginas">Páginas</option>';
+ $('mLblObj').textContent=d?'Meta diária':'Objetivo total';
+ $('mPrazoWrap').hidden=d;
+ $('mDica').textContent=d?'Constância: a mesma meta todo dia, com sequência de dias cumpridos.':'Fixa: um total a alcançar, com prazo opcional.';
+}
 function abrirMetaDlg(m){
  metaEditId=m?m.id:null;
  $('mTit').textContent=m?'Editar meta':'Nova meta';
+ $('mKindSeg').hidden=!!m;
+ mKind=m&&ehDiaria(m)?'diaria':'fixa';
+ mudarKind(mKind);
  $('mNome').value=m?m.nome:'';
- $('mTipoSel').value=m?m.tipo:'livros';
+ $('mMedidaSel').value=m?m.tipo:$('mMedidaSel').value;
  $('mObj').value=m?m.objetivo:'';
  $('mPrazo').value=m?.prazo||'';
  $('mErro').hidden=true;
  $('dMeta').showModal();
 }
 function salvarMeta(){
- const nome=$('mNome').value.trim(),tipo=$('mTipoSel').value,obj=Math.floor(+$('mObj').value),prazo=$('mPrazo').value;
- const erro=!nome?'Dê um nome para a meta.':!(obj>=1)?'Defina um objetivo maior que zero.':prazo&&prazo<hojeISO()?'O prazo já passou.':'';
+ const diaria=mKind==='diaria';
+ const nome=$('mNome').value.trim(),tipo=$('mMedidaSel').value,obj=Math.floor(+$('mObj').value),prazo=diaria?'':$('mPrazo').value;
+ const erro=!nome?'Dê um nome para a meta.':!(obj>=1)?(diaria?'Defina uma meta diária maior que zero.':'Defina um objetivo maior que zero.'):prazo&&prazo<hojeISO()?'O prazo já passou.':'';
  if(erro){$('mErro').textContent=erro;$('mErro').hidden=false;return}
  const l=metasLista();
  if(metaEditId){
   const m=l.find(x=>x.id===metaEditId);
-  if(m){if(m.tipo!==tipo)m.base=contagem()[tipo];Object.assign(m,{nome,tipo,objetivo:obj,prazo})}
+  if(m){if(!ehDiaria(m)&&m.tipo!==tipo)m.base=contagem()[tipo];Object.assign(m,{nome,tipo,objetivo:obj,prazo})}
  }else{
-  l.push({id:Date.now().toString(36),nome,tipo,objetivo:obj,prazo,criada:hojeISO(),base:contagem()[tipo],principal:!l.some(x=>x.principal&&estadoDe(x)==='ativa')});
+  l.push({id:Date.now().toString(36),kind:diaria?'diaria':'fixa',nome,tipo,objetivo:obj,prazo,criada:hojeISO(),base:diaria?0:contagem()[tipo],principal:!l.some(x=>x.principal&&estadoDe(x)==='ativa')});
  }
  salvarMetas(l);fecha($('dMeta'));aviso(metaEditId?'Meta atualizada':'Meta criada');telaMetas();
 }
 function alterarMeta(id,fn){const l=metasLista();const m=l.find(x=>x.id===id);if(!m)return;fn(m,l);salvarMetas(l);telaMetas()}
 const tornarPrincipal=id=>alterarMeta(id,(m,l)=>l.forEach(x=>x.principal=x.id===id));
 function excluirMeta(id){if(!confirm('Excluir esta meta? Os livros e páginas lidos continuam guardados.'))return;alterarMeta(id,(m,l)=>l.splice(l.indexOf(m),1))}
+const anelHTML=pct=>{const p=Math.max(0,Math.min(100,pct));return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="mt-fundo" cx="32" cy="32" r="27"/><circle class="mt-frente" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-p}"/></svg><b>${Math.round(p)}%</b>`};
 function cartaoMeta(m){
- const est=estadoDe(m),feito=feitoDe(m),pct=Math.min(100,Math.round(feito*100/m.objetivo));
- const c=el('div','',0,'meta-c'),top=el('div','',0,'mw-top');
- const rotulo={ativa:m.principal?'Principal':'Em andamento',concluida:'Concluída',vencida:'Prazo encerrado'}[est];
- top.append(el('b',m.nome,0,'mw-nome'),el('span',rotulo,0,'meta-st '+est));
- const bar=el('div','',0,'mw-bar'),fill=el('span');fill.style.width=pct+'%';bar.append(fill);
- const unid=m.tipo==='livros'?'livros':'páginas';
- const num=el('span',`${feito} de ${m.objetivo} ${unid} · ${pct}%`+(m.prazo?` · até ${dataBR(m.prazo)}`:' · sem prazo'),0,'mw-num');
+ const est=estadoDe(m),feito=feitoDe(m),un=unidadeDe(m),diaria=ehDiaria(m),pct=Math.round(Math.min(100,feito*100/Math.max(1,m.objetivo)));
+ const c=el('article','',0,'mt-card'+(est==='ativa'&&m.principal?' principal':'')+(est!=='ativa'?' ant':''));
+ const ring=el('div','',0,'mt-ring');ring.innerHTML=anelHTML(diaria?pct:pct);
+ const info=el('div','',0,'mt-info'),cab=el('div','',0,'mt-cab');
+ const rot={ativa:m.principal?'Principal':'Em andamento',concluida:'Concluída',vencida:'Prazo encerrado',encerrada:'Encerrada'}[est];
+ cab.append(el('b',m.nome,0,'mw-nome'),el('span',rot,0,'meta-st '+est));
+ const tipo=diaria?`Constância · ${m.objetivo} ${m.tipo==='minutos'?'min':'págs'} por dia`:`Fixa · ${m.objetivo} ${un}${m.prazo?' até '+dataBR(m.prazo):' · sem prazo'}`;
+ const prog=diaria?`Hoje: ${feito} de ${m.objetivo} ${m.tipo==='minutos'?'min':'págs'}`:`${feito} de ${m.objetivo} ${un} · ${pct}%`;
+ info.append(cab,el('small',tipo,0,'mt-tipo'),el('span',prog,0,'mt-prog'));
+ c.append(ring,info);
+ if(diaria){
+  const sem=el('div','',0,'mt-semana');ultimosDias(m).forEach(ok=>sem.append(el('i','',0,ok?'ok':'')));
+  const seq=sequenciaMeta(m);
+  c.append(sem,el('span',`Sequência: ${seq} ${seq===1?'dia':'dias'}`,0,'mt-seq'));
+ }
  const acs=el('div','',0,'meta-ac');
  if(est==='ativa'&&!m.principal)acs.append(el('button','Tornar principal',()=>tornarPrincipal(m.id),'sec sm'));
+ if(diaria)acs.append(el('button',est==='encerrada'?'Reativar':'Encerrar',()=>alterarMeta(m.id,x=>x.encerrada=est!=='encerrada'),'sec sm'));
  acs.append(el('button','Editar',()=>abrirMetaDlg(m),'sec sm'),el('button','Excluir',()=>excluirMeta(m.id),'ghost sm'));
- c.append(top,bar,num,acs);return c
+ c.append(acs);return c
 }
+function estat(v,rot){const d=el('div','',0,'mt-est');d.append(el('b',v),el('span',rot));return d}
 function telaMetas(){
  limpar();
  $('texto').className='metas';$('titulo').textContent='Metas';$('logo').hidden=true;$('voltar').hidden=false;
  $('player').hidden=true;$('verMarcas').hidden=true;$('baixarTudo').hidden=true;
  atualizaMini();
  const l=metasLista(),ativas=l.filter(m=>estadoDe(m)==='ativa'),antes=l.filter(m=>estadoDe(m)!=='ativa');
- const topo=el('div','',0,'topo');topo.append(el('small','Acompanhe o que você quer ler'),el('h2','Metas de leitura'));
- const blocos=[topo,el('button','Nova meta',()=>abrirMetaDlg(null),'pri')];
- if(!l.length)blocos.push(el('p','Crie uma meta para ler mais livros ou páginas, com prazo se quiser.',0,'vazio'));
- if(ativas.length){const t=el('div','',0,'sec-t');t.append(el('h3','Em andamento'));blocos.push(t,...ativas.map(cartaoMeta))}
- if(antes.length){const t=el('div','',0,'sec-t');t.append(el('h3','Metas anteriores'));blocos.push(t,...antes.map(cartaoMeta))}
- blocos.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
+ const princ=ativas.filter(m=>m.principal),outras=ativas.filter(m=>!m.principal);
+ const topo=el('div','',0,'topo');topo.append(el('small','Acompanhe seu ritmo de leitura'),el('h2','Metas de leitura'));
+ const hoje=diaDe(hojeISO()),seq=sequenciaLeitura();
+ const resumo=el('div','',0,'mt-resumo');
+ resumo.append(estat(String(hoje.p),'páginas hoje'),estat(String(Math.floor(hoje.ms/60000)),'min hoje'),estat(String(seq),seq===1?'dia seguido':'dias seguidos'));
+ const sec=t=>{const s=el('div','',0,'sec-t');s.append(el('h3',t));return s};
+ const blocos=[topo,resumo,el('button','Nova meta',()=>abrirMetaDlg(null),'pri')];
+ if(!l.length)blocos.push(el('p','Crie uma meta fixa para terminar livros ou páginas até uma data, ou uma constância para ler um pouco todo dia.',0,'vazio'));
+ if(princ.length)blocos.push(sec('Principal'),...princ.map(cartaoMeta));
+ if(outras.length)blocos.push(sec('Em andamento'),...outras.map(cartaoMeta));
+ if(antes.length)blocos.push(sec('Anteriores'),...antes.map(cartaoMeta));
+ blocos.forEach((e,k)=>e.style.animationDelay=k*50+'ms');
  $('texto').replaceChildren(...blocos);
 }
+document.querySelectorAll('#mKindSeg button').forEach(b=>b.onclick=()=>mudarKind(b.dataset.k));
 function widgetMeta(){
  const m=metaAtiva(),w=el('button','',()=>$('tabMetas').click(),'meta-w'),top=el('div','',0,'mw-top'),link=el('span','Abrir Metas',0,'mw-link');
  if(!m){top.append(el('b','Sem meta ativa',0,'mw-nome'),link);w.append(top,el('span','Crie uma meta de leitura para acompanhar seu progresso.',0,'sub'));return w}
@@ -1424,7 +1508,7 @@ async function falar(){
   finally{if(v===vez)carregaPlay(false)}
   return;
  }
- const u=new SpeechSynthesisUtterance(livro.frases[i].t);
+ const u=new SpeechSynthesisUtterance(livro.frases[i].t);u.rate=vel;
  u.voice=speechSynthesis.getVoices().find(x=>x.voiceURI===id)||null;u.lang=u.voice?.lang||{pt:'pt-BR',en:'en-US',es:'es-ES'}[livro.lang]||'pt-BR';u.rate=vel;
  u.onend=fim;u.onerror=()=>{if(v===vez)parar()};speechSynthesis.speak(u);
 }
@@ -1510,9 +1594,9 @@ function maximizar(){
  const reduzir=matchMedia('(prefers-reduced-motion: reduce)').matches;
  voltarLeitura();setCompacto(false);atualizaMini();
  if(reduzir)return;
- const alvo=()=>{const r=$('agora').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ const alvo=()=>{const r=$('player').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  explodir(origens,alvo);
- $('agora').animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:340,delay:900,easing:'ease-out'});
+ $('player').animate([{transform:'scale(1)'},{transform:'scale(1.015)'},{transform:'scale(1)'}],{duration:340,delay:900,easing:'ease-out'});
 }
 function atualizaMini(){
  atualAba();const m=$('mini');if(!m)return;
@@ -1552,7 +1636,7 @@ addEventListener('popstate',()=>{
 });
 $('dSair').addEventListener('cancel',e=>{e.preventDefault();pedeSaida()});
 $('sairOk').onclick=()=>{sairOk=true;fecha($('dSair'));history.back()};
-const setVel=v=>{vel=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.vel').forEach(b=>{b.textContent=vel+'x';b.animate([{opacity:.2,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:200})});tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}document.querySelectorAll('#cfgVels button').forEach(b=>{const on=parseFloat(b.dataset.v)===vel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+const setVel=v=>{vel=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.vel').forEach(b=>{b.textContent=vel+'x';b.animate([{opacity:.2},{opacity:1}],{duration:200})});tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}document.querySelectorAll('#cfgVels button').forEach(b=>{const on=parseFloat(b.dataset.v)===vel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
 const velClk=()=>{const l=[1,1.25,1.5,2,.75];setVel(l[(l.indexOf(vel)+1)%l.length])};
 document.querySelectorAll('.vel').forEach(b=>b.onclick=velClk);
 document.querySelectorAll('.prog').forEach(p=>{p.oninput=()=>p.style.setProperty('--p',(p.value-p.min)*100/(p.max-p.min)+'%');p.onchange=()=>ir(+p.value)});
