@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf8f5"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Meu Leitor</title>
+<meta name="theme-color" content="#faf8f5"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Coelho Leitor</title>
 <style>
 /* Literata guardada no próprio site (pasta fonts/), para o texto ter a mesma aparência sem internet */
 @font-face{font-family:Literata;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/literata-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -522,8 +522,24 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .mt-card.principal .mt-bola{background:#ffffff33;color:#fff}
 .mt-card.principal .mt-bola.ok{background:#fff;color:var(--ac)}
 .mt-card.principal .mt-bola.hoje{box-shadow:0 0 0 2px #fff}
+#splash{position:fixed;inset:0;z-index:999;display:grid;align-content:center;justify-items:center;gap:clamp(18px,4vh,34px);padding:24px;background:linear-gradient(165deg,#5a4ee0 0%,#8a5bd0 100%);color:#fff;overflow:hidden;cursor:pointer;transition:opacity .6s var(--e),transform .7s var(--e)}
+#splash.sai{opacity:0;transform:scale(1.05);pointer-events:none}
+#splash::before{content:'';position:absolute;inset:-40px 0;background:repeating-linear-gradient(0deg,transparent 0 33px,#ffffff14 33px 34px);animation:folhas 24s linear infinite;pointer-events:none}
+@keyframes folhas{to{transform:translateY(34px)}}
+#splash .sp-livro{position:relative;width:min(46vw,230px);height:auto;overflow:visible;animation:surgeLivro .9s var(--mola) .9s both}
+#splash .sp-pg{fill:#fff;transform-box:view-box;transform-origin:256px 300px;animation:abrirPg 1s var(--e) .15s both}
+#splash .sp-lin{stroke:#5a4ee0;stroke-opacity:.35;stroke-linecap:round;fill:none;stroke-width:9;animation:surgir .6s var(--e) 1.2s both}
+@keyframes abrirPg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes surgeLivro{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes surgir{from{opacity:0}to{opacity:1}}
+#splash .sp-nome{position:relative;margin:0;font:600 clamp(40px,11.5vw,88px)/1.05 Literata,Georgia,serif;letter-spacing:-.01em;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;white-space:pre}
+#splash .sp-nome span{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(10px);animation:letra .8s var(--e) forwards;animation-delay:calc(1.45s + var(--i) * 55ms)}
+@keyframes letra{to{opacity:1;transform:none;filter:none}}
+#splash .sp-marca{position:relative;margin:0;font-size:clamp(11px,2.6vw,14px);letter-spacing:.34em;text-transform:uppercase;opacity:0;animation:surgir .9s var(--e) 2.45s forwards}
+@media (prefers-reduced-motion:reduce){#splash *,#splash::before{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}}
 </style></head><body>
-<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
+<div id="splash" aria-hidden="true"><svg class="sp-livro" viewBox="120 84 272 290"><path class="sp-pg" d="M256.0 232.0 L253.0 226.4 L250.1 220.6 L247.1 214.8 L244.2 208.8 L241.3 202.8 L238.5 196.8 L235.7 190.8 L232.8 184.7 L230.0 178.7 L227.3 172.8 L224.5 166.9 L221.7 161.0 L219.0 155.3 L216.2 149.8 L213.5 144.3 L210.8 139.0 L208.1 133.9 L205.4 129.1 L202.7 124.4 L199.9 120.0 L197.2 115.8 L194.5 112.0 L191.8 108.4 L189.0 105.2 L186.3 102.3 L183.5 99.8 L180.8 97.7 L178.0 96.0 L175.2 94.9 L172.5 94.2 L169.9 93.9 L167.3 93.9 L164.8 94.3 L162.3 95.1 L159.9 96.2 L157.7 97.6 L155.5 99.3 L153.3 101.3 L151.3 103.6 L149.5 106.2 L147.7 109.1 L146.0 112.2 L144.5 115.6 L143.0 119.3 L141.8 123.1 L140.6 127.2 L139.6 131.5 L138.8 136.0 L138.1 140.7 L137.5 145.6 L137.2 150.6 L137.0 155.8 L136.9 161.2 L137.1 166.7 L137.5 172.3 L138.0 178.0 L138.4 182.2 L138.9 186.3 L139.4 190.2 L140.0 194.1 L140.5 197.8 L141.1 201.3 L141.7 204.8 L142.4 208.1 L143.0 211.3 L143.7 214.3 L144.4 217.3 L145.2 220.1 L146.0 222.9 L146.8 225.5 L147.6 228.0 L148.4 230.4 L149.3 232.7 L150.1 235.0 L151.0 237.1 L152.0 239.1 L152.9 241.0 L153.9 242.8 L154.8 244.6 L155.8 246.2 L156.9 247.8 L157.9 249.3 L158.9 250.7 L160.0 252.0 L160.0 352.0 L163.8 350.4 L167.7 348.9 L171.5 347.6 L175.3 346.4 L179.1 345.4 L182.8 344.5 L186.5 343.8 L190.2 343.3 L193.9 342.9 L197.5 342.7 L201.1 342.6 L204.7 342.8 L208.2 343.0 L211.8 343.5 L215.2 344.1 L218.6 344.9 L222.0 345.9 L225.4 347.0 L228.6 348.3 L231.9 349.8 L235.1 351.4 L238.2 353.3 L241.3 355.3 L244.4 357.5 L247.4 359.8 L250.3 362.4 L253.2 365.1 L256.0 368.0 Z"/><path class="sp-pg" d="M256.0 232.0 L259.0 226.4 L261.9 220.6 L264.9 214.8 L267.8 208.8 L270.7 202.8 L273.5 196.8 L276.3 190.8 L279.2 184.7 L282.0 178.7 L284.7 172.8 L287.5 166.9 L290.3 161.0 L293.0 155.3 L295.8 149.8 L298.5 144.3 L301.2 139.0 L303.9 133.9 L306.6 129.1 L309.3 124.4 L312.1 120.0 L314.8 115.8 L317.5 112.0 L320.2 108.4 L323.0 105.2 L325.7 102.3 L328.5 99.8 L331.2 97.7 L334.0 96.0 L336.8 94.9 L339.5 94.2 L342.1 93.9 L344.7 93.9 L347.2 94.3 L349.7 95.1 L352.1 96.2 L354.3 97.6 L356.5 99.3 L358.7 101.3 L360.7 103.6 L362.5 106.2 L364.3 109.1 L366.0 112.2 L367.5 115.6 L369.0 119.3 L370.2 123.1 L371.4 127.2 L372.4 131.5 L373.2 136.0 L373.9 140.7 L374.5 145.6 L374.8 150.6 L375.0 155.8 L375.1 161.2 L374.9 166.7 L374.5 172.3 L374.0 178.0 L373.6 182.2 L373.1 186.3 L372.6 190.2 L372.0 194.1 L371.5 197.8 L370.9 201.3 L370.3 204.8 L369.6 208.1 L369.0 211.3 L368.3 214.3 L367.6 217.3 L366.8 220.1 L366.0 222.9 L365.2 225.5 L364.4 228.0 L363.6 230.4 L362.7 232.7 L361.9 235.0 L361.0 237.1 L360.0 239.1 L359.1 241.0 L358.1 242.8 L357.2 244.6 L356.2 246.2 L355.1 247.8 L354.1 249.3 L353.1 250.7 L352.0 252.0 L352.0 352.0 L348.2 350.4 L344.3 348.9 L340.5 347.6 L336.7 346.4 L332.9 345.4 L329.2 344.5 L325.5 343.8 L321.8 343.3 L318.1 342.9 L314.5 342.7 L310.9 342.6 L307.3 342.8 L303.8 343.0 L300.2 343.5 L296.8 344.1 L293.4 344.9 L290.0 345.9 L286.6 347.0 L283.4 348.3 L280.1 349.8 L276.9 351.4 L273.8 353.3 L270.7 355.3 L267.6 357.5 L264.6 359.8 L261.7 362.4 L258.8 365.1 L256.0 368.0 Z"/><path class="sp-lin" d="M186 290 L236 300"/><path class="sp-lin" d="M186 322 L236 330"/><path class="sp-lin" d="M326 290 L276 300"/><path class="sp-lin" d="M326 322 L276 330"/></svg><h1 class="sp-nome"></h1><p class="sp-marca">por Coelho_Anon</p></div>
+<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Coelho Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
 <main id="main"><button id="retorno" class="retorno" hidden><i data-i="openbook"></i><span>Retornar ao livro</span></button><div id="texto"></div></main><nav id="tabs" aria-label="Menu principal"><button id="tabLib" data-aba="lib" data-icone="book"><span>Biblioteca</span></button><button id="tabLeitor" data-aba="leitor" data-icone="openbook"><span>Leitor</span></button><button id="tabMarcas" data-aba="marcas" data-icone="mark"><span>Marcações</span></button><button id="tabMetas" data-aba="metas" data-icone="target"><span>Metas</span></button></nav><input id="arq" type="file" accept="application/pdf" hidden><input id="arqBkp" type="file" accept=".json,application/json" hidden>
 <div id="dock">
@@ -608,7 +624,7 @@ const audio=new Audio(),esperas={};let w,n=0,prox=new Map();
 const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',3);
  /* aqui só se criam os stores; a cópia dos textos antigos é feita depois, livro a livro (migrarTudo) */
  r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('livros'))d.createObjectStore('livros',{keyPath:'id'});if(!d.objectStoreNames.contains('textos'))d.createObjectStore('textos',{keyPath:'id'});if(!d.objectStoreNames.contains('audios'))d.createObjectStore('audios')};
- r.onblocked=()=>aviso('Feche as outras abas do Meu Leitor para concluir a atualização');
+ r.onblocked=()=>aviso('Feche as outras abas do Coelho Leitor para concluir a atualização');
  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 db.onversionchange=()=>db.close();
 /* transação em um ou mais stores; f recebe os stores na mesma ordem */
@@ -1153,7 +1169,7 @@ function widgetMeta(){
  top.append(el('b',m.nome,0,'mw-nome'),link);w.append(top,bar,el('span',`${m.feito} de ${m.objetivo} ${m.unidade} · ${pct}%`,0,'mw-num'));return w
 }
 async function estante(){
- abrirTk++;limpar();if(!tocando){parar();livro=null;ocupado='';prox=new Map();preTk++;preChave=''}$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
+ abrirTk++;limpar();if(!tocando){parar();livro=null;ocupado='';prox=new Map();preTk++;preChave=''}$('titulo').textContent='Coelho Leitor';$('texto').className='home';$('logo').hidden=false;
  $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=$('baixarTudo').hidden=true;atualizaMini();
  const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],I=new Map(todos.map(l=>[l,inf(l)])),pc=l=>Math.round(l.pos*100/Math.max(1,I.get(l).n-1));
  await contarAudios(todos);const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
@@ -1262,9 +1278,9 @@ async function exportar(btn){
   partes.push(']}');
   const nome=`meu-leitor-backup-${hoje()}.json`,arq=new File(partes,nome,{type:'application/json'});
   let feito=false;
-  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nome,types:[{description:'Backup do Meu Leitor',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(arq);await w.close();feito=true}catch(e){if(e?.name==='AbortError')return}}
+  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:nome,types:[{description:'Backup do Coelho Leitor',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(arq);await w.close();feito=true}catch(e){if(e?.name==='AbortError')return}}
   else if(navigator.canShare?.({files:[arq]})){
-   try{await navigator.share({files:[arq],title:'Backup do Meu Leitor'});feito=true}
+   try{await navigator.share({files:[arq],title:'Backup do Coelho Leitor'});feito=true}
    catch(e){if(e?.name==='AbortError')return}               /* a pessoa fechou a folha de compartilhar: não conta como backup */
   }
   if(!feito){const a=el('a'),u=URL.createObjectURL(arq);a.href=u;a.download=nome;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
@@ -1310,10 +1326,10 @@ const fundir=b=>new Promise((ok,no)=>{
   }}});
 async function importarBackup(f){
  let d;
- try{d=JSON.parse(await f.text())}catch{return alert('Este arquivo não é um backup do Meu Leitor: não consegui ler o conteúdo (ele pode estar cortado ou ser de outro tipo).')}
- if(!d||typeof d!=='object'||d.app!=='meu-leitor')return alert('Este arquivo não é um backup do Meu Leitor.');
+ try{d=JSON.parse(await f.text())}catch{return alert('Este arquivo não é um backup do Coelho Leitor: não consegui ler o conteúdo (ele pode estar cortado ou ser de outro tipo).')}
+ if(!d||typeof d!=='object'||d.app!=='meu-leitor')return alert('Este arquivo não é um backup do Coelho Leitor.');
  if(typeof d.versao!=='number'||!(d.versao>=1))return alert('Este backup está com a versão inválida. Nada foi alterado.');
- if(d.versao>BKP_VERSAO)return alert('Este backup foi criado por uma versão mais nova do Meu Leitor. Atualize o app e tente de novo. Nada foi alterado.');
+ if(d.versao>BKP_VERSAO)return alert('Este backup foi criado por uma versão mais nova do Coelho Leitor. Atualize o app e tente de novo. Nada foi alterado.');
  if(!Array.isArray(d.livros))return alert('Este backup está incompleto (falta a lista de livros). Nada foi alterado.');
  const limpos=[];let erros=0;for(const x of d.livros){const l=limparLivro(x);l?limpos.push(l):erros++}   /* tudo é conferido antes de gravar qualquer coisa */
  if(!limpos.length)return alert(d.livros.length?'Nenhum livro deste backup é válido. Nada foi alterado.':'Este backup não tem livros. Nada foi alterado.');
@@ -1843,4 +1859,11 @@ setInterval(()=>{if(!CR.run)return;crTxt();if(Date.now()-CR.seen>10000){CR.seen=
 aplicarTema();aplicarFonte();crVisual();
 escolherVoz();estante().finally(()=>setTimeout(migrarTudo,300));
 pedir({lista:true}).then(l=>baixadas=l).catch(()=>{}).finally(()=>{vozesPronto=true;escolherVoz()});
-</script></body></html>
+</script><script>
+(()=>{const sp=document.getElementById('splash');if(!sp)return;
+ const box=sp.querySelector('.sp-nome');[...'Coelho Leitor'].forEach((c,k)=>{const s=document.createElement('span');s.textContent=c;s.style.setProperty('--i',k);box.append(s)});
+ const sair=()=>{sp.classList.add('sai');setTimeout(()=>sp.remove(),800)};
+ sp.addEventListener('click',sair);setTimeout(sair,3400);
+})();
+</script>
+</body></html>
