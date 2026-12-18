@@ -374,6 +374,7 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #pmin{gap:4px;padding:5px 12px 8px}
 #pmin .pmin-voz{position:absolute;z-index:4;left:8px;top:1px;display:grid;place-items:center;width:34px;min-width:34px;min-height:30px;height:30px;padding:0;border-radius:50%;background:var(--tom);color:var(--ac);box-shadow:none;opacity:1;visibility:visible;pointer-events:auto}
 #pmin .pmin-voz i svg{width:19px;height:19px;display:block}
+.cr-min{position:relative;padding-right:36px}
 .cr-fechar{position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;min-width:32px;min-height:32px;height:32px;padding:0;background:none;color:var(--soft);box-shadow:none;z-index:2}
 .cr-fechar i svg{width:18px;height:18px}
 #crExpV{position:relative;padding-top:8px}
@@ -552,7 +553,7 @@ function pararAmostra(){
  if(amostraAu){amostraAu.onended=null;amostraAu.pause();amostraAu=null}
  if(amostraUrl){URL.revokeObjectURL(amostraUrl);amostraUrl=null}
  if(amostraFala){amostraFala=false;speechSynthesis.cancel()}
- document.querySelectorAll('.ouvir-amostra').forEach(b=>{b.classList.remove('on');b.disabled=false;b.replaceChildren(ico('play'))});
+ document.querySelectorAll('.ouvir-amostra').forEach(b=>{b.classList.remove('on','carregando');b.disabled=false;b.replaceChildren(ico('play'))});
 }
 const trechoAmostra=lg=>{const f=livro?.frases?.[i];return f&&f.t.length>20&&(livro.lang||'pt')===lg?f.t.slice(0,160):(AMOSTRA[lg]||AMOSTRA.pt)};
 function botaoAmostra(it){const b=el('button','',e=>{e.stopPropagation();ouvirAmostra(it)},'ib sm ouvir-amostra');b.dataset.v=it.id;b.append(ico('play'));b.setAttribute('aria-label','Ouvir amostra de '+it.nome);b.title='Ouvir amostra';return b}
