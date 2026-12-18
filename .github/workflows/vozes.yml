@@ -1,0 +1,38 @@
+name: Baixar vozes
+# Roda sozinho quando este arquivo é enviado ao GitHub e também manualmente (Actions > Baixar vozes > Run workflow).
+# Só baixa o que ainda não está na pasta vozes/.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/vozes.yml']
+permissions:
+  contents: write
+jobs:
+  vozes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p vozes && cd vozes
+          B=https://huggingface.co/diffusionstudio/piper-voices/resolve/main
+          for v in \
+            pt/pt_BR/faber/medium/pt_BR-faber-medium \
+            pt/pt_BR/edresson/low/pt_BR-edresson-low \
+            en/en_US/hfc_female/medium/en_US-hfc_female-medium \
+            en/en_US/ryan/medium/en_US-ryan-medium \
+            en/en_US/lessac/medium/en_US-lessac-medium \
+            en/en_GB/alba/medium/en_GB-alba-medium \
+            es/es_ES/davefx/medium/es_ES-davefx-medium \
+            es/es_MX/ald/medium/es_MX-ald-medium \
+            es/es_MX/claude/high/es_MX-claude-high; do
+            for e in onnx onnx.json; do
+              f=$(basename "$v").$e
+              [ -s "$f" ] || curl -fL --retry 3 -o "$f" "$B/$v.$e"
+            done
+          done
+          ls -lh
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add vozes
+          git diff --cached --quiet || (git commit -m "Adiciona vozes" && git push)
