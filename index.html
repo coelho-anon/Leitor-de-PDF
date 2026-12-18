@@ -904,9 +904,7 @@ async function importar(a){
   const doc=await pdfjs.getDocument({data:await a.arrayBuffer(),isEvalSupported:false}).promise,pags=[];
   for(let p=1;p<=doc.numPages;p++){set(p*85/doc.numPages,`Lendo página ${p} de ${doc.numPages}`);
    const c=await(await doc.getPage(p)).getTextContent();
-   pags.push(c.items.map(x=>(x.str||'')+(x.hasEOL?'
-':'')).join('').replace(/(\p{L})-
-(\p{Ll})/gu,'$1$2').replace(/\s+/g,' '))}
+   pags.push(c.items.map(x=>(x.str||'')+(x.hasEOL?'\n':'')).join('').replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/\s+/g,' '))}
   set(88,'Criando a capa');let capa;
   try{const p1=await doc.getPage(1),v0=p1.getViewport({scale:1}),vp=p1.getViewport({scale:300/v0.width}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p1.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;capa=cv.toDataURL('image/jpeg',.7)}catch{}
   set(94,'Organizando as frases');
@@ -1335,11 +1333,8 @@ function limpaHtml(h){const t=document.createElement('template');t.innerHTML=h;
   if(c.tagName==='FONT'&&c.hasAttribute('color')&&!/^#[0-9a-f]{6}$/i.test(c.getAttribute('color')))c.removeAttribute('color');
  })};
  walk(t.content);const d=document.createElement('div');d.append(t.content);return d.innerHTML}
-function htmlDe(s){if(!s)return'';if(/<[a-z!\/]/i.test(s))return limpaHtml(s.replace(/
-/g,'<br>'));const d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/
-/g,'<br>')}
-const textoPuro=s=>{if(!s)return'';const t=document.createElement('template');t.innerHTML=htmlDe(s).replace(/<br\s*\/?>/gi,'
-');return t.content.textContent};
+function htmlDe(s){if(!s)return'';if(/<[a-z!\/]/i.test(s))return limpaHtml(s.replace(/\n/g,'<br>'));const d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/\n/g,'<br>')}
+const textoPuro=s=>{if(!s)return'';const t=document.createElement('template');t.innerHTML=htmlDe(s).replace(/<br\s*\/?>/gi,'\n');return t.content.textContent};
 function refDe(p){const k=livro.frases.findIndex(f=>f.p===p),c=k<0?null:capsDoLivro(livro).find(c=>k>=c.ini&&k<=c.fim);return`Página ${p}${c?' · '+c.t:''}`}
 let rngN=null;
 const atualizarPreview=()=>{const s=getSelection();if(!s.rangeCount||!$('nota').contains(s.anchorNode)){return}rngN=s.getRangeAt(0).cloneRange();const t=s.toString().replace(/\s+/g,' ').trim();$('notaPreview').textContent=t};
