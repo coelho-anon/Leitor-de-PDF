@@ -429,6 +429,16 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .meta-st.concluida{background:var(--verde);color:var(--ink)}
 .meta-st.vencida{background:var(--rosa);color:var(--ink)}
 .meta-ac{display:flex;flex-wrap:wrap;gap:8px}
+.cfg{border-radius:18px;background:var(--card);box-shadow:var(--sombra);overflow:hidden}
+.cfg summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:14px 44px 14px 16px;position:relative}
+.cfg summary::-webkit-details-marker{display:none}
+.cfg summary b{font-size:15px;font-weight:600}
+.cfg summary small{font-size:12px;color:var(--soft)}
+.cfg summary::after{content:'›';position:absolute;right:18px;top:50%;font-size:24px;line-height:1;color:var(--soft);transform:translateY(-50%) rotate(90deg);transition:transform .25s var(--e)}
+.cfg[open] summary::after{transform:translateY(-50%) rotate(-90deg)}
+.cfg-c{display:grid;gap:12px;padding:0 16px 16px}
+.cfg-vels{display:flex;gap:8px;flex-wrap:wrap}
+.cfg-c .chip.on{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
@@ -453,7 +463,14 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <p id="mErro" class="meta-erro" hidden></p>
 <button id="mSalvar" class="pri">Salvar meta</button>
 </div></dialog>
-<dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Ajustes</h3><small>Tema e fonte da leitura</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></dialog>
+<dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Configurações</h3><small>Toque em uma categoria para abrir</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div>
+<details class="cfg"><summary><b>Aparência e temas</b><small>Tema e fonte da leitura</small></summary><div class="cfg-c"><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></details>
+<details class="cfg"><summary><b>Vozes e leitura</b><small id="vsub"></small></summary><div class="cfg-c" id="cfgVozes"></div></details>
+<details class="cfg"><summary><b>Idioma</b><small>Português (Brasil)</small></summary><div class="cfg-c"><p class="sub">O app está em português do Brasil. Outros idiomas ainda não estão disponíveis.</p></div></details>
+<details class="cfg"><summary><b>Player</b><small>Velocidade da leitura em voz</small></summary><div class="cfg-c"><div id="cfgVels" class="cfg-vels"></div></div></details>
+<details class="cfg"><summary><b>Armazenamento</b><small>Livros, vozes e backup</small></summary><div class="cfg-c" id="cfgArm"></div></details>
+<details class="cfg"><summary><b>Outras configurações</b><small>Voltar tudo ao padrão</small></summary><div class="cfg-c"><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button></div></details>
+</div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
 <div class="step"><button id="pgMenos" class="ib" aria-label="Menos uma"><i data-i="minus"></i></button><input id="pgNum" type="number" inputmode="numeric" min="1" aria-label="Número da página"><button id="pgMais" class="ib" aria-label="Mais uma"><i data-i="plus"></i></button></div>
 <input id="pgRange" type="range" min="1" aria-label="Escolher página"><p id="pgLivro" class="sub centro"></p>
@@ -492,7 +509,7 @@ function esqueletoHome(){const t=el('div','',0,'topo');t.append(sk('90px','14px'
  const g=el('div','',0,'grade');g.append(capaSk(),capaSk(),capaSk());return [t,sk('100%','176px','28px'),sk('100%','112px','24px'),sk('100%','72px','24px'),g]}
 $('texto').className='home';$('texto').replaceChildren(...esqueletoHome());
 
-let livro,i=0,pg=1,tocando=false,vez=0,vel=1,instalar,pend=[],ocupado='',ocupId='',gerando=false,vozesPronto=false,voz='',CPS=15,baixadas=[];
+let livro,i=0,pg=1,tocando=false,vez=0,vel=(()=>{try{return +localStorage.vel||1}catch{return 1}})(),instalar,pend=[],ocupado='',ocupId='',gerando=false,vozesPronto=false,voz='',CPS=15,baixadas=[];
 const dur=c=>{const m=Math.max(1,Math.ceil(c/CPS/60));return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const VOZES={'pt_BR-faber-medium':{n:'Faber',l:'pt',d:'Masculina'},'pt_BR-edresson-low':{n:'Edresson',l:'pt',d:'Masculina'},'en_US-hfc_female-medium':{n:'HFC',l:'en',d:'Feminina · EUA'},'en_US-ryan-medium':{n:'Ryan',l:'en',d:'Masculina · EUA'},'en_US-lessac-medium':{n:'Lessac',l:'en',d:'Feminina · EUA'},'en_GB-alba-medium':{n:'Alba',l:'en',d:'Feminina · Reino Unido'},'es_ES-davefx-medium':{n:'Davefx',l:'es',d:'Masculina · Espanha'},'es_MX-ald-medium':{n:'Ald',l:'es',d:'Masculina · México'},'es_MX-claude-high':{n:'Claude',l:'es',d:'Masculina · México'}};
@@ -1007,9 +1024,7 @@ async function estante(){
  tela.push(widgetMeta());
  if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,I.get(l0).n-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
   hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${I.get(l0).pag} de ${l0.paginas} · faltam ${dur(I.get(l0).chars-I.get(l0).antes)}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
-  const det=el('div','',0,'cartaoV'),sm=el('summary'),st=el('div'),mi=ico('mic');det.open=!!estante.aberto;det.classList.toggle('aberto',det.open);det.ontoggle=()=>estante.aberto=det.open;sm.onclick=()=>{det.open=!det.open;det.classList.toggle('aberto',det.open);det.ontoggle()};
- st.append(el('b','Vozes naturais'),Object.assign(el('span',resumoVoz(),0,'sub'),{id:'vsub'}));const sv=ico('chev');sv.className='sv';sm.append(mi,st,sv);
- const corpo=el('div','',0,'corpo');corpo.append(painel());det.append(sm,corpo);
+  
  if(l0){const t=el('div','',0,'sec-t');t.append(el('h3','Seus livros'),el('span',`${todos.length} ${todos.length>1?'livros':'livro'}`,0,'sub'));tela.push(t);const g=el('div','',0,'grade');
   todos.forEach(l=>{const d=el('div','',0,'livro'),c=el('button','',()=>abrir(l),'capa'),fio=el('div','',0,'fio'),s=el('span');c.append(capaEl(l));c.setAttribute('aria-label',l.titulo);s.style.width=pc(l)+'%';fio.append(s);
    const ac=el('div','',0,'ac'),lx=el('button','',async()=>{if(!await confirmarExclusao(l))return;try{await excluirLivro(l.id)}catch(e){return alert('Não consegui excluir: '+(e?.message||e))}aviso('Livro excluído');estante()},'lixo');
@@ -1017,8 +1032,7 @@ async function estante(){
    d.append(c,el('b',l.titulo),fio,el('div',`${pc(l)}% · ${dur(I.get(l).chars)} · ${tamanho(I.get(l).chars+(l.capa?.length||0))}`),ac);g.append(d)});tela.push(g)}
  const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
  if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
- tela.push(det,cartaoArmazenamento(todos));
- tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
+  tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
  $('texto').replaceChildren(...tela);
  todos.filter(l=>!l.capa&&!l.capaWeb&&!l.capaTentou).forEach(l=>buscarCapa(l).then(()=>{if(l.capaWeb&&!livro)estante()}));
 }
@@ -1429,7 +1443,8 @@ addEventListener('popstate',()=>{
 });
 $('dSair').addEventListener('cancel',e=>{e.preventDefault();pedeSaida()});
 $('sairOk').onclick=()=>{sairOk=true;fecha($('dSair'));history.back()};
-const velClk=()=>{const l=[1,1.25,1.5,2,.75];vel=l[(l.indexOf(vel)+1)%l.length];document.querySelectorAll('.vel').forEach(b=>b.textContent=vel+'x');tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}};
+const setVel=v=>{vel=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.vel').forEach(b=>b.textContent=vel+'x');tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}document.querySelectorAll('#cfgVels button').forEach(b=>{const on=parseFloat(b.dataset.v)===vel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+const velClk=()=>{const l=[1,1.25,1.5,2,.75];setVel(l[(l.indexOf(vel)+1)%l.length])};
 document.querySelectorAll('.vel').forEach(b=>b.onclick=velClk);
 document.querySelectorAll('.prog').forEach(p=>{p.oninput=()=>p.style.setProperty('--p',(p.value-p.min)*100/(p.max-p.min)+'%');p.onchange=()=>ir(+p.value)});
 /* janela flutuante: ir para a página */
@@ -1532,7 +1547,20 @@ function aplicarFonte(){const id=FONTES[localStorage.fonte]?localStorage.fonte:'
 function montaAjustes(){const t=TEMAS[localStorage.tema]?localStorage.tema:'padrao',f=FONTES[localStorage.fonte]?localStorage.fonte:'literata';
  $('ajTemas').replaceChildren(...Object.entries(TEMAS).map(([id,x])=>{const b=el('button','',()=>{try{localStorage.tema=id}catch{}aplicarTema();montaAjustes()},'aj-tema'+(id===t?' on':''));const sw=el('span','',0,'aj-sw');sw.style.setProperty('--a',x.v?.['--bg']||'#faf8f5');sw.style.setProperty('--b',x.v?.['--ac']||'#5a4ee0');b.append(sw,el('b',x.n));b.setAttribute('aria-pressed',id===t);return b}));
  $('ajFontes').replaceChildren(...Object.entries(FONTES).map(([id,x])=>{const b=el('button','',()=>{try{localStorage.fonte=id}catch{}aplicarFonte();montaAjustes()},'aj-fonte'+(id===f?' on':''));b.style.fontFamily=x.f;b.textContent='Aa · '+x.n;b.setAttribute('aria-pressed',id===f);return b}))}
-$('ajustes').onclick=()=>{montaAjustes();$('dAj').showModal()};
+async function abrirAjustes(){
+ montaAjustes();
+ $('vsub').textContent=resumoVoz();
+ $('cfgVozes').replaceChildren(painel());
+ $('cfgVels').replaceChildren(...[.75,1,1.25,1.5,2].map(v=>{const b=el('button',v+'x',()=>setVel(v),'chip'+(v===vel?' on':''));b.dataset.v=v;b.setAttribute('aria-pressed',v===vel);return b}));
+ estante.abertoB=true;
+ $('dAj').showModal();
+ const todos=await op('readonly',s=>s.getAll());
+ $('cfgArm').replaceChildren(cartaoArmazenamento(todos));
+ atualizarArmazenamento();
+}
+$('ajustes').onclick=abrirAjustes;
+/* uma categoria aberta por vez */
+document.querySelectorAll('.cfg').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.cfg').forEach(o=>{if(o!==d)o.open=false})}));
 $('ajRestaurar').onclick=()=>{try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
 const CR={run:false,base:0,ini:0,fixo:false,exp:false,seen:0};
 try{Object.assign(CR,JSON.parse(localStorage.crono||'{}'))}catch{}
