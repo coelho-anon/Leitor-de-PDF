@@ -171,8 +171,25 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:360px){.heroi{grid-template-columns:1fr}.heroi .cap{display:none}.l2 button{font-size:11px}}
 @media(prefers-color-scheme:dark){#tirar{color:#ff8da0}}
+#faixa{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));width:calc(100% - 24px);max-width:560px;z-index:60;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 12px;box-shadow:0 14px 30px -12px #000a}
+#faixa[hidden]{display:none}
+.fx{display:flex;align-items:center;gap:10px}.fx>i svg{width:20px;height:20px;color:var(--ac)}
+.fxt{flex:1;min-width:0;display:grid;gap:6px}#faixaT{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#faixa .ib{color:inherit}
+.cbar{height:6px;border-radius:99px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.cbar span{display:block;height:100%;width:0;border-radius:99px;background:var(--ac);transition:width .3s var(--e)}
+#capDl{min-width:44px;justify-content:center}#capDl.pronto{color:var(--ok)}#capDl.baixando{color:var(--ac)}
+.capl{display:grid;gap:10px;margin-top:12px}
+.capr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card)}
+.capt{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.capn{background:none;padding:0;color:var(--ink);font-weight:600;font-size:15px;text-align:left}
+.capt small{color:var(--soft);font-size:12px;white-space:nowrap}
+.capr .cbar{grid-column:1}
+.cdl{grid-row:1/3;grid-column:2;width:40px;min-height:40px;padding:0;border-radius:50%}
+.cdl i svg{width:18px;height:18px}
+.capr.ok .cdl{color:var(--ok)}
 </style></head><body>
-<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="sec" hidden><i data-i="mark"></i>Marcações</button></header>
+<header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="sec" hidden><i data-i="mark"></i>Marcações</button><button id="baixarTudo" class="sec" hidden><i data-i="down"></i>Baixar livro</button></header>
 <main id="main"><div id="texto"></div></main><input id="arq" type="file" accept="application/pdf" hidden><input id="arqBkp" type="file" accept=".json,application/json" hidden>
 <div id="dock">
 <div id="barra"><div class="l1"><div id="cores" class="cores"></div><button id="fechar" class="ib sm" aria-label="Limpar seleção"><i data-i="close"></i></button></div>
@@ -182,7 +199,7 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 <input id="prog" type="range" min="0" aria-label="Posição na página">
 <div class="ext"><div class="int"><div id="tempo"><span id="tEl">0:00</span><span class="lab">Página</span><span id="tRest">-0:00</span></div></div></div>
 <nav class="ctl"><button id="pAnt" aria-label="Página anterior"><i data-i="pa"></i></button><button id="ant" aria-label="Frase anterior"><i data-i="prev"></i></button><button id="play" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button id="prox" aria-label="Próxima frase"><i data-i="next"></i></button><button id="pProx" aria-label="Próxima página"><i data-i="pp"></i></button></nav>
-<div class="ext"><div class="int"><nav class="chips"><button id="vel" class="chip sec">1x</button><button id="pagBtn" class="chip sec"><i data-i="book"></i><span id="pag"></span></button><button id="vozBtn" class="chip sec"><i data-i="mic"></i><span id="vozNome"></span></button></nav></div></div></section></div>
+<div class="ext"><div class="int"><nav class="chips"><button id="vel" class="chip sec">1x</button><button id="capBtn" class="chip sec" aria-label="Capítulos" title="Capítulos"><i data-i="list"></i></button><button id="capDl" class="chip sec"></button><button id="pagBtn" class="chip sec"><i data-i="book"></i><span id="pag"></span></button><button id="vozBtn" class="chip sec"><i data-i="mic"></i><span id="vozNome"></span></button></nav></div></div></section></div>
 <dialog id="dlg" class="sheet"><div class="folha"><div class="cab"><h3>Anotação</h3><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><textarea id="nota" placeholder="Escreva sua anotação"></textarea><button id="salvar" class="pri">Salvar</button></div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
 <div class="step"><button id="pgMenos" class="ib" aria-label="Menos uma"><i data-i="minus"></i></button><input id="pgNum" type="number" inputmode="numeric" min="1" aria-label="Número da página"><button id="pgMais" class="ib" aria-label="Mais uma"><i data-i="plus"></i></button></div>
@@ -190,13 +207,13 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 <div class="acoes"><button class="sec" data-x="dPag">Cancelar</button><button id="pgIr" class="pri">Ir</button></div></div></dialog>
 <dialog id="dVoz" class="sheet"><div class="folha"><div class="cab"><div><h3>Voz de leitura</h3><small>Escolha uma voz natural ou do aparelho</small></div><button class="ib" data-x="dVoz" aria-label="Fechar"><i data-i="close"></i></button></div><div id="vozPainel"></div></div></dialog>
 <dialog id="dExc" class="flut"><div class="folha"><div class="exc-i"><i data-i="trash"></i></div><h3 id="excT"></h3><p id="excP" class="sub" style="font-size:15px"></p><div class="acoes"><button class="sec" data-x="dExc">Cancelar</button><button id="excOk" class="perigo">Excluir</button></div></div></dialog>
-<dialog id="info" class="flut"><div class="folha"><h3 id="infoT"></h3><p id="infoP" class="sub" style="font-size:15px"></p><button data-x="info" class="pri">Entendi</button></div></dialog>
-<div id="toast" role="status"></div>
+<dialog id="dCap" class="sheet"><div class="folha"><div class="cab"><div><h3>Capítulos</h3><small id="capInfo"></small></div><button class="ib" data-x="dCap" aria-label="Fechar"><i data-i="close"></i></button></div><button id="capTudo" class="pri"><i data-i="down"></i>Baixar livro inteiro em fila</button><div id="capLista" class="capl"></div></div></dialog><dialog id="info" class="flut"><div class="folha"><h3 id="infoT"></h3><p id="infoP" class="sub" style="font-size:15px"></p><button data-x="info" class="pri">Entendi</button></div></dialog>
+<div id="faixa" hidden role="status"><div class="fx"><i data-i="down"></i><div class="fxt"><span id="faixaT"></span><div class="cbar"><span id="faixaB"></span></div></div><button id="faixaX" class="ib sm" aria-label="Cancelar os downloads"><i data-i="close"></i></button></div></div><div id="toast" role="status"></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
 const $=id=>document.getElementById(id);
-const IC={play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',pause:'<rect x="6.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>',prev:'<path d="M7 6v12"/><path d="M19 6.5v11L10 12z" fill="currentColor"/>',next:'<path d="M17 6v12"/><path d="M5 6.5v11L14 12z" fill="currentColor"/>',pa:'<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',pp:'<path d="m13 17 5-5-5-5M6 17l5-5-5-5"/>',back:'<path d="m15 18-6-6 6-6"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',note:'<path d="M5 20h14M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19l-4 1z"/>',ear:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',mark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6m0 0-2.5 2.5M12 11l2.5 2.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="m6 9 6 6 6-6"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',dl:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v8m0 0-3-3m3 3 3-3"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',up:'<path d="M12 16V5m0 0-4 4m4-4 4 4M5 20h14"/>',box:'<path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/>',shield:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',shieldx:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M12 8.5v4M12 15.5h.01"/>',disk:'<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>'};
+const IC={list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',pause:'<rect x="6.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/>',prev:'<path d="M7 6v12"/><path d="M19 6.5v11L10 12z" fill="currentColor"/>',next:'<path d="M17 6v12"/><path d="M5 6.5v11L14 12z" fill="currentColor"/>',pa:'<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',pp:'<path d="m13 17 5-5-5-5M6 17l5-5-5-5"/>',back:'<path d="m15 18-6-6 6-6"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',note:'<path d="M5 20h14M6 16l9.5-9.5a2.1 2.1 0 0 1 3 3L9 19l-4 1z"/>',ear:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',down:'<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',mark:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6m0 0-2.5 2.5M12 11l2.5 2.5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="m6 9 6 6 6-6"/>',edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',dl:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v8m0 0-3-3m3 3 3-3"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',up:'<path d="M12 16V5m0 0-4 4m4-4 4 4M5 20h14"/>',box:'<path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/>',shield:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',shieldx:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M12 8.5v4M12 15.5h.01"/>',disk:'<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 const ico=n=>{const s=document.createElement('i');s.innerHTML=svg(n);return s};
@@ -250,7 +267,7 @@ let ac=new Float64Array(1);
 /* livro aberto com o texto ainda só no registro antigo (migração falhou): lê, mas não grava, para não perder o texto */
 const salvar=()=>livro.legado?Promise.resolve():op('readwrite',s=>gravarMeta(s,livro));
 const gravarNovo=l=>tx(['livros','textos'],'readwrite',(L,T)=>{gravarMeta(L,l);T.put({id:l.id,frases:l.frases})});
-const excluirLivro=async id=>{if(baixandoAud[id])baixandoAud[id]=2;await tx(['livros','textos'],'readwrite',(L,T)=>{L.delete(id);T.delete(id)});await tx('audios','readwrite',s=>s.delete(IDBKeyRange.bound(`${id}|`,`${id}|\uffff`)))};
+const excluirLivro=async id=>{filaDl.forEach(j=>{if(j.lid===id)j.cancel=true});await tx(['livros','textos'],'readwrite',(L,T)=>{L.delete(id);T.delete(id)});await tx('audios','readwrite',s=>s.delete(IDBKeyRange.bound(`${id}|`,`${id}|\uffff`)))};
 /* ---------- migração: texto do livro vai para o store textos, um livro por vez ---------- */
 let filaMig=Promise.resolve();
 const migrarUm=id=>{const p=filaMig.then(()=>migrar1(id));filaMig=p.catch(()=>{});return p};
@@ -356,21 +373,34 @@ function painel(aoEscolher){
 }
 function refrescar(){for(const p of paineis){if(p.isConnected)p.refresh();else paineis.delete(p)}const s=$('vsub');if(s)s.textContent=resumoVoz();atualizarOffline()}
 /* ouvir offline: o áudio de cada frase é guardado no aparelho (IndexedDB, store "audios") na primeira vez que é gerado.
-   O botão do livro baixa a voz (se faltar) e depois gera e guarda o áudio de todas as frases, uma por vez, em segundo plano. */
+   "Capítulo" = página do livro. Uma fila única baixa as páginas uma de cada vez, em segundo plano. */
 const idiomaL=l=>l.lang||'pt';
 const prontoVoz=v=>!!v&&baixadas.includes(v);
 const vozDoLivro=l=>VOZES[voz]?.l===idiomaL(l)?voz:Object.keys(VOZES).find(id=>VOZES[id].l===idiomaL(l));
-const baixandoAud={},progAud={},audioCont={};
-const chaveCont=(l,v)=>l.id+'|'+v;
-/* estimativa: WAV 16 bits a 22050 Hz (44 KB por segundo) */
+const audioSet={},audioPr={};          /* "livro|voz" -> Set com a posição (k) de cada frase que já tem áudio */
+const filaDl=[];let rodando=false,frCache={},uiPend=false;
 const nF=l=>l.nFrases||0;
+/* estimativa: WAV 16 bits a 22050 Hz (44 KB por segundo) */
 const estimaMB=l=>((l.chars||0)/CPS)*44100/MB;
+const audioLer=key=>tx('audios','readonly',s=>s.get(key)).then(b=>b||null).catch(()=>null);
+const chaveAudio=(lid,v,k)=>`${lid}|${v}|${k}`;
+const audioGravar=(key,b)=>tx('audios','readwrite',s=>s.put(b,key));
+const chavesAudio=(lid,v)=>{const p=`${lid}|${v}|`;return tx('audios','readonly',s=>s.getAllKeys(IDBKeyRange.bound(p,p+'\\uffff'))).then(r=>r||[]).catch(()=>[])};
+/* soma o tamanho de todo o áudio guardado (sem ler o conteúdo) */
+const bytesAudios=()=>new Promise(ok=>{let t=0;try{const r=db.transaction('audios').objectStore('audios').openCursor();r.onsuccess=()=>{const c=r.result;if(c){t+=c.value?.size||0;c.continue()}else ok(t)};r.onerror=()=>ok(t)}catch{ok(t)}});
+const cont=(lid,v)=>audioSet[lid+'|'+v]?.size||0;
+/* carrega (uma vez) as posições já baixadas de um livro numa voz */
+const garantirSet=(lid,v)=>{const k=lid+'|'+v;return audioPr[k]??=chavesAudio(lid,v).then(ks=>(audioSet[k]=new Set(ks.map(x=>+x.slice(x.lastIndexOf('|')+1)))))};
+async function contarAudios(todos){await Promise.all(todos.map(l=>{const v=vozDoLivro(l);return v?garantirSet(l.id,v):0}))}
+/* frases do livro: a que está aberta, ou lidas do armazenamento */
+async function frasesDe(l){if(livro&&livro.id===l.id)return livro.frases;return frCache[l.id]??=(await tx('textos','readonly',s=>s.get(l.id)))?.frases}
+/* por página: quantas frases já têm áudio e quantas tem a página */
+function pagResumo(fr,lid,v){const ks=audioSet[lid+'|'+v]||new Set(),m=new Map();fr.forEach((f,k)=>{const r=m.get(f.p)||{n:0,t:0};r.t++;if(ks.has(k))r.n++;m.set(f.p,r)});return m}
 function estadoOff(l){
- const v=vozDoLivro(l),t=nF(l),pv=v?prog[v]:undefined;
- if(baixandoAud[l.id]){const a=progAud[l.id]||{n:0,t};return{e:'b',p:Math.floor(a.n*100/Math.max(1,a.t))}}
+ const v=vozDoLivro(l),t=nF(l),pv=v?prog[v]:undefined,n=cont(l.id,v);
  if(pv!==undefined)return{e:'v',p:pv};
- const n=v?(audioCont[chaveCont(l,v)]||0):0;
- if(prontoVoz(v)&&n>=t)return{e:'p'};
+ if(filaDl.some(j=>!j.cancel&&j.lid===l.id))return{e:'b',p:Math.floor(n*100/Math.max(1,t))};
+ if(prontoVoz(v)&&n>=t&&t>0)return{e:'p'};
  if(prontoVoz(v)&&n>0)return{e:'q',p:Math.floor(n*100/Math.max(1,t))};
  return{e:'i'};
 }
@@ -386,44 +416,97 @@ function pintarOff(b){
 }
 function chipOffline(l){
  const b=el('button','',0,'off');b._l=l;b._ic=el('i');b._tx=el('span');b.append(b._ic,b._tx);pintarOff(b);
- b.onclick=async()=>{
+ b.onclick=()=>{
   const s=estadoOff(l);
   if(s.e==='p')return aviso('Este livro já pode ser ouvido sem internet');
   if(s.e==='b'||s.e==='v')return aviso('Já está baixando'+(s.e==='b'?`… ${s.p}%`:'…'));
-  const v=vozDoLivro(l);if(!v)return;
-  if(!prontoVoz(v)){try{await obter(v)}catch(e){if(!e.cancelado)alert(e.message);return}}
-  const t=nF(l),n=audioCont[chaveCont(l,v)]||0;
-  if(n<t&&!confirm(`Guardar o áudio deste livro no aparelho? Ocupa cerca de ${Math.round(estimaMB(l))} MB e fica pronto para ouvir sem internet.`))return;
-  baixarAudioLivro(l,v);
+  baixarLivro(l);
  };
  return b}
+/* repinta os botões, a faixa e a página atual; agrupa as atualizações de um mesmo quadro (uma por frame) */
+function ui(){if(uiPend)return;uiPend=true;requestAnimationFrame(()=>{uiPend=false;atualizarOffline();atualizarFaixa();atualizaCap();if($('dCap').open)renderCap()})}
 function atualizarOffline(){document.querySelectorAll('.off').forEach(pintarOff)}
-const chaveAudio=(lid,v,k)=>`${lid}|${v}|${k}`;
-const audioLer=key=>tx('audios','readonly',s=>s.get(key)).then(b=>b||null).catch(()=>null);
-const audioGravar=(key,b)=>tx('audios','readwrite',s=>s.put(b,key));
-const chavesAudio=(lid,v)=>{const p=`${lid}|${v}|`;return tx('audios','readonly',s=>s.getAllKeys(IDBKeyRange.bound(p,p+'\uffff'))).then(r=>r||[]).catch(()=>[])};
-/* soma o tamanho de todo o áudio guardado (sem ler o conteúdo) */
-const bytesAudios=()=>new Promise(ok=>{let t=0;try{const r=db.transaction('audios').objectStore('audios').openCursor();r.onsuccess=()=>{const c=r.result;if(c){t+=c.value?.size||0;c.continue()}else ok(t)};r.onerror=()=>ok(t)}catch{ok(t)}});
-/* conta, para cada livro, quantas frases já têm áudio na voz do idioma dele */
-async function contarAudios(todos){await Promise.all(todos.map(async l=>{const v=vozDoLivro(l);if(v)audioCont[chaveCont(l,v)]=(await chavesAudio(l.id,v)).length}))}
-async function baixarAudioLivro(l,v){
- const lid=l.id;if(baixandoAud[lid])return;baixandoAud[lid]=1;
- const fr=(await tx('textos','readonly',s=>s.get(lid)))?.frases;
- if(!Array.isArray(fr)||!fr.length){aviso('Não encontrei o texto deste livro',2600);delete baixandoAud[lid];return}
- const t=fr.length,ck=chaveCont(l,v);
+/* adiciona páginas à fila (ignora as já prontas e as já enfileiradas) e garante a voz antes */
+async function baixarPaginas(l,pags){
+ const v=vozDoLivro(l);if(!v)return;
+ if(!prontoVoz(v)){try{await obter(v)}catch(e){if(!e.cancelado)alert(e.message);return}}
+ const fr=await frasesDe(l);if(!Array.isArray(fr)||!fr.length){aviso('Não encontrei o texto deste livro',2600);return}
+ await garantirSet(l.id,v);
+ const m=pagResumo(fr,l.id,v);let add=0;
+ for(const p of pags){const r=m.get(p);if(!r||r.n>=r.t)continue;if(filaDl.some(j=>!j.cancel&&j.lid===l.id&&j.p===p))continue;filaDl.push({lid:l.id,v,p,titulo:l.titulo,nf:nF(l)||fr.length,cancel:false,n:0,t:r.t});add++}
+ if(!add){aviso('Essas páginas já estão no aparelho ou na fila');return}
+ processar();ui();
+}
+/* livro inteiro: todas as páginas, uma depois da outra, com confirmação */
+async function baixarLivro(l){
+ const fr=await frasesDe(l);if(!Array.isArray(fr)||!fr.length){aviso('Não encontrei o texto deste livro',2600);return}
+ const v=vozDoLivro(l);if(v)await garantirSet(l.id,v);
+ if(cont(l.id,v)>=fr.length)return aviso('Este livro já pode ser ouvido sem internet');
+ if(!confirm(`Baixar o livro inteiro em fila, página por página? Ocupa cerca de ${Math.round(estimaMB(l))} MB e fica pronto para ouvir sem internet.`))return;
+ return baixarPaginas(l,[...new Set(fr.map(f=>f.p))]);
+}
+/* clicar numa página: cancela se estiver na fila, senão baixa */
+function pagClick(l,p){
+ const q=filaDl.find(j=>!j.cancel&&j.lid===l.id&&j.p===p);if(q){q.cancel=true;ui();return}
+ const r=pagResumo(l.frases,l.id,vozDoLivro(l)).get(p);if(r&&r.n>=r.t)return aviso('Esta página já está no aparelho');
+ baixarPaginas(l,[p]);
+}
+/* processa a fila uma página por vez, em segundo plano */
+async function processar(){
+ if(rodando)return;rodando=true;let feitas=0;
  try{
-  const have=new Set(await chavesAudio(lid,v));let n=have.size;
-  progAud[lid]={n,t};audioCont[ck]=n;atualizarOffline();
-  for(let k=0;k<t;k++){
-   if(baixandoAud[lid]===2)break;                       /* livro excluído: para */
-   const key=chaveAudio(lid,v,k);if(have.has(key))continue;
-   const b=await pedir({texto:fr[k].t,voz:v});
-   await audioGravar(key,b);have.add(key);n++;
-   progAud[lid].n=n;audioCont[ck]=n;
-   if(n%5===0||n===t)atualizarOffline();
+  while(filaDl.length){const j=filaDl[0];if(!j.cancel){if(await executar(j))feitas++}filaDl.shift();ui()}
+ }finally{rodando=false;frCache={};ui();if(feitas)aviso('Download concluído',2000)}
+}
+async function executar(j){
+ const fr=await frasesDe({id:j.lid});if(!Array.isArray(fr)){j.cancel=true;return false}
+ const ks=await garantirSet(j.lid,j.v),idx=[];
+ fr.forEach((f,k)=>{if(f.p===j.p)idx.push(k)});
+ j.t=idx.length;j.n=0;ui();
+ for(const k of idx){
+  if(j.cancel)return false;
+  if(!ks.has(k)){
+   try{const b=await pedir({texto:fr[k].t,voz:j.v});if(j.cancel)return false;await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k)}
+   catch(e){aviso('Download parou: '+(e.message||'erro'),3000);filaDl.forEach(x=>{if(x.lid===j.lid)x.cancel=true});return false}
   }
- }catch{aviso('Download do áudio interrompido. Toque de novo para continuar',2600)}
- finally{delete baixandoAud[lid];delete progAud[lid];atualizarOffline()}
+  j.n++;ui();
+ }
+ return true;
+}
+function atualizarFaixa(){
+ const f=$('faixa'),a=filaDl.filter(j=>!j.cancel);
+ if(!a.length){f.hidden=true;return}
+ const j=a[0],pct=Math.min(100,Math.round(cont(j.lid,j.v)*100/Math.max(1,j.nf)));
+ f.hidden=false;
+ $('faixaT').textContent=`${j.titulo} · página ${j.p} · ${j.t?Math.round(j.n*100/j.t):0}%`+(a.length>1?` · ${a.length-1} na fila`:'');
+ $('faixaB').style.width=pct+'%';
+}
+/* botão da página atual no player */
+function atualizaCap(){
+ if(!livro)return;
+ const db=$('capDl'),v=vozDoLivro(livro),r=pagResumo(livro.frases,livro.id,v).get(pg)||{n:0,t:0};
+ const q=filaDl.some(j=>!j.cancel&&j.lid===livro.id&&j.p===pg),feito=r.t>0&&r.n>=r.t;
+ db.classList.toggle('pronto',feito);db.classList.toggle('baixando',q&&!feito);db.replaceChildren();
+ if(feito){db.append(ico('ok'));db.setAttribute('aria-label','Esta página já está no aparelho');db.title='Página baixada'}
+ else if(q){db.append(el('span',Math.round(r.n*100/Math.max(1,r.t))+'%'));db.setAttribute('aria-label','Baixando esta página: toque para cancelar');db.title='Cancelar o download desta página'}
+ else{db.append(ico('down'));db.setAttribute('aria-label','Baixar esta página para ouvir sem internet');db.title='Baixar esta página'}
+}
+/* janela de capítulos (páginas): cada linha tem o progresso e o botão de download */
+function renderCap(){
+ const l=livro;if(!l)return;const v=vozDoLivro(l),m=pagResumo(l.frases,l.id,v),nova=[];
+ let feitas=0;m.forEach(r=>{if(r.n>=r.t)feitas++});
+ $('capInfo').textContent=`${m.size} páginas · ${feitas} baixadas`;
+ [...m.keys()].sort((a,b)=>a-b).forEach(p=>{
+  const r=m.get(p),pct=r.t?Math.round(r.n*100/r.t):0,done=r.n>=r.t,q=filaDl.some(j=>!j.cancel&&j.lid===l.id&&j.p===p);
+  const row=el('div','',0,'capr'+(done?' ok':'')),t=el('div','',0,'capt');
+  t.append(el('button',`Página ${p}`,()=>{fecha($('dCap'));ir(l.frases.findIndex(f=>f.p===p))},'capn'),el('small',done?'baixada':q?pct+'%':pct>0?pct+'% baixado':'não baixada'));
+  const bar=el('div','',0,'cbar'),sp=el('span');sp.style.width=pct+'%';bar.append(sp);
+  const dl=el('button','',()=>pagClick(l,p),'cdl');
+  dl.append(ico(done?'ok':q?'close':'down'));
+  dl.setAttribute('aria-label',done?'Página baixada':q?'Cancelar o download da página '+p:'Baixar a página '+p);dl.title=dl.getAttribute('aria-label');
+  row.append(t,bar,dl);nova.push(row);
+ });
+ $('capLista').replaceChildren(...nova);
 }
 /* confirmação de exclusão de livro (janela própria, no lugar do confirm do navegador) */
 function confirmarExclusao(l){
@@ -462,7 +545,7 @@ async function instalarApp(){
  $('infoP').textContent=ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.';$('info').showModal()}
 async function estante(){
  abrirTk++;parar();limpar();livro=null;ocupado='';prox=new Map();preTk++;preChave='';$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
- $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=true;
+ $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=$('baixarTudo').hidden=true;
  const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],I=new Map(todos.map(l=>[l,inf(l)])),pc=l=>Math.round(l.pos*100/Math.max(1,I.get(l).n-1));
  await contarAudios(todos);const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
  if(!matchMedia('(display-mode: standalone)').matches){const b=el('div','',0,'banner'),t=el('div'),ic=ico('down');t.append(el('b','Instale o app'),el('span','Tela cheia e leitura offline.'));b.append(ic,t,el('button','Instalar',instalarApp,'pri sm'));tela.push(b)}
@@ -659,7 +742,7 @@ function cartaoArmazenamento(todos){
 }
 
 /* ---------- leitura ---------- */
-const gerar=k=>{if(!prox.has(k)){const lv=livro,v=voz,key=chaveAudio(lv.id,v,k),p=audioLer(key).then(b=>b||pedir({texto:lv.frases[k].t,voz:v}).then(n=>{audioGravar(key,n).catch(()=>{});return n}));p.catch(()=>prox.delete(k));prox.set(k,p)}return prox.get(k)};
+const gerar=k=>{if(!prox.has(k)){const lv=livro,v=voz,key=chaveAudio(lv.id,v,k),p=audioLer(key).then(b=>b||pedir({texto:lv.frases[k].t,voz:v}).then(n=>{audioGravar(key,n).then(()=>audioSet[lv.id+'|'+v]?.add(k)).catch(()=>{});return n}));p.catch(()=>prox.delete(k));prox.set(k,p)}return prox.get(k)};
 /* pré-carga em segundo plano: com voz natural, gera o áudio do restante da página e das próximas (até 7 páginas), uma frase por vez.
    Só há um pedido no motor de voz por vez, então tocar ou pular de página nunca espera mais que uma frase. */
 const PAGS_A_FRENTE=7,MAX_FRASES=400;let preTk=0,preChave='',preT;
@@ -682,7 +765,7 @@ const normMarcas=l=>Array.isArray(l.marcas)?l.marcas:Object.entries(l.marcas&&ty
 let abrirTk=0;
 async function abrir(l0){
  const tk=++abrirTk;limpar();parar();
- $('texto').className='home';$('titulo').textContent=l0.titulo;$('logo').hidden=true;$('voltar').hidden=false;$('verMarcas').hidden=$('player').hidden=true;
+ $('texto').className='home';$('titulo').textContent=l0.titulo;$('logo').hidden=true;$('voltar').hidden=false;$('verMarcas').hidden=$('player').hidden=$('baixarTudo').hidden=true;
  const car=el('div','',0,'ldn');car.append(el('b','Abrindo o livro…'),sk('60%','10px'));$('texto').replaceChildren(car);
  let l;
  try{
@@ -695,7 +778,7 @@ async function abrir(l0){
  limpar();livro=l;prox=new Map();ac=somas(l.frases);i=Math.max(0,Math.min(l.pos||0,l.frases.length-1));pg=l.frases[i].p;l.aberto=Date.now();l.lixeira??=[];l.lang??=detectar(l.frases.slice(0,200).map(f=>f.t).join(' '));
  l.nFrases=l.frases.length;l.chars=ac[l.nFrases];l.charsAntes=ac[i];l.pagAtual=pg;
  l.marcas=normMarcas(l);
- salvar();$('titulo').textContent=l.titulo;$('logo').hidden=true;$('voltar').hidden=$('verMarcas').hidden=$('player').hidden=false;$('player').classList.remove('rec');$('pagBtn').style.width=`calc(${2*String(l.paginas).length+1}ch + 64px)`;escolherVoz(true);mostrar();
+ salvar();$('titulo').textContent=l.titulo;$('logo').hidden=true;$('voltar').hidden=$('verMarcas').hidden=$('player').hidden=$('baixarTudo').hidden=false;$('player').classList.remove('rec');$('pagBtn').style.width=`calc(${2*String(l.paginas).length+1}ch + 64px)`;escolherVoz(true);mostrar();
 }
 const toca=(m,a,b)=>m.a<b&&m.b>a;
 let ignorar=0;
@@ -711,7 +794,7 @@ function mostrar(){
  $('pag').textContent=`${pg}/${livro.paginas}`;
  const idx=livro.frases.map((f,k)=>f.p===pg?k:-1).filter(k=>k>=0),a0=idx[0],a1=Math.max(idx.at(-1),a0+1);
  $('prog').min=a0;$('prog').max=a1;$('prog').value=i;$('prog').style.setProperty('--p',(i-a0)*100/(a1-a0)+'%');
- agora();tempos();agendarPre();
+ agora();tempos();agendarPre();atualizaCap();
  if(tocando){const f=$('texto').querySelector('.f');if(f){ignorar=Date.now()+1500;f.scrollIntoView({block:'center',behavior:'smooth'})}}
 }
 function tempos(){
@@ -798,6 +881,12 @@ $('play').onclick=()=>tocando?parar():tocar();
 $('ant').onclick=()=>ir(i-1);$('prox').onclick=()=>ir(i+1);
 const pagina=d=>{let n=d>0?livro.frases.findIndex(f=>f.p>pg):livro.frases.findLastIndex(f=>f.p<pg);if(n<0)return;const p=livro.frases[n].p;ir(livro.frases.findIndex(f=>f.p===p))};
 $('pAnt').onclick=()=>pagina(-1);$('pProx').onclick=()=>pagina(1);
+/* capítulos (páginas), download da página atual, livro inteiro em fila e faixa de progresso */
+$('capBtn').onclick=()=>{renderCap();$('dCap').showModal()};
+$('capDl').onclick=()=>{if(livro)pagClick(livro,pg)};
+$('baixarTudo').onclick=()=>{if(livro)baixarLivro(livro)};
+$('capTudo').onclick=()=>{if(livro)baixarLivro(livro)};
+$('faixaX').onclick=()=>{filaDl.forEach(j=>{j.cancel=true});ui()};
 $('vel').onclick=()=>{const l=[1,1.25,1.5,2,.75];vel=l[(l.indexOf(vel)+1)%l.length];$('vel').textContent=vel+'x';tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}};
 $('prog').oninput=()=>{const p=$('prog');p.style.setProperty('--p',(p.value-p.min)*100/(p.max-p.min)+'%')};
 $('prog').onchange=()=>ir(+$('prog').value);
