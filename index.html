@@ -230,9 +230,9 @@ const soma=f=>f.reduce((a,x)=>a+x.t.length,0);
 /* números do livro para a estante: usa os campos gravados; só soma as frases se o livro ainda não foi migrado */
 const inf=l=>Array.isArray(l.frases)?{n:l.frases.length,chars:soma(l.frases),antes:soma(l.frases.slice(0,l.pos)),pag:l.frases[l.pos]?.p??1}:{n:l.nFrases||1,chars:l.chars||0,antes:l.charsAntes||0,pag:l.pagAtual||1};
 const audio=new Audio(),esperas={};let w,n=0,prox=new Map();
-const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',2);
+const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',3);
  /* aqui só se criam os stores; a cópia dos textos antigos é feita depois, livro a livro (migrarTudo) */
- r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('livros'))d.createObjectStore('livros',{keyPath:'id'});if(!d.objectStoreNames.contains('textos'))d.createObjectStore('textos',{keyPath:'id'})};
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('livros'))d.createObjectStore('livros',{keyPath:'id'});if(!d.objectStoreNames.contains('textos'))d.createObjectStore('textos',{keyPath:'id'});if(!d.objectStoreNames.contains('audios'))d.createObjectStore('audios')};
  r.onblocked=()=>aviso('Feche as outras abas do Meu Leitor para concluir a atualização');
  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 db.onversionchange=()=>db.close();
@@ -250,7 +250,7 @@ let ac=new Float64Array(1);
 /* livro aberto com o texto ainda só no registro antigo (migração falhou): lê, mas não grava, para não perder o texto */
 const salvar=()=>livro.legado?Promise.resolve():op('readwrite',s=>gravarMeta(s,livro));
 const gravarNovo=l=>tx(['livros','textos'],'readwrite',(L,T)=>{gravarMeta(L,l);T.put({id:l.id,frases:l.frases})});
-const excluirLivro=id=>tx(['livros','textos'],'readwrite',(L,T)=>{L.delete(id);T.delete(id)});
+const excluirLivro=async id=>{if(baixandoAud[id])baixandoAud[id]=2;await tx(['livros','textos'],'readwrite',(L,T)=>{L.delete(id);T.delete(id)});await tx('audios','readwrite',s=>s.delete(IDBKeyRange.bound(`${id}|`,`${id}|\uffff`)))};
 /* ---------- migração: texto do livro vai para o store textos, um livro por vez ---------- */
 let filaMig=Promise.resolve();
 const migrarUm=id=>{const p=filaMig.then(()=>migrar1(id));filaMig=p.catch(()=>{});return p};
@@ -355,29 +355,76 @@ function painel(aoEscolher){
  paineis.add(box);box.refresh(true);return box;
 }
 function refrescar(){for(const p of paineis){if(p.isConnected)p.refresh();else paineis.delete(p)}const s=$('vsub');if(s)s.textContent=resumoVoz();atualizarOffline()}
-/* ouvir offline: o texto do livro já fica no aparelho; o que falta para ouvir sem internet é a voz natural do idioma do livro */
+/* ouvir offline: o áudio de cada frase é guardado no aparelho (IndexedDB, store "audios") na primeira vez que é gerado.
+   O botão do livro baixa a voz (se faltar) e depois gera e guarda o áudio de todas as frases, uma por vez, em segundo plano. */
 const idiomaL=l=>l.lang||'pt';
-const prontoOff=l=>Object.keys(VOZES).some(id=>VOZES[id].l===idiomaL(l)&&baixadas.includes(id));
+const prontoVoz=v=>!!v&&baixadas.includes(v);
 const vozDoLivro=l=>VOZES[voz]?.l===idiomaL(l)?voz:Object.keys(VOZES).find(id=>VOZES[id].l===idiomaL(l));
+const baixandoAud={},progAud={},audioCont={};
+const chaveCont=(l,v)=>l.id+'|'+v;
+/* estimativa: WAV 16 bits a 22050 Hz (44 KB por segundo) */
+const nF=l=>l.nFrases||0;
+const estimaMB=l=>((l.chars||0)/CPS)*44100/MB;
+function estadoOff(l){
+ const v=vozDoLivro(l),t=nF(l),pv=v?prog[v]:undefined;
+ if(baixandoAud[l.id]){const a=progAud[l.id]||{n:0,t};return{e:'b',p:Math.floor(a.n*100/Math.max(1,a.t))}}
+ if(pv!==undefined)return{e:'v',p:pv};
+ const n=v?(audioCont[chaveCont(l,v)]||0):0;
+ if(prontoVoz(v)&&n>=t)return{e:'p'};
+ if(prontoVoz(v)&&n>0)return{e:'q',p:Math.floor(n*100/Math.max(1,t))};
+ return{e:'i'};
+}
 function pintarOff(b){
- const l=b._l,id=vozDoLivro(l),p=id?prog[id]:undefined,lg=(LANG[idiomaL(l)]||'').toLowerCase();
- const e=!vozesPronto?'c':prontoOff(l)?'p':p!==undefined?'b':'i';
- b.className='off'+(e==='p'?' pronto':e==='b'?' baixando':'');b.disabled=e==='c';
- b._ic.innerHTML=svg(e==='p'?'ok':'dl');
- b._tx.textContent=e==='c'?'…':e==='p'?'Offline':e==='b'?(p<0?'Preparando…':p+'%'):'Baixar';
- b.style.setProperty('--p',(e==='b'&&p>=0?p:0)+'%');
- const t=e==='p'?'Pronto: dá para ouvir este livro sem internet':e==='b'?`Baixando a voz em ${lg}…`:e==='i'?`Baixar a voz em ${lg} (63 MB) para ouvir este livro sem internet`:'Verificando as vozes…';
- b.title=t;b.setAttribute('aria-label',t);
+ const l=b._l,s=estadoOff(l),lg=(LANG[idiomaL(l)]||'').toLowerCase();
+ let cls='off',ic='dl',tx_='Baixar',t_=`Baixar o áudio deste livro para ouvir sem internet (voz em ${lg}, cerca de ${Math.round(estimaMB(l))} MB)`,pc=0,dis=false;
+ if(!vozesPronto){tx_='…';t_='Verificando as vozes…';dis=true}
+ else if(s.e==='p'){cls+=' pronto';ic='ok';tx_='Offline';t_='Pronto: dá para ouvir este livro sem internet'}
+ else if(s.e==='b'){cls+=' baixando';tx_=s.p+'%';pc=s.p;t_=`Baixando o áudio do livro… ${s.p}%`}
+ else if(s.e==='v'){cls+=' baixando';tx_=s.p<0?'Preparando…':s.p+'%';pc=Math.max(0,s.p);t_=`Baixando a voz em ${lg}…`}
+ else if(s.e==='q'){tx_='Continuar '+s.p+'%';pc=s.p;t_=`Continuar o download do áudio (${s.p}%)`}
+ b.className=cls;b.disabled=dis;b._ic.innerHTML=svg(ic);b._tx.textContent=tx_;b.style.setProperty('--p',pc+'%');b.title=t_;b.setAttribute('aria-label',t_);
 }
 function chipOffline(l){
  const b=el('button','',0,'off');b._l=l;b._ic=el('i');b._tx=el('span');b.append(b._ic,b._tx);pintarOff(b);
- b.onclick=async()=>{const id=vozDoLivro(l);if(!id)return;
-  if(prontoOff(l))return aviso('Este livro já pode ser ouvido sem internet');
-  if(prog[id]!==undefined)return;
-  aviso(`Baixando a voz em ${(LANG[idiomaL(l)]||'').toLowerCase()} (63 MB)…`,2600);
-  try{await obter(id);aviso('Pronto: ouça este livro sem internet')}catch(e){if(!e.cancelado)alert(e.message)}};
+ b.onclick=async()=>{
+  const s=estadoOff(l);
+  if(s.e==='p')return aviso('Este livro já pode ser ouvido sem internet');
+  if(s.e==='b'||s.e==='v')return aviso('Já está baixando'+(s.e==='b'?`… ${s.p}%`:'…'));
+  const v=vozDoLivro(l);if(!v)return;
+  if(!prontoVoz(v)){try{await obter(v)}catch(e){if(!e.cancelado)alert(e.message);return}}
+  const t=nF(l),n=audioCont[chaveCont(l,v)]||0;
+  if(n<t&&!confirm(`Guardar o áudio deste livro no aparelho? Ocupa cerca de ${Math.round(estimaMB(l))} MB e fica pronto para ouvir sem internet.`))return;
+  baixarAudioLivro(l,v);
+ };
  return b}
 function atualizarOffline(){document.querySelectorAll('.off').forEach(pintarOff)}
+const chaveAudio=(lid,v,k)=>`${lid}|${v}|${k}`;
+const audioLer=key=>tx('audios','readonly',s=>s.get(key)).then(b=>b||null).catch(()=>null);
+const audioGravar=(key,b)=>tx('audios','readwrite',s=>s.put(b,key));
+const chavesAudio=(lid,v)=>{const p=`${lid}|${v}|`;return tx('audios','readonly',s=>s.getAllKeys(IDBKeyRange.bound(p,p+'\uffff'))).then(r=>r||[]).catch(()=>[])};
+/* soma o tamanho de todo o áudio guardado (sem ler o conteúdo) */
+const bytesAudios=()=>new Promise(ok=>{let t=0;try{const r=db.transaction('audios').objectStore('audios').openCursor();r.onsuccess=()=>{const c=r.result;if(c){t+=c.value?.size||0;c.continue()}else ok(t)};r.onerror=()=>ok(t)}catch{ok(t)}});
+/* conta, para cada livro, quantas frases já têm áudio na voz do idioma dele */
+async function contarAudios(todos){await Promise.all(todos.map(async l=>{const v=vozDoLivro(l);if(v)audioCont[chaveCont(l,v)]=(await chavesAudio(l.id,v)).length}))}
+async function baixarAudioLivro(l,v){
+ const lid=l.id;if(baixandoAud[lid])return;baixandoAud[lid]=1;
+ const fr=(await tx('textos','readonly',s=>s.get(lid)))?.frases;
+ if(!Array.isArray(fr)||!fr.length){aviso('Não encontrei o texto deste livro',2600);delete baixandoAud[lid];return}
+ const t=fr.length,ck=chaveCont(l,v);
+ try{
+  const have=new Set(await chavesAudio(lid,v));let n=have.size;
+  progAud[lid]={n,t};audioCont[ck]=n;atualizarOffline();
+  for(let k=0;k<t;k++){
+   if(baixandoAud[lid]===2)break;                       /* livro excluído: para */
+   const key=chaveAudio(lid,v,k);if(have.has(key))continue;
+   const b=await pedir({texto:fr[k].t,voz:v});
+   await audioGravar(key,b);have.add(key);n++;
+   progAud[lid].n=n;audioCont[ck]=n;
+   if(n%5===0||n===t)atualizarOffline();
+  }
+ }catch{aviso('Download do áudio interrompido. Toque de novo para continuar',2600)}
+ finally{delete baixandoAud[lid];delete progAud[lid];atualizarOffline()}
+}
 /* confirmação de exclusão de livro (janela própria, no lugar do confirm do navegador) */
 function confirmarExclusao(l){
  return new Promise(ok=>{const d=$('dExc');let sim=false;
@@ -417,7 +464,7 @@ async function estante(){
  abrirTk++;parar();limpar();livro=null;ocupado='';prox=new Map();preTk++;preChave='';$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
  $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=true;
  const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],I=new Map(todos.map(l=>[l,inf(l)])),pc=l=>Math.round(l.pos*100/Math.max(1,I.get(l).n-1));
- const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
+ await contarAudios(todos);const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
  if(!matchMedia('(display-mode: standalone)').matches){const b=el('div','',0,'banner'),t=el('div'),ic=ico('down');t.append(el('b','Instale o app'),el('span','Tela cheia e leitura offline.'));b.append(ic,t,el('button','Instalar',instalarApp,'pri sm'));tela.push(b)}
  if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,I.get(l0).n-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
   hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${I.get(l0).pag} de ${l0.paginas} · faltam ${dur(I.get(l0).chars-I.get(l0).antes)}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
@@ -474,18 +521,19 @@ async function statsVozes(){
 let livrosInfo={n:0,aprox:0},protRecusada=false;
 async function atualizarArmazenamento(){
  const box=document.getElementById('armBox');if(!box)return;const q=id=>box.querySelector('#'+id);
- const [est,voz_]=await Promise.all([estimar(),statsVozes()]);
+ const [est,voz_,audio_]=await Promise.all([estimar(),statsVozes(),bytesAudios()]);
  let pers=null;try{pers=await navigator.storage?.persisted?.()}catch{}
  if(!box.isConnected)return;
- const d=est?.usageDetails||{},n=livrosInfo.n,bl=d.indexedDB!=null?d.indexedDB:livrosInfo.aprox;
- /* categorias: vozes, livros, app/motor (quando o navegador informa) e o que sobra */
+ const d=est?.usageDetails||{},n=livrosInfo.n,bl=Math.max(0,(d.indexedDB!=null?d.indexedDB:livrosInfo.aprox)-audio_);
+ /* categorias: vozes, livros, áudio offline, app/motor e o que sobra (só se for relevante) */
  const itens=[
   {cls:'c1',ic:'mic',nome:'Vozes',sub:voz_.n?`${voz_.n} ${voz_.n===1?'baixada':'baixadas'}`:'Nenhuma baixada',b:voz_.b},
-  {cls:'c2',ic:'book',nome:'Livros',sub:n?`${n} ${n===1?'livro':'livros'}`:'Nenhum ainda',b:bl}];
- if(d.caches!=null)itens.push({cls:'c3',ic:'box',nome:'App e motor de voz',sub:'Para funcionar sem internet',b:d.caches});
- const conhecido=itens.reduce((a,x)=>a+x.b,0),outros=est?Math.max(0,est.usage-conhecido):0;
+  {cls:'c2',ic:'book',nome:'Livros',sub:n?`${n} ${n===1?'livro':'livros'}`:'Nenhum ainda',b:bl},
+  {cls:'c3',ic:'dl',nome:'Áudio offline',sub:audio_?'Ouvir sem internet':'Nenhum ainda',b:audio_}];
+ if(d.caches!=null)itens.push({cls:'c4',ic:'box',nome:'App e motor de voz',sub:'Para funcionar sem internet',b:d.caches});
+ const conhecido=itens.reduce((a,x)=>a+x.b,0),outros=est?Math.max(0,est.usage-conhecido-(d.caches||0)):0;
  if(outros>=MB/2)itens.push({cls:'c4',ic:'disk',nome:'Outros dados',sub:'Arquivos temporários do navegador',b:outros});
- const total=conhecido+(outros>=MB/2?outros:0);
+ const total=itens.reduce((a,x)=>a+x.b,0);
  q('armUsado').textContent=tamanho(total);
  q('armDe').textContent=est?.quota>0?`de ${tamanho(est.quota)} disponíveis`:'usados pelo app';
  q('armStack').replaceChildren(...itens.filter(x=>x.b>0).map(x=>{const s=el('span','',0,x.cls);s.style.flex=x.b+' 1 0';return s}));
@@ -605,13 +653,13 @@ function cartaoArmazenamento(todos){
  const bk=el('div','',0,'tile bkp'),ub=el('p',textoUltimo(),0,'sub');ub.id='ubk';
  const ac=el('div','',0,n?'acoes':'acoes um'),ex=el('button','',()=>exportar(ex),'pri'),im=el('button','',()=>$('arqBkp').click(),'sec');
  ex.append(ico('up'),'Exportar');im.append(ico('file'),'Importar');if(n)ac.append(ex);ac.append(im);
- const nota=el('p',n?'O arquivo guarda seus livros, posição, marcações, notas e lixeira. Salve em um lugar seguro: ele é a sua proteção se o navegador limpar os dados. As vozes não entram (baixe de novo se precisar).':'Já tem um backup? Importe o arquivo para recuperar seus livros.',0,'sub nota');
+ const nota=el('p',n?'O arquivo guarda seus livros, posição, marcações, notas e lixeira. Salve em um lugar seguro: ele é a sua proteção se o navegador limpar os dados. As vozes e os áudios offline não entram: baixe de novo se precisar.':'Já tem um backup? Importe o arquivo para recuperar seus livros.',0,'sub nota');
  bk.append(ico('file'),el('b','Backup'),ub,ac,nota);z.append(bk);
  corpo.append(z);det.append(sm,corpo);setTimeout(atualizarArmazenamento);return det;
 }
 
 /* ---------- leitura ---------- */
-const gerar=k=>{if(!prox.has(k)){const p=pedir({texto:livro.frases[k].t,voz});p.catch(()=>prox.delete(k));prox.set(k,p)}return prox.get(k)};
+const gerar=k=>{if(!prox.has(k)){const lv=livro,v=voz,key=chaveAudio(lv.id,v,k),p=audioLer(key).then(b=>b||pedir({texto:lv.frases[k].t,voz:v}).then(n=>{audioGravar(key,n).catch(()=>{});return n}));p.catch(()=>prox.delete(k));prox.set(k,p)}return prox.get(k)};
 /* pré-carga em segundo plano: com voz natural, gera o áudio do restante da página e das próximas (até 7 páginas), uma frase por vez.
    Só há um pedido no motor de voz por vez, então tocar ou pular de página nunca espera mais que uma frase. */
 const PAGS_A_FRENTE=7,MAX_FRASES=400;let preTk=0,preChave='',preT;
