@@ -1099,7 +1099,7 @@ const ehDiaria=m=>m.kind==='diaria';
 const unidadeDe=m=>ehDiaria(m)?(m.tipo==='minutos'?'min':'págs'):(m.tipo==='livros'?'livros':'páginas');
 const valorDia=(m,x)=>m.tipo==='minutos'?Math.floor(x.ms/60000):x.p;
 function feitoDe(m){return ehDiaria(m)?valorDia(m,diaDe(hojeISO())):Math.max(0,contagem()[m.tipo]-m.base)}
-const estadoDe=m=>{if(ehDiaria(m))return m.encerrada?'encerrada':'ativa';const f=feitoDe(m);return f>=m.objetivo?'concluida':m.prazo&&m.prazo<hojeISO()?'vencida':'ativa'};
+const estadoDe=m=>{if(m.encerrada)return 'encerrada';if(ehDiaria(m))return 'ativa';const f=feitoDe(m);return f>=m.objetivo?'concluida':m.prazo&&m.prazo<hojeISO()?'vencida':'ativa'};
 const diasAte=prazo=>Math.round((new Date(prazo+'T12:00:00')-new Date(hojeISO()+'T12:00:00'))/864e5)+1;
 /* linha de ritmo: o que fazer hoje para cumprir a meta */
 function linhaDia(m){
@@ -1178,7 +1178,7 @@ function cartaoMeta(m,opt={}){
  if(!opt.compacto){
   const acs=el('div','',0,'meta-ac');
   if(est==='ativa')acs.append(el('button',m.inicial?'Tirar da tela inicial':'Mostrar na tela inicial',()=>alternarInicial(m.id),'sec sm'));
-  if(diaria)acs.append(el('button',est==='encerrada'?'Reativar':'Encerrar',()=>alterarMeta(m.id,x=>x.encerrada=est!=='encerrada'),'sec sm'));
+  if(est==='concluida')acs.append(el('button','Arquivar',()=>alterarMeta(m.id,x=>x.encerrada=true),'sec sm'));
   acs.append(el('button','Editar',()=>abrirMetaDlg(m),'sec sm'),el('button','Excluir',()=>excluirMeta(m.id),'ghost sm'));
   c.append(acs);
  }
