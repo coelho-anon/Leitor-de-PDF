@@ -250,8 +250,11 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 .ctl .pgA{justify-self:end;margin-right:14px}.ctl .pgP{justify-self:start;margin-left:14px}
 .ctl .dlb{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .ctl .vel{position:absolute;right:0;top:50%;transform:translateY(-50%);width:auto;min-width:48px;padding:0;background:none;font-size:17px;font-weight:600;color:var(--ink)}
-#pmin .ctl{margin-top:0}
-#pmin .playB{width:52px!important;height:52px!important}
+#pmin .ctl{display:flex;flex-flow:row nowrap;justify-content:space-between;align-items:center;gap:clamp(4px,2.5vw,14px);width:100%;margin-top:0}
+#pmin .ctl .pgA,#pmin .ctl .pgP{justify-self:auto;margin:0;flex:0 0 44px}
+#pmin .ctl .pmin-voz{flex:0 0 44px}
+#pmin .ctl .vel{position:static;top:auto;right:auto;transform:none;flex:0 0 44px;width:44px;min-width:44px;padding:0;background:none}
+#pmin .playB{flex:0 0 52px;width:52px!important;height:52px!important}
 #pmin .playB i svg{width:22px;height:22px}
 #pmin .ctl button:not(.playB){width:44px;height:44px}
 #vozBtn{display:grid;place-items:center}
@@ -269,12 +272,13 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #dPag{margin:9dvh auto auto;max-height:70dvh}#dPag .folha{padding:16px 18px;gap:12px}
 #pgNum{height:52px;font-size:28px}#dPag .step .ib{width:44px;height:44px;min-height:44px}
 #dlg{width:calc(100% - 16px);max-width:760px}#dlg .folha{max-height:92dvh}
+#notaPreview{display:block;max-width:100%;min-width:0;margin:0;padding:2px 4px;font:17px/1.35 var(--fonte-leitura,Literata,Georgia,serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);border-left:3px solid var(--ac)}#notaPreview:empty{display:none}
 .fmt{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fmt select{height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:14px}
 .fmt .ib{background:var(--tom);color:var(--ac)}
 .fcor{position:relative;cursor:pointer}.fcor input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .fcores{justify-content:flex-start;gap:10px}.fcores .cor{flex:0 0 32px;height:32px;width:32px}
-.editor{min-height:150px;max-height:34dvh;overflow-y:auto;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);font:17px/1.6 var(--fonte-leitura,Literata,Georgia,serif);color:var(--ink);outline:0;overflow-wrap:anywhere;transition:border-color .3s,box-shadow .3s;-webkit-touch-callout:none;user-select:text;-webkit-user-select:text}
+.editor{min-height:150px;max-height:34dvh;overflow-y:auto;padding:14px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);font:17px/1.6 var(--fonte-leitura,Literata,Georgia,serif);color:var(--ink);outline:0;overflow-wrap:anywhere;transition:border-color .3s,box-shadow .3s;user-select:text;-webkit-user-select:text}
 .editor:focus{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
 .editor:empty::before{content:attr(data-ph);color:var(--soft)}
 .editor a{color:var(--ac)}
@@ -410,7 +414,7 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 <nav class="ctl"><button id="dlBtn" class="dlb" aria-label="Downloads" title="Downloads"><i data-i="down"></i></button><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav>
 <nav class="ctl2"><button id="capDl" aria-label="Baixar esta página" title="Baixar esta página"></button><button id="capPill" class="chip sec" aria-label="Ir para uma página"><i data-i="file"></i><span id="capNome"></span></button><button id="vozBtn" aria-label="Vozes" title="Vozes"><i data-i="voz"></i><span id="vozNome" hidden></span></button></nav>
 </section><section id="pmin" class="sai" hidden><div class="pmin-handle" aria-hidden="true"></div><input class="prog" type="range" min="0" aria-label="Posição na página"><div class="pmin-pagina"><i data-i="file"></i><span id="miniPag">Página 1 / 1</span></div><nav class="ctl"><button id="vozMini" class="pmin-voz" aria-label="Vozes" title="Vozes"><i data-i="voz"></i></button><button class="pgA" aria-label="Página anterior" title="Página anterior"><i data-i="pgprev"></i></button><button class="playB" aria-label="Ouvir ou pausar"><i data-i="play"></i></button><button class="pgP" aria-label="Próxima página" title="Próxima página"><i data-i="pgnext"></i></button><button class="vel" aria-label="Velocidade de leitura">1x</button></nav></section></div>
-<dialog id="dlg" class="sheet dlg-n"><div class="folha"><div class="cab"><div><h3>Anotação</h3><small id="ref"></small></div><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><div class="fmt" role="toolbar" aria-label="Formatação"><button class="ib sm" data-f="bold" aria-label="Negrito" title="Negrito"><i data-i="bold"></i></button><button class="ib sm" data-f="italic" aria-label="Itálico" title="Itálico"><i data-i="italic"></i></button><button class="ib sm" data-f="underline" aria-label="Sublinhado" title="Sublinhado"><i data-i="underline"></i></button><button class="ib sm" data-f="strikeThrough" aria-label="Tachado" title="Tachado"><i data-i="strike"></i></button></div><div id="nota" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva sua anotação"></div><div id="fCores" class="cores n fcores" aria-label="Cores do texto"></div><button id="salvar" class="pri">Salvar</button></div></dialog>
+<dialog id="dlg" class="sheet dlg-n"><div class="folha"><div class="cab"><div><h3>Anotação</h3><small id="ref"></small></div><button class="ib" data-x="dlg" aria-label="Fechar"><i data-i="close"></i></button></div><p id="trecho"></p><div id="coresN" class="cores n"></div><p id="notaPreview" aria-live="polite"></p><div id="nota" class="editor" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva sua anotação"></div><div class="fmt" role="toolbar" aria-label="Formatação"><button class="ib sm" data-f="bold" aria-label="Negrito" title="Negrito"><i data-i="bold"></i></button><button class="ib sm" data-f="italic" aria-label="Itálico" title="Itálico"><i data-i="italic"></i></button><button class="ib sm" data-f="underline" aria-label="Sublinhado" title="Sublinhado"><i data-i="underline"></i></button><button class="ib sm" data-f="strikeThrough" aria-label="Tachado" title="Tachado"><i data-i="strike"></i></button></div><div id="fCores" class="cores n fcores" aria-label="Cores do texto"></div><button id="salvar" class="pri">Salvar</button></div></dialog>
 <dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Ajustes</h3><small>Tema e fonte da leitura</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
 <div class="step"><button id="pgMenos" class="ib" aria-label="Menos uma"><i data-i="minus"></i></button><input id="pgNum" type="number" inputmode="numeric" min="1" aria-label="Número da página"><button id="pgMais" class="ib" aria-label="Mais uma"><i data-i="plus"></i></button></div>
@@ -1311,8 +1315,8 @@ $('fechar').onclick=fim_;
 $('copiar').onclick=async()=>{const t=trechos();try{await navigator.clipboard.writeText(t)}catch{const a=el('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy')}catch{}a.remove()}aviso('Texto copiado');fim_()};
 $('ouvir').onclick=()=>{const a=Math.min(...pend.map(x=>x.a));let p=0;const k=livro.frases.findIndex(f=>f.p===pg&&(p+=f.t.length+1)>a);limpar();parar();ir(k);tocar()};
 let edit=null,nc='amarelo';
-botoesCor($('coresN'),c=>{nc=c;marcarCor($('coresN'),c)});
-const abrirNota=(trecho,nota,cor,ref)=>{$('trecho').textContent=trecho;$('ref').textContent=ref||'';$('nota').innerHTML=htmlDe(nota);nc=cor;marcarCor($('coresN'),cor);$('dlg').showModal();$('nota').focus()};
+botoesCor($('coresN'),c=>{nc=c;marcarCor($('coresN'),c);if(edit){edit.c=c;salvar()}else if(pend.length){aplicar(c);barra()}});
+const abrirNota=(trecho,nota,cor,ref)=>{$('trecho').textContent=trecho;$('ref').textContent=ref||'';$('nota').innerHTML=htmlDe(nota);$('notaPreview').textContent='';$('notaPreview').style.color='var(--ink)';nc=cor;marcarCor($('coresN'),cor);$('dlg').showModal();$('nota').focus()};
 $('anotar').onclick=()=>{parar();const ms=marcasSel();edit=null;abrirNota(trechos(),ms.map(m=>m.nota).filter(Boolean).join('<br>'),ms[0]?.c||ultima(),refDe(pg))};
 $('salvar').onclick=()=>fecha($('dlg'));
 /* anotações: texto formatado, guardado como HTML simples e limpo (só tags de formatação) */
@@ -1330,17 +1334,16 @@ function htmlDe(s){if(!s)return'';if(/<[a-z!\/]/i.test(s))return limpaHtml(s.rep
 const textoPuro=s=>{if(!s)return'';const t=document.createElement('template');t.innerHTML=htmlDe(s).replace(/<br\s*\/?>/gi,'\n');return t.content.textContent};
 function refDe(p){const k=livro.frases.findIndex(f=>f.p===p),c=k<0?null:capsDoLivro(livro).find(c=>k>=c.ini&&k<=c.fim);return`Página ${p}${c?' · '+c.t:''}`}
 let rngN=null;
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('nota').contains(s.anchorNode))rngN=s.getRangeAt(0).cloneRange()});
-/* Evita o menu contextual nativo quando o navegador permite; a seleção continua disponível. */
-$('nota').addEventListener('contextmenu',e=>e.preventDefault());
+const atualizarPreview=()=>{const s=getSelection();if(!s.rangeCount||!$('nota').contains(s.anchorNode)){return}rngN=s.getRangeAt(0).cloneRange();const t=s.toString().replace(/\\s+/g,' ').trim();$('notaPreview').textContent=t};
+document.addEventListener('selectionchange',atualizarPreview);
 const fmt=(c,v)=>{$('nota').focus();if(rngN){const s=getSelection();s.removeAllRanges();s.addRange(rngN)}document.execCommand(c,false,v)};
 document.querySelectorAll('#dlg [data-f]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>fmt(b.dataset.f))});
 
 const CORES_TXT=['#23212b','#5a4ee0','#d6455d','#1f8a4c','#b86e0a','#2b7bd6','#8a5bd0'];
-CORES_TXT.forEach(c=>{const b=el('button','',()=>fmt('foreColor',c),'cor');b.style.background=c;b.title=c;b.setAttribute('aria-label','Cor '+c);b.addEventListener('pointerdown',e=>e.preventDefault());$('fCores').append(b)});
+CORES_TXT.forEach(c=>{const b=el('button','',()=>{fmt('foreColor',c);$('notaPreview').style.color=c},'cor');b.style.background=c;b.title=c;b.setAttribute('aria-label','Cor '+c);b.addEventListener('pointerdown',e=>e.preventDefault());$('fCores').append(b)});
 $('dlg').onclose=()=>{const h=limpaHtml($('nota').innerHTML),t=$('nota').textContent.trim()?h:'';
- if(edit){edit.nota=t;edit.c=nc;edit=null;salvar();telaMarcas();return}
- if(t||marcasSel().length)aplicar(nc,t);fim_()};
+ if(edit){edit.nota=t;edit.c=nc;edit=null;salvar();telaMarcas();$('notaPreview').textContent='';return}
+ if(t||marcasSel().length)aplicar(nc,t);$('notaPreview').textContent='';fim_()};
 $('voltar').onclick=()=>naLeitura()?estante():voltarLeitura();
 $('verMarcas').onclick=()=>{limpar();$('player').hidden=true;atualizaMini();telaMarcas()};
 const cabeca=m=>{const q=el('q',m.q??textoDe(m.p).slice(m.a,m.b));q.className=m.c;return q};
