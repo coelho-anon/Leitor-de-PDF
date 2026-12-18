@@ -364,20 +364,10 @@ _logger = new WeakMap();
 _TtsSession_instances = new WeakSet();
 predictChunk_fn = async function(text) {
   const input = JSON.stringify([{ text: text.trim() }]);
-  const phonemeIds = await new Promise(async (resolve) => {
-    const module = await __privateGet(this, _createPiperPhonemize).call(this, {
-      print: (data) => {
-        resolve(JSON.parse(data).phoneme_ids);
-      },
-      printErr: (message) => {
-        throw new Error(message);
-      },
-      locateFile: (url) => {
-        if (url.endsWith(".wasm")) return __privateGet(this, _wasmPaths).piperWasm;
-        if (url.endsWith(".data")) return __privateGet(this, _wasmPaths).piperData;
-        return url;
-      }
-    });
+  /* o módulo de fonemas (WebAssembly + dados do espeak) é criado uma vez por sessão e reaproveitado em todas as frases.
+     Antes era recriado a cada frase, o que era o maior custo da geração de áudio. */
+  const fonemizar = (module) => new Promise((resolve, reject) => {
+    this._pendente = (ids, erro) => (erro ? reject(erro) : resolve(ids));
     module.callMain([
       "-l",
       __privateGet(this, _modelConfig).espeak.voice,
@@ -387,6 +377,50 @@ predictChunk_fn = async function(text) {
       "/espeak-ng-data"
     ]);
   });
+  if (!this._fonemas) {
+    this._fonemas = await __privateGet(this, _createPiperPhonemize).call(this, {
+      print: (data) => {
+        const r = this._pendente;
+        this._pendente = null;
+        r?.(JSON.parse(data).phoneme_ids);
+      },
+      printErr: (message) => {
+        const r = this._pendente;
+        this._pendente = null;
+        r?.(null, new Error(message));
+      },
+      locateFile: (url) => {
+        if (url.endsWith(".wasm")) return __privateGet(this, _wasmPaths).piperWasm;
+        if (url.endsWith(".data")) return __privateGet(this, _wasmPaths).piperData;
+        return url;
+      }
+    });
+  }
+  let phonemeIds;
+  try {
+    phonemeIds = await fonemizar(this._fonemas);
+  } catch (e) {
+    /* se o módulo reaproveitado falhar, cria outro uma vez e tenta de novo */
+    this._fonemas = null;
+    this._fonemas = await __privateGet(this, _createPiperPhonemize).call(this, {
+      print: (data) => {
+        const r = this._pendente;
+        this._pendente = null;
+        r?.(JSON.parse(data).phoneme_ids);
+      },
+      printErr: (message) => {
+        const r = this._pendente;
+        this._pendente = null;
+        r?.(null, new Error(message));
+      },
+      locateFile: (url) => {
+        if (url.endsWith(".wasm")) return __privateGet(this, _wasmPaths).piperWasm;
+        if (url.endsWith(".data")) return __privateGet(this, _wasmPaths).piperData;
+        return url;
+      }
+    });
+    phonemeIds = await fonemizar(this._fonemas);
+  }
   const speakerId = 0;
   const noiseScale = __privateGet(this, _modelConfig).inference.noise_scale;
   const lengthScale = __privateGet(this, _modelConfig).inference.length_scale;
