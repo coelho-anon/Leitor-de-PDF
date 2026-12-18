@@ -327,6 +327,24 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
  #texto.marcas .mca .ib{width:36px;min-width:36px;height:36px;min-height:36px}
 }
 
+
+/* Correções pontuais: player, barra minimizada e cores das notas */
+#player>.topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px}
+#player>.topo #pagBtn{display:flex;flex:1 1 auto;align-items:center;justify-content:center;gap:7px;min-width:0;width:auto}
+#player>.topo #pagBtn i{display:inline-flex;flex:0 0 auto}
+#player>.topo #pagBtn span{display:inline-block!important;flex:0 1 auto;min-width:4ch;white-space:nowrap;overflow:visible;text-overflow:clip}
+#player .ctl2{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+#player #capDl,#player #vozBtn{justify-self:center}
+#player #capPill{display:inline-flex;justify-self:center;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;min-width:0}
+#player #capPill i{display:inline-flex;flex:0 0 auto}
+#player #capPill span{display:inline-block!important;flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap;overflow:visible;text-overflow:clip}
+#armStackMin{display:flex!important;align-items:stretch!important;gap:3px;height:12px!important;min-height:12px;padding:1px;box-sizing:border-box;border-radius:99px;overflow:hidden}
+#armStackMin span{display:block!important;align-self:stretch;height:100%!important;min-height:8px;min-width:3px;flex-shrink:1;border-radius:99px}
+#dlg .cores.n,#dlg .fcores{display:flex;flex:0 1 100%;width:100%;max-width:100%;min-width:0;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;overflow:visible}
+#dlg .cores.n .cor,#dlg .fcores .cor{flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px}
+#dlg .folha{min-width:0;overflow-x:hidden}
+#dlg .fmt{display:flex;flex-wrap:wrap;min-width:0;max-width:100%;gap:8px}
+
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="bookDown"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button></div></div></section>
@@ -1211,7 +1229,7 @@ const abrirNota=(trecho,nota,cor,ref)=>{$('trecho').textContent=trecho;$('ref').
 $('anotar').onclick=()=>{parar();const ms=marcasSel();edit=null;abrirNota(trechos(),ms.map(m=>m.nota).filter(Boolean).join('<br>'),ms[0]?.c||ultima(),refDe(pg))};
 $('salvar').onclick=()=>fecha($('dlg'));
 /* anotações: texto formatado, guardado como HTML simples e limpo (só tags de formatação) */
-const TAGS_OK={B:[],STRONG:[],I:[],EM:[],U:[],S:[],STRIKE:[],DEL:[],BR:[],DIV:[],P:[],FONT:['color','size'],A:['href'],SPAN:[]};
+const TAGS_OK={B:[],STRONG:[],I:[],EM:[],U:[],S:[],STRIKE:[],DEL:[],BR:[],DIV:[],P:[],FONT:['color'],SPAN:[]};
 function limpaHtml(h){const t=document.createElement('template');t.innerHTML=h;
  const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1){c.remove();return}
   const ok=TAGS_OK[c.tagName];
@@ -1219,7 +1237,6 @@ function limpaHtml(h){const t=document.createElement('template');t.innerHTML=h;
   walk(c);[...c.attributes].forEach(a=>{if(!ok.includes(a.name))c.removeAttribute(a.name)});
   if(c.tagName==='A'&&!/^(https?:|mailto:)/i.test(c.getAttribute('href')||''))c.removeAttribute('href');
   if(c.tagName==='FONT'&&c.hasAttribute('color')&&!/^#[0-9a-f]{6}$/i.test(c.getAttribute('color')))c.removeAttribute('color');
-  if(c.tagName==='FONT'&&c.hasAttribute('size')&&!/^[1-7]$/.test(c.getAttribute('size')))c.removeAttribute('size');
  })};
  walk(t.content);const d=document.createElement('div');d.append(t.content);return d.innerHTML}
 function htmlDe(s){if(!s)return'';if(/<[a-z!\/]/i.test(s))return limpaHtml(s.replace(/\n/g,'<br>'));const d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/\n/g,'<br>')}
