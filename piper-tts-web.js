@@ -11,8 +11,9 @@ var __privateSet = (obj, member, value, setter) => (__accessCheck(obj, member, "
 var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
 var _createPiperPhonemize, _modelConfig, _ort, _ortSession, _progressCallback, _wasmPaths, _logger, _TtsSession_instances, predictChunk_fn;
 const HF_BASE = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main";
-const ONNX_BASE = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/";
-const WASM_BASE = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+// Motor de voz guardado no próprio site (pasta vendor/): onnxruntime-web 1.18.0 e piper-wasm 1.0.0.
+const ONNX_BASE = new URL("./vendor/ort/", import.meta.url).href;
+const WASM_BASE = new URL("./vendor/piper/piper_phonemize", import.meta.url).href;
 const PATH_MAP = {
   "ar_JO-kareem-low": "ar/ar_JO/kareem/low/ar_JO-kareem-low.onnx",
   "ar_JO-kareem-medium": "ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
@@ -283,7 +284,7 @@ const _TtsSession = class _TtsSession {
     var _a, _b;
     const { createPiperPhonemize } = await import("./piper-o91UDS6e.js");
     __privateSet(this, _createPiperPhonemize, createPiperPhonemize);
-    const ortModule = await import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js");
+    const ortModule = await import(new URL("./vendor/ort/ort.wasm.min.js", import.meta.url).href);
     const ort = ortModule.default || ortModule;
     __privateSet(this, _ort, ort);
     (_b = __privateGet(this, _logger)) == null ? void 0 : _b.call(
@@ -293,7 +294,8 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        ort.env.wasm.numThreads = navigator.hardwareConcurrency;
+        // Sem COOP/COEP (GitHub Pages) não há SharedArrayBuffer: uma thread só, sem tentativas inúteis.
+        ort.env.wasm.numThreads = 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }

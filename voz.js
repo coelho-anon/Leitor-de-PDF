@@ -1,7 +1,8 @@
 import * as tts from './piper-tts-web.js';
 const HF='https://huggingface.co/diffusionstudio/piper-voices',rede=self.fetch.bind(self);
 // Procura primeiro a voz hospedada no próprio site (pasta vozes/); só usa o Hugging Face se ela não existir.
-self.fetch=async(u,o)=>{const s=String(u.url||u);if(s.startsWith(HF)){try{const r=await rede('vozes/'+s.split('/').pop());if(r.ok)return r}catch{}}return rede(u,o)};
+// O nome do arquivo não leva parâmetros (?download=true etc.). 404, erro de rede ou resposta HTML (página de erro do host) caem no Hugging Face.
+self.fetch=async(u,o)=>{const s=String(u.url||u);if(s.startsWith(HF)){try{const r=await rede('vozes/'+s.split('?')[0].split('#')[0].split('/').pop());if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r}catch{}}return rede(u,o)};
 let atual,fila=Promise.resolve();
 onmessage=({data:d})=>{fila=fila.then(async()=>{try{
  if(d.baixar){await tts.download(d.voz,p=>postMessage({id:d.id,pct:p.total?Math.min(100,Math.round(p.loaded*100/p.total)):-1}));

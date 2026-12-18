@@ -1,8 +1,12 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f5"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Meu Leitor</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap" crossorigin>
 <style>
+/* Literata guardada no próprio site (pasta fonts/), para o texto ter a mesma aparência sem internet */
+@font-face{font-family:Literata;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/literata-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Literata;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/literata-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/literata-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Literata;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#faf8f5;--card:#fff;--ink:#23212b;--soft:#7b7887;--line:#eeeaf2;--ac:#5a4ee0;--ac2:#8a5bd0;--tom:color-mix(in srgb,var(--ac) 10%,var(--card));--fala:#e4e0ff;--amarelo:#ffeaa0;--laranja:#ffd3aa;--rosa:#ffd9e3;--lilas:#e3d6ff;--azul:#cfe4ff;--turquesa:#c3efe8;--verde:#cdeed1;--sombra:0 14px 40px -16px #3b2f8a50,0 2px 8px #3b2f8a0f;--e:cubic-bezier(.22,.61,.36,1);--ios:cubic-bezier(.32,.72,0,1);--mola:cubic-bezier(.34,1.4,.64,1);--r:16px;--p:20px;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#131218;--card:#1d1c25;--ink:#ecebf2;--soft:#a5a1b3;--line:#2c2a37;--ac:#a79eff;--ac2:#c39bff;--fala:#352f6e;--amarelo:#6a5608;--laranja:#6e3f12;--rosa:#6d2b42;--lilas:#4f3b88;--azul:#1f4b7c;--turquesa:#16565b;--verde:#1f5530;--sombra:0 14px 40px -16px #000b;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}[hidden]{display:none!important}
@@ -53,6 +57,10 @@ progress::-webkit-progress-bar{background:#ffffff40}progress::-webkit-progress-v
 .cartaoV summary>i:first-child{width:40px;height:40px;border-radius:13px;background:var(--tom);color:var(--ac);align-items:center;justify-content:center}.cartaoV summary div{flex:1;display:grid;gap:2px}.cartaoV summary b{font:600 16px Literata,serif}
 .cartaoV summary .sv{transition:transform .4s var(--e);color:var(--soft)}.cartaoV[open] summary .sv{transform:rotate(180deg)}
 .cartaoV .corpo{padding:0 14px 16px;animation:surge .4s var(--e)}
+.armz{display:grid;gap:10px;padding:2px 2px 4px}.armz .l{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}.armz .l>span:first-child{color:var(--soft)}.armz .l b{font-weight:600;text-align:right}
+.armz .tit{font:600 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-top:4px}.armz hr{border:0;border-top:1px solid var(--line);margin:8px 0 2px;width:100%}
+.sbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.sbar span{display:block;height:100%;min-width:3px;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.armz .aj{display:grid;gap:8px;justify-items:start}.armz .sub{margin:0}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:20px 16px}
 .livro{display:grid;gap:6px;align-content:start;font-size:13px;line-height:1.35;color:var(--soft)}.livro b{color:var(--ink);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .capa{display:block;padding:0;width:100%;height:auto;background:none;border-radius:6px 14px 14px 6px;box-shadow:0 18px 28px -16px #000a;transition:transform .4s var(--mola),box-shadow .4s}.capa:hover{transform:translateY(-4px) rotate(-.6deg)}
@@ -146,7 +154,7 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 @media(prefers-color-scheme:dark){#tirar{color:#ff8da0}}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="sec" hidden><i data-i="mark"></i>Marcações</button></header>
-<main id="main"><div id="texto"></div></main><input id="arq" type="file" accept="application/pdf" hidden>
+<main id="main"><div id="texto"></div></main><input id="arq" type="file" accept="application/pdf" hidden><input id="arqBkp" type="file" accept=".json,application/json" hidden>
 <div id="dock">
 <div id="barra"><div class="l1"><div id="cores" class="cores"></div><button id="fechar" class="ib sm" aria-label="Limpar seleção"><i data-i="close"></i></button></div>
 <div class="l2"><button id="copiar"><i data-i="copy"></i>Copiar</button><button id="anotar"><i data-i="note"></i>Nota</button><button id="ouvir"><i data-i="ear"></i>Ouvir</button><button id="tirar" aria-label="Excluir marcação"><i data-i="trash"></i>Excluir</button></div></div>
@@ -178,7 +186,7 @@ const ultima=()=>{try{const c=localStorage.cor;return CORES.some(x=>x[0]===c)?c:
 const botoesCor=(box,fn)=>CORES.forEach(([c,n])=>{const b=el('button','',()=>fn(c),'cor '+c);b.dataset.c=c;b.setAttribute('aria-label',n);b.title=n;box.append(b)});
 const marcarCor=(box,c)=>box.querySelectorAll('.cor').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
 const sk=(w,h,r)=>{const e=el('div','',0,'sk');e.style.cssText=`width:${w};height:${h}${r?';border-radius:'+r:''}`;return e};
-const aviso=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('on'),1900)};
+const aviso=(t,ms=1900)=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('on'),ms)};
 /* efeito de toque (ondulação) em todos os botões */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id==='min')return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,s=el('span','',0,'rp');s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(s);setTimeout(()=>s.remove(),700)});
 /* janelas: fecham com animação */
@@ -199,10 +207,48 @@ const LANG={pt:'Português',en:'English',es:'Español'},QUAL={low:'Leve',medium:
 const STOP={pt:/\b(que|não|uma|para|com|os|as|do|da|dos|das|em|um|por|mais|como|mas|foi|ele|ela|se)\b/g,en:/\b(the|and|of|to|in|is|that|it|was|for|with|as|his|he|she|you|on|are)\b/g,es:/\b(que|el|la|los|las|de|en|un|una|por|con|para|es|se|del|al|como|pero|su)\b/g};
 const detectar=txt=>{const t=txt.slice(0,6000).toLowerCase();let b='pt',m=-1;for(const k in STOP){const c=(t.match(STOP[k])||[]).length;if(c>m){m=c;b=k}}return b};
 const soma=f=>f.reduce((a,x)=>a+x.t.length,0);
+/* números do livro para a estante: usa os campos gravados; só soma as frases se o livro ainda não foi migrado */
+const inf=l=>Array.isArray(l.frases)?{n:l.frases.length,chars:soma(l.frases),antes:soma(l.frases.slice(0,l.pos)),pag:l.frases[l.pos]?.p??1}:{n:l.nFrases||1,chars:l.chars||0,antes:l.charsAntes||0,pag:l.pagAtual||1};
 const audio=new Audio(),esperas={};let w,n=0,prox=new Map();
-const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',1);r.onupgradeneeded=()=>r.result.createObjectStore('livros',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const op=(modo,f)=>new Promise((ok,no)=>{const t=db.transaction('livros',modo),r=f(t.objectStore('livros'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)});
-const salvar=()=>op('readwrite',s=>s.put(livro));
+const db=await new Promise((ok,no)=>{const r=indexedDB.open('leitor',2);
+ /* aqui só se criam os stores; a cópia dos textos antigos é feita depois, livro a livro (migrarTudo) */
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('livros'))d.createObjectStore('livros',{keyPath:'id'});if(!d.objectStoreNames.contains('textos'))d.createObjectStore('textos',{keyPath:'id'})};
+ r.onblocked=()=>aviso('Feche as outras abas do Meu Leitor para concluir a atualização');
+ r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+db.onversionchange=()=>db.close();
+/* transação em um ou mais stores; f recebe os stores na mesma ordem */
+const tx=(lojas,modo,f)=>new Promise((ok,no)=>{const t=db.transaction(lojas,modo);let r;
+ try{r=f(...[].concat(lojas).map(n=>t.objectStore(n)))}catch(e){try{t.abort()}catch{}return no(e)}
+ t.oncomplete=()=>ok(r?.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||Error('Operação cancelada'))});
+const op=(modo,f)=>tx('livros',modo,f);
+/* livros = só metadados; o texto (frases) fica no store textos */
+const meta=l=>{const{frases,legado,...m}=l;return m};
+const gravarMeta=(s,l)=>s.put(meta(l));
+const calc=(fr,pos)=>{let chars=0,antes=0;fr.forEach((f,k)=>{if(k<pos)antes+=f.t.length;chars+=f.t.length});return{nFrases:fr.length,chars,charsAntes:antes,pagAtual:fr[Math.min(Math.max(pos,0),fr.length-1)]?.p??1}};
+const somas=fr=>{const a=new Float64Array(fr.length+1);fr.forEach((f,k)=>a[k+1]=a[k]+f.t.length);return a};
+let ac=new Float64Array(1);
+/* livro aberto com o texto ainda só no registro antigo (migração falhou): lê, mas não grava, para não perder o texto */
+const salvar=()=>livro.legado?Promise.resolve():op('readwrite',s=>gravarMeta(s,livro));
+const gravarNovo=l=>tx(['livros','textos'],'readwrite',(L,T)=>{gravarMeta(L,l);T.put({id:l.id,frases:l.frases})});
+const excluirLivro=id=>tx(['livros','textos'],'readwrite',(L,T)=>{L.delete(id);T.delete(id)});
+/* ---------- migração: texto do livro vai para o store textos, um livro por vez ---------- */
+let filaMig=Promise.resolve();
+const migrarUm=id=>{const p=filaMig.then(()=>migrar1(id));filaMig=p.catch(()=>{});return p};
+async function migrar1(id){
+ const r=await op('readonly',s=>s.get(id));
+ if(!r||!Array.isArray(r.frases))return r||null;            /* já migrado (ou não existe): nada a fazer */
+ const n=r.frases.length;
+ await tx('textos','readwrite',s=>s.put({id,frases:r.frases}));                     /* 2. copia o texto */
+ const t=await tx('textos','readonly',s=>s.get(id));                                /* 3. confere a cópia */
+ if(!t||!Array.isArray(t.frases)||t.frases.length!==n)throw Error('A cópia do texto não confere');
+ await tx('livros','readwrite',s=>{const q=s.get(id);q.onsuccess=()=>{const c=q.result;           /* 4. só agora tira o texto do registro */
+  if(c&&Array.isArray(c.frases)&&c.frases.length===n)gravarMeta(s,{...c,...calc(c.frases,c.pos)})}});
+ return op('readonly',s=>s.get(id));
+}
+async function migrarTudo(){
+ try{for(const id of await op('readonly',s=>s.getAllKeys())){await migrarUm(id);await new Promise(r=>setTimeout(r))}}
+ catch{/* para aqui; o livro continua como estava e a migração recomeça na próxima abertura */}
+}
 
 /* ---------- vozes ---------- */
 function pedir(msg,aviso){
@@ -211,8 +257,16 @@ function pedir(msg,aviso){
  return new Promise((ok,no)=>{esperas[++n]={ok,no,aviso};w.postMessage({...msg,id:n})});
 }
 const baixando={},cbs={},prog={};
+/* depois de uma voz baixar, guarda também o motor (vendor/) para a leitura funcionar sem internet; o service worker põe cada resposta no cache */
+const MOTOR=['vendor/ort/ort.wasm.min.js','vendor/piper/piper_phonemize.wasm','vendor/piper/piper_phonemize.data'];
+async function guardarMotor(){
+ try{await Promise.all(MOTOR.map(async u=>{const r=await fetch(u);if(r.ok)await r.arrayBuffer()}))}catch{}
+ atualizarArmazenamento();
+ /* um aquecimento: o próprio motor pede os arquivos que faltam (por exemplo o .wasm do onnxruntime que este aparelho usa) e eles vão para o cache */
+ if(!tocando&&!gerando)pedir({texto:'Ok.',voz:voz in VOZES&&baixadas.includes(voz)?voz:baixadas.find(x=>x in VOZES)}).catch(()=>{});
+}
 const garantir=(id,cb)=>{if(baixadas.includes(id))return Promise.resolve();(cbs[id]??=[]).push(cb);
- return baixando[id]??=pedir({baixar:true,voz:id},p=>cbs[id]?.forEach(f=>f?.(p))).then(()=>{baixadas.push(id);navigator.storage?.persist?.()}).finally(()=>{delete baixando[id];delete cbs[id]})};
+ return baixando[id]??=pedir({baixar:true,voz:id},p=>cbs[id]?.forEach(f=>f?.(p))).then(()=>{baixadas.push(id);navigator.storage?.persist?.();atualizarArmazenamento();guardarMotor()}).finally(()=>{delete baixando[id];delete cbs[id]})};
 const aparelho=()=>speechSynthesis.getVoices().filter(v=>/^(pt|en|es)/.test(v.lang));
 const rotulo=()=>{$('vozNome').textContent=VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'Voz'};
 const resumoVoz=()=>`${baixadas.filter(x=>x in VOZES).length} de ${Object.keys(VOZES).length} baixadas · em uso: ${VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'—'}`;
@@ -229,10 +283,12 @@ function agora(){if(!livro)return;const a=$('agora'),p=prog[ocupId];
  a.classList.toggle('sk1',gerando&&!ocupado);a.classList.toggle('pct',!!ocupado);$('agoraT').textContent=ocupado||livro.frases[i].t;
  const b=$('agoraP');b.classList.toggle('ind',!(p>=0));b.firstChild.style.width=p>=0?p+'%':''}
 async function obter(id){
- if(baixadas.includes(id))return;prog[id]=-1;ocupId=id;ocupado='Baixando voz…';refrescar();agora();
+ if(baixadas.includes(id))return;
+ const e=await estimar();if(e?.quota&&e.quota-e.usage<150*MB&&!confirm('Pode não haver espaço suficiente para baixar esta voz (63 MB). Continuar?'))throw CANCELADO;
+ prog[id]=-1;ocupId=id;ocupado='Baixando voz…';refrescar();agora();
  try{await garantir(id,p=>{prog[id]=p;ocupado='Baixando voz… '+(p<0?'':p+'%');pintar(id);agora()})}
  finally{delete prog[id];ocupado='';refrescar();agora()}}
-async function baixarVoz(id){try{await obter(id);aviso('Voz pronta: '+VOZES[id].n);return true}catch(e){alert(e.message);return false}}
+async function baixarVoz(id){try{await obter(id);aviso('Voz pronta: '+VOZES[id].n);return true}catch(e){if(!e.cancelado)alert(e.message);return false}}
 const hue=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360;
 /* painel de vozes (usado na tela inicial e na janela do player) */
 const paineis=new Set();
@@ -257,7 +313,7 @@ function painel(aoEscolher){
   if(p!==undefined){const pgw=el('div','',0,'pg'),row=el('div','',0,'row'),bar=el('div','',0,'pbar'+(p<0?' ind':'')),sp=el('span');row.append(el('span','Baixando voz…'),el('b',p<0?'Preparando…':p+'%',0,'pct'));if(p>=0)sp.style.width=p+'%';bar.append(sp);pgw.append(row,bar);c.append(pgw);return}
   if(uso){vs.append(el('span','✓ Em uso',0,'uso'));return}
   if(it.ap){vs.append(el('button','Usar',0,'sec sm'));return}
-  if(ok){const t=el('button','',async e=>{e.stopPropagation();if(!confirm('Remover a voz '+it.nome+' do aparelho?'))return;await pedir({remover:true,voz:it.id});baixadas=baixadas.filter(x=>x!==it.id);refrescar()},'ib sm');t.append(ico('trash'));t.setAttribute('aria-label','Remover voz');vs.append(t,el('button','Usar',0,'sec sm'))}
+  if(ok){const t=el('button','',async e=>{e.stopPropagation();if(!confirm('Remover a voz '+it.nome+' do aparelho?'))return;await pedir({remover:true,voz:it.id});baixadas=baixadas.filter(x=>x!==it.id);refrescar();atualizarArmazenamento()},'ib sm');t.append(ico('trash'));t.setAttribute('aria-label','Remover voz');vs.append(t,el('button','Usar',0,'sec sm'))}
   else{const b=el('button','',async e=>{e.stopPropagation();if(await baixarVoz(it.id)){setVoz(it.id);aoEscolher?.()}},'sec sm');b.append(ico('down'),'Baixar · 63 MB');vs.append(b)}};
  const cartao=(it,k)=>{const ch=aba+'|'+it.id;let c=cache.get(ch);
   if(!c){c=el('div','',0,'vc');c.dataset.v=it.id;const inf=el('span','',0,'vi'),vs=el('span','',0,'vs');c._av=avatar(it.id,it.nome);c._vs=vs;inf.append(el('b',it.nome),el('small',it.sub));c.append(c._av,inf,vs);cache.set(ch,c)}
@@ -288,13 +344,18 @@ function capaEl(l){
  const prox_=()=>{if(k>=fs.length){im.remove();d.classList.remove('sk');return}im.src=fs[k++]};
  im.onload=()=>{im.classList.add('ok');d.classList.add('tem');d.classList.remove('sk')};im.onerror=prox_;prox_();d.append(im);return d}
 async function buscarCapa(l){
- l.capaTentou=1;const q=l.titulo.replace(/[_.\-]+/g,' ').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s+/g,' ').trim();
- try{const c=new AbortController();setTimeout(()=>c.abort(),5000);
-  const j=await(await fetch('https://openlibrary.org/search.json?limit=6&fields=title,cover_i&q='+encodeURIComponent(q),{signal:c.signal})).json();
+ const q=l.titulo.replace(/[_.\-]+/g,' ').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\s+/g,' ').trim();
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+  const r=await fetch('https://openlibrary.org/search.json?limit=6&fields=title,cover_i&q='+encodeURIComponent(q),{signal:c.signal});clearTimeout(t);
+  if(!r.ok)throw Error('sem resposta');
+  const j=await r.json();
+  l.capaTentou=1;                      /* só marca depois que a consulta respondeu: se a rede falhar, tenta de novo na próxima abertura */
   const pal=s=>(s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[]),A=pal(q);
   const h=(j.docs||[]).find(d=>{if(!d.cover_i||!A.length)return false;const B=pal(d.title);return B.filter(x=>A.includes(x)).length/Math.max(A.length,B.length)>=.6});
-  if(h)l.capaWeb=`https://covers.openlibrary.org/b/id/${h.cover_i}-M.jpg`}catch{}
- try{await op('readwrite',s=>s.put(l))}catch{}
+  if(h)l.capaWeb=`https://covers.openlibrary.org/b/id/${h.cover_i}-M.jpg`}
+ catch{return}                         /* offline ou erro: falha em silêncio, nada é gravado */
+ try{await tx('livros','readwrite',s=>{const q=s.get(l.id);q.onsuccess=()=>{const c=q.result;if(!c||Array.isArray(c.frases))return;c.capaTentou=1;if(l.capaWeb)c.capaWeb=l.capaWeb;gravarMeta(s,c)}})}catch{}
+ if(livro&&livro.id===l.id){livro.capaTentou=1;if(l.capaWeb)livro.capaWeb=l.capaWeb}
 }
 
 /* ---------- tela inicial ---------- */
@@ -303,21 +364,21 @@ async function instalarApp(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$('infoT').textContent='Instalar o app';
  $('infoP').textContent=ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':'No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.';$('info').showModal()}
 async function estante(){
- parar();limpar();livro=null;ocupado='';$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
+ abrirTk++;parar();limpar();livro=null;ocupado='';$('titulo').textContent='Meu Leitor';$('texto').className='home';$('logo').hidden=false;
  $('voltar').hidden=$('verMarcas').hidden=$('player').hidden=true;
- const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],pc=l=>Math.round(l.pos*100/Math.max(1,l.frases.length-1));
+ const todos=(await op('readonly',s=>s.getAll())).sort((a,b)=>(b.aberto||0)-(a.aberto||0)),tela=[],l0=todos[0],I=new Map(todos.map(l=>[l,inf(l)])),pc=l=>Math.round(l.pos*100/Math.max(1,I.get(l).n-1));
  const h=new Date().getHours(),topo=el('div','',0,'topo');topo.append(el('small',h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'),el('h2',l0?'O que vamos ler hoje?':'Bem-vindo ao seu leitor'));tela.push(topo);
  if(!matchMedia('(display-mode: standalone)').matches){const b=el('div','',0,'banner'),t=el('div'),ic=ico('down');t.append(el('b','Instale o app'),el('span','Tela cheia e leitura offline.'));b.append(ic,t,el('button','Instalar',instalarApp,'pri sm'));tela.push(b)}
- if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,l0.frases.length-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
-  hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${l0.frases[l0.pos].p} de ${l0.paginas} · faltam ${dur(soma(l0.frases.slice(l0.pos)))}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
+ if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,I.get(l0).n-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
+  hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${I.get(l0).pag} de ${l0.paginas} · faltam ${dur(I.get(l0).chars-I.get(l0).antes)}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
  const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
  if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
  const det=el('details','',0,'cartaoV'),sm=el('summary'),st=el('div'),mi=ico('mic');det.open=!!estante.aberto;det.ontoggle=()=>estante.aberto=det.open;
  st.append(el('b','Vozes naturais'),Object.assign(el('span',resumoVoz(),0,'sub'),{id:'vsub'}));const sv=ico('chev');sv.className='sv';sm.append(mi,st,sv);
- const corpo=el('div','',0,'corpo');corpo.append(painel());det.append(sm,corpo);tela.push(det);
+ const corpo=el('div','',0,'corpo');corpo.append(painel());det.append(sm,corpo);tela.push(det);tela.push(cartaoArmazenamento(todos));
  if(l0){const t=el('div','',0,'sec-t');t.append(el('h3','Seus livros'),el('span',`${todos.length} ${todos.length>1?'livros':'livro'}`,0,'sub'));tela.push(t);const g=el('div','',0,'grade');
   todos.forEach(l=>{const d=el('div','',0,'livro'),c=el('button','',()=>abrir(l),'capa'),fio=el('div','',0,'fio'),s=el('span');c.append(capaEl(l));c.setAttribute('aria-label',l.titulo);s.style.width=pc(l)+'%';fio.append(s);
-   d.append(c,el('b',l.titulo),fio,el('div',`${pc(l)}% · ${dur(soma(l.frases))}`),el('button','Excluir',async()=>{if(confirm('Excluir este livro e suas notas?')){await op('readwrite',s=>s.delete(l.id));estante()}},'x'));g.append(d)});tela.push(g)}
+   d.append(c,el('b',l.titulo),fio,el('div',`${pc(l)}% · ${dur(I.get(l).chars)} · ${tamanho(I.get(l).chars+(l.capa?.length||0))}`),el('button','Excluir',async()=>{if(confirm('Excluir este livro e suas notas?')){await excluirLivro(l.id);estante()}},'x'));g.append(d)});tela.push(g)}
  tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
  $('texto').replaceChildren(...tela);
  todos.filter(l=>!l.capa&&!l.capaWeb&&!l.capaTentou).forEach(l=>buscarCapa(l).then(()=>{if(l.capaWeb&&!livro)estante()}));
@@ -339,8 +400,8 @@ async function importar(a){
   const lang=detectar(pags.slice(0,8).join(' ')),seg=new Intl.Segmenter({pt:'pt-BR',en:'en',es:'es'}[lang],{granularity:'sentence'}),frases=[];
   pags.forEach((t,k)=>{for(const s of seg.segment(t))if(s.segment.trim())frases.push({p:k+1,t:s.segment.trim()})});
   if(!frases.length){alert('Este PDF não tem texto (parece escaneado).');return estante()}
-  livro={id:Date.now(),titulo:a.name.replace(/\.pdf$/i,''),frases,paginas:doc.numPages,pos:0,marcas:[],lang,capa,capaUsar:(pags[0]||'').length<600&&capa?'pdf':'web'};
-  set(100,'Pronto');await salvar();navigator.storage?.persist?.();const l=livro;abrir(l);
+  livro={id:Date.now(),titulo:a.name.replace(/\.pdf$/i,''),frases,...calc(frases,0),paginas:doc.numPages,pos:0,marcas:[],lang,capa,capaUsar:(pags[0]||'').length<600&&capa?'pdf':'web'};
+  set(100,'Pronto');await gravarNovo(livro);navigator.storage?.persist?.();const l=livro;abrir(l);
   if(l.capaUsar==='web'||!l.capa)buscarCapa(l);
  }catch(err){alert('Não consegui importar: '+err.message);estante()}
 }
@@ -348,11 +409,163 @@ $('arq').onchange=e=>{const a=e.target.files[0];e.target.value='';if(a)importar(
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const a=[...(e.dataTransfer?.files||[])].find(f=>/pdf$/i.test(f.type||f.name));if(a&&!livro)importar(a)});
 
+/* ---------- armazenamento ---------- */
+const MB=1048576,CANCELADO=Object.assign(Error('cancelado'),{cancelado:true});
+const tamanho=b=>{if(!(b>=0))return'—';const u=['B','KB','MB','GB','TB'];let k=0;while(b>=1024&&k<u.length-1){b/=1024;k++}const d=k>=2?1:0;return b.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+u[k]};
+const estimar=async()=>{try{return await navigator.storage?.estimate?.()||null}catch{return null}};
+/* soma o tamanho dos arquivos das vozes guardadas (OPFS); se o navegador não deixar, estima 63 MB por voz */
+async function statsVozes(){
+ try{const raiz=await navigator.storage.getDirectory();let dir;
+  try{dir=await raiz.getDirectoryHandle('piper')}catch(e){if(e.name==='NotFoundError')return{n:0,b:0};throw e}
+  let b=0,n=0;for await(const h of dir.values()){if(h.kind!=='file')continue;b+=(await h.getFile()).size;if(h.name.endsWith('.onnx'))n++}return{n,b}}
+ catch{const n=baixadas.filter(x=>x in VOZES).length;return{n,b:n*63*MB}}}
+let livrosInfo={n:0,aprox:0},protRecusada=false;
+async function atualizarArmazenamento(){
+ const box=document.getElementById('armBox');if(!box)return;const q=id=>box.querySelector('#'+id);
+ const [est,voz_]=await Promise.all([estimar(),statsVozes()]);
+ let pers=null;try{pers=await navigator.storage?.persisted?.()}catch{}
+ if(!box.isConnected)return;
+ const d=est?.usageDetails||{},linha=(id,t)=>{const e=q(id);e.hidden=t==null;if(t!=null){e.children[0].textContent=t[0];e.children[1].textContent=t[1]}};
+ const barra=q('armBarra');barra.hidden=!(est&&est.quota>0);
+ if(!barra.hidden){q('armUsado').textContent=`Usado ${tamanho(est.usage)} de ${tamanho(est.quota)}`;q('armFio').style.width=Math.max(1,Math.min(100,est.usage*100/est.quota))+'%'}
+ linha('armVozes',['Vozes',voz_.n?`${voz_.n} ${voz_.n===1?'baixada':'baixadas'} · ${tamanho(voz_.b)}`:'nenhuma baixada']);
+ const n=livrosInfo.n,bl=d.indexedDB!=null?d.indexedDB:livrosInfo.aprox;
+ linha('armLivros',['Livros',n?`${n} ${n===1?'livro':'livros'} · ${tamanho(bl)}`:'nenhum ainda']);
+ linha('armApp',d.caches!=null?['App e motor de voz',tamanho(d.caches)]:null);
+ linha('armProt',pers==null?null:['Proteção dos dados',pers?'Ativa':'Desativada']);
+ q('armProtaj').hidden=pers==null;q('armPedir').hidden=pers!==false||!navigator.storage?.persist;
+ if(pers)protRecusada=false;
+ q('armMsg').textContent=pers?'Protegido, o navegador não apaga seus livros sozinho quando faltar espaço.':protRecusada?'O navegador não permitiu a proteção agora. Ele costuma permitir depois que você usa o app por um tempo ou o instala na Tela de Início.':'Sem proteção, o navegador pode apagar seus livros sozinho se o aparelho ficar sem espaço.';
+}
+
+/* ---------- backup (exportar e importar) ---------- */
+const BKP_VERSAO=1;
+const hoje=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const haQuanto=ts=>{const m=Math.floor(Math.max(0,Date.now()-ts)/60000);if(m<1)return'agora há pouco';if(m<60)return`há ${m} min`;const h=Math.floor(m/60);if(h<24)return`há ${h} h`;const d=Math.floor(h/24);return d===1?'há 1 dia':`há ${d} dias`};
+const textoUltimo=()=>{let t=0;try{t=Date.parse(localStorage.ultimoBackup)}catch{}return t>0?'Último backup: '+haQuanto(t):'Último backup: nunca feito'};
+async function exportar(btn){
+ btn.disabled=true;
+ try{
+  const ids=await op('readonly',s=>s.getAllKeys());
+  if(!ids.length){aviso('Não há livros para exportar');return}
+  const partes=[`{"app":"meu-leitor","versao":${BKP_VERSAO},"data":${JSON.stringify(new Date().toISOString())},"livros":[`];let n=0,pulados=0;
+  for(const id of ids){                                   /* um livro por vez: nunca monta uma string gigante */
+   const m=await op('readonly',s=>s.get(id));if(!m)continue;
+   let fr=m.frases;if(!Array.isArray(fr))fr=(await tx('textos','readonly',s=>s.get(id)))?.frases;
+   if(!Array.isArray(fr)||!fr.length){pulados++;continue}
+   const l={...m,frases:fr},{titulo,pos,paginas,lang,capa,capaWeb,capaUsar,capaTentou,aberto,lixeira}=l;
+   partes.push((n++?',':'')+JSON.stringify({id:l.id,titulo,pos,paginas,lang,capa,capaWeb,capaUsar,capaTentou,aberto,marcas:normMarcas(l),lixeira:lixeira||[],frases:fr}));
+   await new Promise(r=>setTimeout(r));
+  }
+  partes.push(']}');
+  const nome=`meu-leitor-backup-${hoje()}.json`,arq=new File(partes,nome,{type:'application/json'});
+  let feito=false;
+  if(navigator.canShare?.({files:[arq]})){
+   try{await navigator.share({files:[arq],title:'Backup do Meu Leitor'});feito=true}
+   catch(e){if(e?.name==='AbortError')return}               /* a pessoa fechou a folha de compartilhar: não conta como backup */
+  }
+  if(!feito){const a=el('a'),u=URL.createObjectURL(arq);a.href=u;a.download=nome;document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
+  try{localStorage.ultimoBackup=new Date().toISOString()}catch{}
+  const ub=$('ubk');if(ub)ub.textContent=textoUltimo();
+  aviso(pulados?`Backup pronto (${pulados} sem texto ficou de fora)`:'Backup pronto',pulados?5000:1900);
+ }catch(e){alert('Não consegui criar o backup: '+(e?.message||e))}
+ finally{btn.disabled=false}
+}
+/* confere um livro do arquivo e devolve só os campos conhecidos, com tipo certo (nada do arquivo é executado nem vira HTML); inválido = null */
+function limparLivro(x){
+ if(!x||typeof x!=='object'||!Number.isFinite(x.id)||typeof x.titulo!=='string'||!Array.isArray(x.frases)||!x.frases.length)return null;
+ const frases=[];for(const f of x.frases){if(!f||typeof f!=='object'||!Number.isInteger(f.p)||f.p<1||typeof f.t!=='string')return null;frases.push({p:f.p,t:f.t})}
+ const n=frases.length,maxP=frases.reduce((a,f)=>Math.max(a,f.p),1);
+ const marca=m=>m&&typeof m==='object'&&Number.isInteger(m.p)&&m.p>=1&&Number.isInteger(m.a)&&Number.isInteger(m.b)&&m.a>=0&&m.b>m.a?{p:m.p,a:m.a,b:m.b,c:CORES.some(k=>k[0]===m.c)?m.c:'amarelo',nota:typeof m.nota==='string'?m.nota:''}:null;
+ const lista=v=>Array.isArray(v)?v:[];
+ const marcas=(Array.isArray(x.marcas)?x.marcas:x.marcas&&typeof x.marcas==='object'?normMarcas({marcas:x.marcas,frases}):[]).map(marca).filter(Boolean);
+ const lixeira=lista(x.lixeira).map(m=>{const k=marca(m);return k&&{...k,q:typeof m.q==='string'?m.q:'',t:Number.isFinite(m.t)?m.t:0}}).filter(Boolean);
+ const r={id:x.id,titulo:x.titulo.slice(0,500),frases,paginas:Math.max(maxP,Number.isInteger(x.paginas)?x.paginas:0),pos:Number.isInteger(x.pos)?Math.max(0,Math.min(x.pos,n-1)):0,marcas,lixeira,aberto:Number.isFinite(x.aberto)?x.aberto:0};
+ if(['pt','en','es'].includes(x.lang))r.lang=x.lang;
+ if(typeof x.capa==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.capa))r.capa=x.capa;
+ if(typeof x.capaWeb==='string'&&/^https:\/\/covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg$/.test(x.capaWeb))r.capaWeb=x.capaWeb;
+ if(x.capaUsar==='pdf'||x.capaUsar==='web')r.capaUsar=x.capaUsar;
+ if(x.capaTentou)r.capaTentou=1;
+ return r;
+}
+const chaveMarca=m=>[m.p,m.a,m.b,m.c,m.nota||''].join('|');
+const uniao=(a,b)=>{const ks=new Set(a.map(chaveMarca)),novas=b.filter(m=>!ks.has(chaveMarca(m)));return{lista:[...a,...novas],mudou:novas.length>0}};
+/* grava um livro do backup, numa transação só nos dois stores. Devolve 'novo', 'atualizado' ou 'igual' */
+const fundir=b=>new Promise((ok,no)=>{
+ const t=db.transaction(['livros','textos'],'readwrite'),L=t.objectStore('livros'),T=t.objectStore('textos');let res='igual';
+ t.oncomplete=()=>ok(res);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||Error('Operação cancelada'));
+ L.get(b.id).onsuccess=e=>{const loc=e.target.result;
+  if(!loc){gravarMeta(L,{...b,...calc(b.frases,b.pos)});T.put({id:b.id,frases:b.frases});res='novo';return}
+  T.get(b.id).onsuccess=e2=>{
+   let fr=e2.target.result?.frases,mudou=false;
+   if(!Array.isArray(fr)||!fr.length){fr=b.frases;T.put({id:b.id,frases:fr});mudou=true}   /* registro sem texto: usa o do backup */
+   const novo={...loc},m=uniao(normMarcas({marcas:loc.marcas,frases:fr}),b.marcas),x=uniao(Array.isArray(loc.lixeira)?loc.lixeira:[],b.lixeira);
+   novo.marcas=m.lista;novo.lixeira=x.lista;if(m.mudou||x.mudou)mudou=true;
+   if((b.aberto||0)>(loc.aberto||0)){novo.aberto=b.aberto;const p=Math.min(b.pos,fr.length-1);if(p!==loc.pos){novo.pos=p;Object.assign(novo,calc(fr,p));mudou=true}}
+   for(const k of['capa','capaWeb','capaUsar'])if(!loc[k]&&b[k]){novo[k]=b[k];mudou=true}
+   if(mudou||novo.aberto!==loc.aberto){gravarMeta(L,novo);if(mudou)res='atualizado'}
+  }}});
+async function importarBackup(f){
+ let d;
+ try{d=JSON.parse(await f.text())}catch{return alert('Este arquivo não é um backup do Meu Leitor: não consegui ler o conteúdo (ele pode estar cortado ou ser de outro tipo).')}
+ if(!d||typeof d!=='object'||d.app!=='meu-leitor')return alert('Este arquivo não é um backup do Meu Leitor.');
+ if(typeof d.versao!=='number'||!(d.versao>=1))return alert('Este backup está com a versão inválida. Nada foi alterado.');
+ if(d.versao>BKP_VERSAO)return alert('Este backup foi criado por uma versão mais nova do Meu Leitor. Atualize o app e tente de novo. Nada foi alterado.');
+ if(!Array.isArray(d.livros))return alert('Este backup está incompleto (falta a lista de livros). Nada foi alterado.');
+ const limpos=[];let erros=0;for(const x of d.livros){const l=limparLivro(x);l?limpos.push(l):erros++}   /* tudo é conferido antes de gravar qualquer coisa */
+ if(!limpos.length)return alert(d.livros.length?'Nenhum livro deste backup é válido. Nada foi alterado.':'Este backup não tem livros. Nada foi alterado.');
+ aviso('Restaurando o backup…',60000);let novos=0,atu=0;
+ for(const b of limpos){
+  try{await migrarUm(b.id);const r=await fundir(b);if(r==='novo')novos++;else if(r==='atualizado')atu++}
+  catch{erros++}
+ }
+ aviso(`${novos} ${novos===1?'livro novo':'livros novos'}, ${atu} ${atu===1?'atualizado':'atualizados'}, ${erros} com erro`,6000);
+ await estante();
+}
+$('arqBkp').onchange=e=>{const a=e.target.files[0];e.target.value='';if(a)importarBackup(a)};
+/* cartão recolhível da tela inicial: em cima o armazenamento, embaixo o backup. Importar fica sempre disponível (inclusive na tela vazia, para quem está restaurando) */
+function cartaoArmazenamento(todos){
+ const n=todos.length;livrosInfo={n,aprox:todos.reduce((a,l)=>a+(l.chars||(Array.isArray(l.frases)?soma(l.frases):0))+(l.capa?.length||0),0)};
+ const det=el('details','',0,'cartaoV'),sm=el('summary'),st=el('div'),sv=ico('chev');
+ sv.className='sv';det.open=!!estante.abertoB;det.ontoggle=()=>{estante.abertoB=det.open;if(det.open)atualizarArmazenamento()};
+ st.append(el('b','Armazenamento e backup'),el('span','Espaço usado e cópia de segurança',0,'sub'));sm.append(ico('down'),st,sv);
+ const corpo=el('div','',0,'corpo'),z=el('div','',0,'armz');z.id='armBox';
+ const par=(id)=>{const l=el('div','',0,'l');l.id=id;l.append(el('span'),el('b'));l.hidden=true;return l};
+ const barra=el('div','',0,'aj');barra.id='armBarra';barra.hidden=true;const us=el('b');us.id='armUsado';us.style.fontSize='14px';const sb=el('div','',0,'sbar'),fio=el('span');fio.id='armFio';sb.append(fio);barra.append(us,sb);barra.style.cssText='display:grid;gap:8px';
+ const protaj=el('div','',0,'aj');protaj.id='armProtaj';protaj.hidden=true;
+ const msg=el('p','',0,'sub');msg.id='armMsg';
+ const pedir_=el('button','Proteger meus dados',async()=>{pedir_.disabled=true;let ok=false;try{ok=await navigator.storage.persist()}catch{}pedir_.disabled=false;protRecusada=!ok;await atualizarArmazenamento()},'sec sm');pedir_.id='armPedir';pedir_.hidden=true;
+ protaj.append(msg,pedir_);
+ z.append(el('div','Armazenamento',0,'tit'),barra,par('armVozes'),par('armLivros'),par('armApp'),par('armProt'),protaj);
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches)z.append(el('p','No iPhone, instale o app na Tela de Início. Assim o sistema não apaga seus livros após alguns dias sem uso.',0,'sub'));
+ const ub=el('p',textoUltimo(),0,'sub');ub.id='ubk';
+ const ac=el('div','',0,n?'acoes':'acoes um'),ex=el('button','',()=>exportar(ex),'sec'),im=el('button','',()=>$('arqBkp').click(),'sec');
+ ex.append(ico('down'),'Exportar');im.append(ico('file'),'Importar');if(n)ac.append(ex);ac.append(im);
+ const nota=el('p',n?'O arquivo guarda seus livros, posição, marcações, notas e lixeira. Salve em um lugar seguro: ele é a sua proteção se o navegador limpar os dados. As vozes não entram (baixe de novo se precisar).':'Já tem um backup? Importe o arquivo para recuperar seus livros.',0,'sub');
+ z.append(el('hr'),el('div','Backup',0,'tit'),ub,ac,nota);
+ corpo.append(z);det.append(sm,corpo);setTimeout(atualizarArmazenamento);return det;
+}
+
 /* ---------- leitura ---------- */
 const gerar=k=>{if(!prox.has(k)){const p=pedir({texto:livro.frases[k].t,voz});p.catch(()=>prox.delete(k));prox.set(k,p)}return prox.get(k)};
-function abrir(l){
- limpar();livro=l;prox=new Map();i=l.pos;pg=l.frases[i].p;l.aberto=Date.now();l.lixeira??=[];l.lang??=detectar(l.frases.slice(0,200).map(f=>f.t).join(' '));
- if(!Array.isArray(l.marcas)){l.marcas=Object.entries(l.marcas).map(([k,m])=>{const p=l.frases[k].p;let a=0;for(let j=0;j<+k;j++)if(l.frases[j].p===p)a+=l.frases[j].t.length+1;return{p,a,b:a+l.frases[k].t.length,c:m.c||'amarelo',nota:m.nota}})}
+/* marcações no formato antigo (objeto por índice de frase) viram a lista {p,a,b,c,nota} */
+const normMarcas=l=>Array.isArray(l.marcas)?l.marcas:Object.entries(l.marcas&&typeof l.marcas==='object'?l.marcas:{}).map(([k,m])=>{const f=l.frases[k];if(!f)return null;let a=0;for(let j=0;j<+k;j++)if(l.frases[j].p===f.p)a+=l.frases[j].t.length+1;return{p:f.p,a,b:a+f.t.length,c:m?.c||'amarelo',nota:m?.nota}}).filter(Boolean);
+let abrirTk=0;
+async function abrir(l0){
+ const tk=++abrirTk;limpar();parar();
+ $('texto').className='home';$('titulo').textContent=l0.titulo;$('logo').hidden=true;$('voltar').hidden=false;$('verMarcas').hidden=$('player').hidden=true;
+ const car=el('div','',0,'ldn');car.append(el('b','Abrindo o livro…'),sk('60%','10px'));$('texto').replaceChildren(car);
+ let l;
+ try{
+  let m;try{m=await migrarUm(l0.id)}catch{m=null}        /* garante que o texto já está em textos */
+  const t=await tx('textos','readonly',s=>s.get(l0.id));
+  if(m&&Array.isArray(t?.frases)&&t.frases.length)l={...m,frases:t.frases};
+  else{const r=await op('readonly',s=>s.get(l0.id));if(r&&Array.isArray(r.frases)&&r.frases.length)l={...r,legado:true};else throw Error('texto ausente')}
+ }catch{if(tk===abrirTk){aviso('Não consegui abrir este livro');estante()}return}
+ if(tk!==abrirTk)return;
+ limpar();livro=l;prox=new Map();ac=somas(l.frases);i=Math.max(0,Math.min(l.pos||0,l.frases.length-1));pg=l.frases[i].p;l.aberto=Date.now();l.lixeira??=[];l.lang??=detectar(l.frases.slice(0,200).map(f=>f.t).join(' '));
+ l.nFrases=l.frases.length;l.chars=ac[l.nFrases];l.charsAntes=ac[i];l.pagAtual=pg;
+ l.marcas=normMarcas(l);
  salvar();$('titulo').textContent=l.titulo;$('logo').hidden=true;$('voltar').hidden=$('verMarcas').hidden=$('player').hidden=false;$('player').classList.remove('rec');$('pagBtn').style.width=`calc(${2*String(l.paginas).length+1}ch + 64px)`;escolherVoz(true);mostrar();
 }
 const toca=(m,a,b)=>m.a<b&&m.b>a;
@@ -430,7 +643,7 @@ function excluirSel(){
 }
 const fim_=()=>{limpar();$('player').hidden=false;mostrar()};
 const trechos=()=>[...pend].sort((a,b)=>a.a-b.a).map(x=>textoPagina().slice(x.a,x.b)).join(' ');
-function ir(n){limpar();$('player').hidden=false;i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;salvar();mostrar();if(tocando)falar()}
+function ir(n){limpar();$('player').hidden=false;i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;livro.charsAntes=ac[i];livro.pagAtual=pg;salvar();mostrar();if(tocando)falar()}
 async function falar(){
  const v=++vez;audio.pause();speechSynthesis.cancel();gerando=false;
  const fim=()=>{if(v!==vez)return;i<livro.frases.length-1?ir(i+1):parar()},id=voz;
@@ -442,7 +655,7 @@ async function falar(){
    const blob=await gerar(i);clearTimeout(t);gerando=false;agora();if(v!==vez)return;
    URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(blob);audio.playbackRate=vel;audio.onended=fim;await audio.play();
    if(i+1<livro.frases.length)gerar(i+1);for(const k of prox.keys())if(k<i)prox.delete(k);
-  }catch(e){clearTimeout(t);gerando=false;agora();if(v===vez){parar();alert('Erro na voz natural: '+e.message)}}
+  }catch(e){clearTimeout(t);gerando=false;agora();if(v===vez){parar();if(!e.cancelado)alert('Erro na voz natural: '+e.message)}}
   finally{if(v===vez)$('play').classList.remove('carrega')}
   return;
  }
@@ -520,6 +733,6 @@ function telaLixeira(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
 addEventListener('appinstalled',()=>{if(!livro)estante()});
 navigator.serviceWorker?.register('sw.js');
-escolherVoz();estante();
+escolherVoz();estante().finally(()=>setTimeout(migrarTudo,300));
 pedir({lista:true}).then(l=>baixadas=l).catch(()=>{}).finally(()=>{vozesPronto=true;escolherVoz()});
 </script></body></html>
