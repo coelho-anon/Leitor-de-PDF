@@ -743,14 +743,14 @@ async function executar(j){
 function atualizaBotaoDownload(pct,ativo){const b=$('baixarTudo');if(!b)return;if(!ativo){b.classList.remove('download-progresso');b.innerHTML='<i data-i="download"></i>';const i=b.querySelector('[data-i]');if(i)i.innerHTML=svg('download');b.setAttribute('aria-label','Baixar livro inteiro');b.title='Baixar livro inteiro';return}const p=Math.max(0,Math.min(100,Math.round(pct||0)));b.classList.add('download-progresso');b.innerHTML=`<span class="dl-pct">${p}%</span><span class="dl-bar"><i style="width:${p}%"></i></span>`;b.setAttribute('aria-label',`Download do livro: ${p}%`);b.title=`Download do livro: ${p}%`}
 function atualizarFaixa(){
  const f=$('faixa'),a=filaDl.filter(j=>!j.cancel),vd=vozDl&&prog[vozDl]!==undefined?vozDl:null;
- if(!a.length&&!vd){f.hidden=true;atualizaBotaoDownload(0,false);return}
+ if(!a.length&&!vd){f.hidden=true;f.classList.remove('minimizada','arrastando');f.style.removeProperty('--min-x');f.style.removeProperty('--arrasto-x');atualizaBotaoDownload(0,false);return}
  f.hidden=false;
  if(vd){const p=prog[vd];$('faixaT').textContent=`Baixando a voz ${VOZES[vd]?.n||''}`.trim();$('faixaD').textContent=p<0?'Preparando… pode levar alguns minutos':`${p}% concluído`;$('faixaB').style.width=Math.max(0,p)+'%';atualizaBotaoDownload(p,p>=0);return}
  const j=a[0],pct=Math.min(100,Math.round(cont(j.lid,j.v)*100/Math.max(1,j.nf)));
  $('faixaT').textContent=`Baixando “${j.titulo}” · página ${j.p}`;
  let d=j.t?`Frase ${Math.min(j.n+1,j.t)} de ${j.t} · ${pct}% do livro`:'Preparando a página…';
  if(a.length>1)d+=` · ${a.length-1} ${a.length-1>1?'páginas':'página'} na fila`;
- $('faixaD').textContent=d;
+ $('faixaD').textContent=downloadsPausados?'Pausado · '+d:d;
  $('faixaB').style.width=pct+'%';atualizaBotaoDownload(pct,true);
  $('faixaPause').replaceChildren(ico(downloadsPausados?'play':'pause'));$('faixaPause').setAttribute('aria-label',downloadsPausados?'Retomar downloads':'Pausar downloads');$('faixaPause').title=downloadsPausados?'Retomar':'Pausar';
 }
