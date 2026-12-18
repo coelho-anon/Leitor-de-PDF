@@ -1330,7 +1330,9 @@ function htmlDe(s){if(!s)return'';if(/<[a-z!\/]/i.test(s))return limpaHtml(s.rep
 const textoPuro=s=>{if(!s)return'';const t=document.createElement('template');t.innerHTML=htmlDe(s).replace(/<br\s*\/?>/gi,'\n');return t.content.textContent};
 function refDe(p){const k=livro.frases.findIndex(f=>f.p===p),c=k<0?null:capsDoLivro(livro).find(c=>k>=c.ini&&k<=c.fim);return`Página ${p}${c?' · '+c.t:''}`}
 let rngN=null;
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('nota').contains(s.anchorNode))rngN=s.getRangeAt(0).cloneRange()});\n/* Evita o menu contextual nativo quando o navegador permite; a seleção continua disponível. */\n$('nota').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&$('nota').contains(s.anchorNode))rngN=s.getRangeAt(0).cloneRange()});
+/* Evita o menu contextual nativo quando o navegador permite; a seleção continua disponível. */
+$('nota').addEventListener('contextmenu',e=>e.preventDefault());
 const fmt=(c,v)=>{$('nota').focus();if(rngN){const s=getSelection();s.removeAllRanges();s.addRange(rngN)}document.execCommand(c,false,v)};
 document.querySelectorAll('#dlg [data-f]').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>fmt(b.dataset.f))});
 
