@@ -505,6 +505,23 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .mt-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 10px -3px #0003}
 #mKindSeg[hidden]{display:none}
 .meta-st.encerrada{background:var(--line);color:var(--soft)}
+.playB .dots b{width:4px;height:20px;border-radius:3px;background:#fff;animation:dbars 1s ease-in-out infinite}
+.playB .dots b:nth-child(2){animation-delay:-.15s}
+.playB .dots b:nth-child(3){animation-delay:-.3s}
+.playB .dots b:nth-child(4){animation-delay:-.45s}
+@keyframes dbars{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+#capDl{width:48px!important;min-width:48px!important;max-width:48px;overflow:hidden}
+#capDl:hover,#capDl:active{transform:none!important;box-shadow:none!important}
+#capDl .pc{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.mt-seqtop{grid-column:1/-1;display:grid;gap:8px}
+.mt-seqtop b{font-size:13px;font-weight:600}
+.mt-bolas{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.mt-bola{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--soft);background:var(--line)}
+.mt-bola.ok{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
+.mt-bola.hoje{box-shadow:0 0 0 2px var(--ac)}
+.mt-card.principal .mt-bola{background:#ffffff33;color:#fff}
+.mt-card.principal .mt-bola.ok{background:#fff;color:var(--ac)}
+.mt-card.principal .mt-bola.hoje{box-shadow:0 0 0 2px #fff}
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="crAbrir" class="ib" aria-label="Mostrar cronômetro" title="Mostrar cronômetro" ><i data-i="clock"></i></button><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="download"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono fechado" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button><button id="crFechar1" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button><button id="crFechar2" class="cr-fechar" aria-label="Fechar cronômetro" title="Fechar"><i data-i="close"></i></button></div></div></section>
@@ -554,7 +571,7 @@ const IC={gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .
 Object.assign(IC,{expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',shrink:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',pin:'<path d="M9 4h6l-1 6 3 3v1H7v-1l3-3z"/><path d="M12 14v7"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bold:'<path d="M7 5h6.5a3.5 3.5 0 0 1 0 7H7zM7 12h7.5a3.5 3.5 0 0 1 0 7H7z"/>',italic:'<path d="M19 4h-9M14 20H5M15 4 9 20"/>',underline:'<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>',strike:'<path d="M4 12h16M16 6.5A3.5 3.5 0 0 0 8.5 9c0 3 7.5 2.5 7.5 6a3.5 3.5 0 0 1-7.5 0"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/>',font:'<path d="M4 19 9 5l5 14M6 14h6M15 19l3-8 3 8M16 16h4"/>'});
 const svg=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 const iconePlay=n=>document.querySelectorAll('.playB').forEach(b=>{b.innerHTML=svg(n);if(b.classList.contains('carrega'))pontinhos(b,true)});
-function pontinhos(b,on){b.querySelector('.dots')?.remove();if(on)b.insertAdjacentHTML('beforeend','<span class="dots" aria-hidden="true"><b></b><b></b><b></b></span>')}
+function pontinhos(b,on){b.querySelector('.dots')?.remove();if(on)b.insertAdjacentHTML('beforeend','<span class="dots" aria-hidden="true"><b></b><b></b><b></b><b></b></span>')}
 const carregaPlay=on=>document.querySelectorAll('.playB').forEach(b=>{b.classList.toggle('carrega',on);pontinhos(b,on)});
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
 const ico=n=>{const s=document.createElement('i');s.innerHTML=svg(n);return s};
@@ -566,7 +583,7 @@ const marcarCor=(box,c)=>box.querySelectorAll('.cor').forEach(b=>b.classList.tog
 const sk=(w,h,r)=>{const e=el('div','',0,'sk');e.style.cssText=`width:${w};height:${h}${r?';border-radius:'+r:''}`;return e};
 const aviso=(t,ms=1900)=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>e.classList.remove('on'),ms)};
 /* efeito de toque (ondulação) em todos os botões */
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id==='min'||b.classList.contains('vel'))return;const s=el('span','',0,'rp');b.append(s);setTimeout(()=>s.remove(),600)});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id==='min'||b.id==='capDl'||b.classList.contains('vel'))return;const s=el('span','',0,'rp');b.append(s);setTimeout(()=>s.remove(),600)});
 /* janelas: fecham com animação */
 const fecha=d=>{if(!d.open||d.classList.contains('sai'))return;d.classList.add('sai');setTimeout(()=>{d.close();d.classList.remove('sai')},280)};
 document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>fecha($(b.dataset.x))));
@@ -658,7 +675,7 @@ function setVoz(id){voz=id;localStorage.voz=id;prox=new Map();rotulo();refrescar
 speechSynthesis.onvoiceschanged=()=>escolherVoz();
 const pintar=id=>{const p=prog[id];document.querySelectorAll(`[data-v="${CSS.escape(id)}"]`).forEach(c=>{const t=c.querySelector('.pct'),b=c.querySelector('.pbar');if(t)t.textContent=p<0?'Preparando…':p+'%';if(b){b.classList.toggle('ind',p<0);b.firstChild.style.width=p<0?'':p+'%'}});ui()};
 function agora(){if(!livro)return;const a=$('agora'),p=prog[ocupId];
- a.classList.toggle('sk1',gerando&&!ocupado);a.classList.toggle('pct',!!ocupado);$('agoraT').textContent=ocupado||(gerando?'Gerando trecho de áudio…':livro.frases[i].t);
+ a.classList.toggle('sk1',false);a.classList.toggle('pct',!!ocupado);$('agoraT').textContent=ocupado||livro.frases[i].t;
  const b=$('agoraP');b.classList.toggle('ind',!(p>=0));b.firstChild.style.width=p>=0?p+'%':''}
 async function obter(id){
  if(baixadas.includes(id))return;
@@ -901,7 +918,7 @@ function atualizaCap(){
  const q=filaDl.some(j=>!j.cancel&&j.lid===livro.id&&j.p===pg),feito=r.t>0&&r.n>=r.t;
  db.classList.toggle('pronto',feito);db.classList.toggle('baixando',q&&!feito);db.replaceChildren();
  if(feito){db.append(ico('pagOk'));db.setAttribute('aria-label','Esta página já está no aparelho');db.title='Página baixada'}
- else if(q){db.append(el('span',Math.round(r.n*100/Math.max(1,r.t))+'%'));db.setAttribute('aria-label','Baixando esta página: toque para cancelar');db.title='Cancelar o download desta página'}
+ else if(q){db.append(el('span',Math.round(r.n*100/Math.max(1,r.t))+'%',0,'pc'));db.setAttribute('aria-label','Baixando esta página: toque para cancelar');db.title='Cancelar o download desta página'}
  else{db.append(ico('pagDown'));db.setAttribute('aria-label','Baixar esta página para ouvir sem internet');db.title='Baixar esta página'}
 }
 /* janela de capítulos (páginas): cada linha tem o progresso e o botão de download */
@@ -1091,18 +1108,22 @@ function cartaoMeta(m){
  const tipo=diaria?`Constância · ${m.objetivo} ${m.tipo==='minutos'?'min':'págs'} por dia`:`Fixa · ${m.objetivo} ${un}${m.prazo?' até '+dataBR(m.prazo):' · sem prazo'}`;
  const prog=diaria?`Hoje: ${feito} de ${m.objetivo} ${m.tipo==='minutos'?'min':'págs'}`:`${feito} de ${m.objetivo} ${un} · ${pct}%`;
  info.append(cab,el('small',tipo,0,'mt-tipo'),el('span',prog,0,'mt-prog'));
- c.append(ring,info);
  if(diaria){
-  const sem=el('div','',0,'mt-semana');ultimosDias(m).forEach(ok=>sem.append(el('i','',0,ok?'ok':'')));
-  const seq=sequenciaMeta(m);
-  c.append(sem,el('span',`Sequência: ${seq} ${seq===1?'dia':'dias'}`,0,'mt-seq'));
+  const seq=sequenciaMeta(m),topoSeq=el('div','',0,'mt-seqtop'),bolas=el('div','',0,'mt-bolas');
+  topoSeq.append(el('b',`Sequência · ${seq} ${seq===1?'dia':'dias'}`),bolas);
+  semanaMeta(m).forEach(d=>bolas.append(el('span',d.letra,0,'mt-bola'+(d.ok?' ok':'')+(d.hoje?' hoje':''))));
+  c.append(topoSeq);
  }
+ c.append(ring,info);
  const acs=el('div','',0,'meta-ac');
  if(est==='ativa'&&!m.principal)acs.append(el('button','Tornar principal',()=>tornarPrincipal(m.id),'sec sm'));
  if(diaria)acs.append(el('button',est==='encerrada'?'Reativar':'Encerrar',()=>alterarMeta(m.id,x=>x.encerrada=est!=='encerrada'),'sec sm'));
  acs.append(el('button','Editar',()=>abrirMetaDlg(m),'sec sm'),el('button','Excluir',()=>excluirMeta(m.id),'ghost sm'));
  c.append(acs);return c
 }
+/* dias da semana atual (domingo a sábado): preenchido quando a meta foi cumprida naquele dia */
+function semanaMeta(m){const hoje=new Date(),dom=new Date(hoje);dom.setDate(hoje.getDate()-hoje.getDay());const d=diario();
+ return [...'DSTQQSS'].map((letra,j)=>{const x=new Date(dom);x.setDate(dom.getDate()+j);const k=hojeISO(x);return{letra,ok:valorDia(m,d[k]||{p:0,ms:0})>=m.objetivo,hoje:k===hojeISO()}})}
 function estat(v,rot){const d=el('div','',0,'mt-est');d.append(el('b',v),el('span',rot));return d}
 function telaMetas(){
  limpar();
@@ -1141,14 +1162,14 @@ async function estante(){
  if(l0){const c=el('button','',()=>abrir(l0),'heroi'),hl=el('div','',0,'hl'),pr=el('progress'),hp=el('span','',0,'hp');pr.max=Math.max(1,I.get(l0).n-1);pr.value=l0.pos;hp.append(ico('play'),'Continuar');
   hl.append(el('small','Continuar lendo'),el('b',l0.titulo),el('span',`Página ${I.get(l0).pag} de ${l0.paginas} · faltam ${dur(I.get(l0).chars-I.get(l0).antes)}`,0,'sub'),pr,hp);c.append(hl,capaEl(l0));tela.push(c)}
   
- if(l0){const t=el('div','',0,'sec-t');t.append(el('h3','Seus livros'),el('span',`${todos.length} ${todos.length>1?'livros':'livro'}`,0,'sub'));tela.push(t);const g=el('div','',0,'grade');
+ const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
+ if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
+if(l0){const t=el('div','',0,'sec-t');t.append(el('h3','Seus livros'),el('span',`${todos.length} ${todos.length>1?'livros':'livro'}`,0,'sub'));tela.push(t);const g=el('div','',0,'grade');
   todos.forEach(l=>{const d=el('div','',0,'livro'),c=el('button','',()=>abrir(l),'capa'),fio=el('div','',0,'fio'),s=el('span');c.append(capaEl(l));c.setAttribute('aria-label',l.titulo);s.style.width=pc(l)+'%';fio.append(s);
    const ac=el('div','',0,'ac'),lx=el('button','',async()=>{if(!await confirmarExclusao(l))return;try{await excluirLivro(l.id)}catch(e){return alert('Não consegui excluir: '+(e?.message||e))}aviso('Livro excluído');estante()},'lixo');
    lx.append(ico('trash'));lx.title='Excluir livro';lx.setAttribute('aria-label','Excluir '+l.titulo);ac.append(chipOffline(l),lx);
    d.append(c,el('b',l.titulo),fio,el('div',`${pc(l)}% · ${dur(I.get(l).chars)} · ${tamanho(I.get(l).chars+(l.capa?.length||0))}`),ac);g.append(d)});tela.push(g)}
- const imp=el('button','',()=>$('arq').click(),'drop'),ii=ico('file');imp.append(ii,el('b','Importar PDF'),el('span','Toque aqui ou arraste um arquivo',0,'sub'));tela.push(imp);
- if(!l0)tela.push(el('p','Seu PDF fica guardado só no seu aparelho. Depois é só tocar em ▶ para ouvir com uma voz natural.',0,'vazio'));
-  tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
+   tela.forEach((e,k)=>e.style.animationDelay=k*60+'ms');
  $('texto').replaceChildren(...tela);
  todos.filter(l=>!l.capa&&!l.capaWeb&&!l.capaTentou).forEach(l=>buscarCapa(l).then(()=>{if(l.capaWeb&&!livro)estante()}));
 }
@@ -1500,11 +1521,11 @@ async function falar(){
   carregaPlay(true);let t;
   try{
    if(!baixadas.includes(id)){await obter(id);if(v!==vez)return}
-   t=setTimeout(()=>{gerando=true;agora()},250);
-   const blob=await gerar(i);clearTimeout(t);gerando=false;agora();if(v!==vez)return;
+   t=setTimeout(()=>{gerando=true;agora();carregaPlay(true)},250);
+   const blob=await gerar(i);clearTimeout(t);gerando=false;agora();carregaPlay(false);if(v!==vez)return;
    URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(blob);audio.playbackRate=vel;audio.onended=fim;await audio.play();
    if(i+1<livro.frases.length)gerar(i+1);for(const k of prox.keys())if(k<i)prox.delete(k);
-  }catch(e){clearTimeout(t);gerando=false;agora();if(v===vez){parar();if(!e.cancelado)alert('Erro na voz natural: '+e.message)}}
+  }catch(e){clearTimeout(t);gerando=false;agora();carregaPlay(false);if(v===vez){parar();if(!e.cancelado)alert('Erro na voz natural: '+e.message)}}
   finally{if(v===vez)carregaPlay(false)}
   return;
  }
