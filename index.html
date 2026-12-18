@@ -301,6 +301,32 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .meta-i b{font-size:14px;font-weight:600}.meta-i small{display:block;color:var(--soft);font-size:12px}
 .metas .uso{font-size:12px}
 #armResumo{transition:opacity .3s var(--e)}
+
+/* Ajustes de alinhamento aprovados: marcações, lixeira, capítulos e formatação */
+#texto.marcas .mc{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px}
+#texto.marcas .mcb{min-width:0;align-self:stretch;justify-items:stretch;align-content:center;padding:10px 8px;gap:6px}
+#texto.marcas .mcb q{min-width:0;overflow-wrap:anywhere}
+#texto.marcas .mcb p{line-height:1.4;overflow-wrap:anywhere}
+#texto.marcas .mca{align-self:center;align-items:center;justify-content:center;gap:6px;padding:0}
+#texto.marcas .mca .ib{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
+#capLista .capr{grid-template-columns:minmax(0,1fr) 44px;gap:8px 10px;padding:12px}
+#capLista .capt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:4px 10px}
+#capLista .capn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3;justify-self:start}
+#capLista .capt small{max-width:100%;min-width:0;text-align:right;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+#capLista .capr .cbar{grid-column:1;align-self:center}
+#capLista .cdl{grid-column:2;grid-row:1/3;align-self:center;justify-self:center}
+#dlg .fmt{align-items:center;gap:8px}
+#dlg .fmt .ib,#dlg .fmt .fcor{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0}
+#dlg .cores.n{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;min-height:36px}
+#dlg .cores.n .cor{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0}
+@media(max-width:420px){
+ #capLista .capr{grid-template-columns:minmax(0,1fr) 40px;gap:7px;padding:10px}
+ #capLista .capt{grid-template-columns:minmax(0,1fr);gap:3px}
+ #capLista .capt small{text-align:left}
+ #texto.marcas .mc{gap:6px;padding:7px}
+ #texto.marcas .mca .ib{width:36px;min-width:36px;height:36px;min-height:36px}
+}
+
 </style></head><body>
 <header><button id="voltar" class="ib" aria-label="Voltar" hidden><i data-i="back"></i></button><img id="logo" src="icon-192.png" alt=""><h1 id="titulo">Meu Leitor</h1><button id="verMarcas" class="ib" hidden aria-label="Marcações e notas" title="Marcações e notas"><i data-i="mark"></i></button><button id="baixarTudo" class="ib" hidden aria-label="Baixar livro inteiro" title="Baixar livro inteiro"><i data-i="bookDown"></i></button><button id="ajustes" class="ib" aria-label="Ajustes" title="Ajustes"><i data-i="gear"></i></button></header>
 <section id="crono" class="crono" aria-label="Cronômetro de leitura"><div id="crMinV" class="cr-min"><button id="crPlay1" class="ib sm" aria-label="Iniciar cronômetro"></button><span id="crT1" class="cr-t">0:00:00</span><button id="crExp" class="ib sm" aria-label="Expandir cronômetro" title="Expandir"><i data-i="expand"></i></button></div><div id="crExpV" class="cr-exp" hidden><div id="crT2" class="cr-big">0:00:00</div><div class="cr-ctl"><button id="crPlay2" class="ib" aria-label="Iniciar cronômetro"></button><button id="crZera" class="ib sm" aria-label="Zerar" title="Zerar"><i data-i="undo"></i></button><button id="crPin" class="chip sec" aria-pressed="false" title="Manter expandido"><i data-i="pin"></i>Fixar</button><button id="crMin" class="ib sm" aria-label="Minimizar cronômetro" title="Minimizar"><i data-i="shrink"></i></button></div></div></section>
