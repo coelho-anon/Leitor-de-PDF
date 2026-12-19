@@ -9,6 +9,7 @@ PORTA = 8799
 URL = f"http://localhost:{PORTA}/index.html"
 CHROME = os.environ.get("CHROME_PATH") or None
 falhas = []
+os.environ.setdefault("PDF_TESTE", os.path.join(RAIZ, "testes", "livro-teste.pdf"))
 
 def checar(nome, ok, detalhe=""):
     print(("OK   " if ok else "FALHA") + " " + nome + (f"  [{detalhe}]" if detalhe and not ok else ""))
@@ -59,6 +60,19 @@ async def testar(b):
     checar("seletor de idioma tem 3 bandeiras", r["svgs"] == 3, str(r))
     checar("idioma atual marcado (English)", r["on"] == "English", str(r))
     await pg.close()
+
+    # 5. importar um PDF: o app abre o livro direto na leitura; confere título e texto
+    pdf = os.environ.get("PDF_TESTE")
+    if pdf and os.path.exists(pdf):
+        pg, erros = await abrir(b, "pt")
+        await pg.set_input_files("#arq", pdf)
+        await pg.wait_for_timeout(5000)
+        titulo = await pg.evaluate("document.getElementById('titulo')?.textContent || ''")
+        checar("PDF importado abre como livro", titulo == "livro-teste", titulo)
+        txt = await pg.evaluate("document.getElementById('texto')?.innerText || ''")
+        checar("leitura mostra o texto do PDF", "Ola mundo" in txt, txt[:80])
+        checar("sem erros ao importar e ler", not erros, "; ".join(erros))
+        await pg.close()
 
 def subir_servidor():
     p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
