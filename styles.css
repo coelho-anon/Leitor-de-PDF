@@ -603,7 +603,8 @@ dialog.sheet-meta[open]::backdrop{animation:none}
 .capr.atual{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .capn{grid-column:1;justify-self:stretch;justify-content:flex-start;min-height:0;padding:0;background:none;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere}
 .capd{grid-column:1;color:var(--soft);font-size:12px;line-height:1.35}
-.cdl{grid-column:2;grid-row:1/3;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--ac);color:var(--card)}
-.capr.ok .cdl{background:transparent;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
-.capr.baixando .cdl{background:transparent;color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.capn::before{content:'▶';color:var(--ac);font-size:11px;margin-right:9px}
+.cdl{grid-column:2;grid-row:1/3;min-height:36px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:transparent;color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--line)}
+.capr.ok .cdl{color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.capr.baixando .cdl{color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}
 .capr .cbar{grid-column:1/-1;height:4px;margin-top:6px}

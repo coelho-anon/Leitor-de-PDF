@@ -31,10 +31,10 @@ function atualizaCap(){
 /* janela de capítulos: cada capítulo é um cartão com título, detalhe, uma ação com texto (Baixar / Baixando / Na fila / Baixado) e a barra de progresso */
 function renderCap(){
  const l=livro;if(!l)return;const v=vozDoLivro(l),caps=capsDoLivro(l),nova=[],ativas=filaDl.filter(j=>!j.cancel);
- let feitos=0;
+ let feitos=0,tn=0,tt=0;
  caps.forEach(c=>{
   const r=capResumo(c,l.id,v),pct=r.t?Math.round(r.n*100/r.t):0,done=r.n>=r.t,ps=capPaginas(c,l.frases);
-  if(done)feitos++;
+  if(done)feitos++;tn+=r.n;tt+=r.t;
   const k=ativas.findIndex(j=>j.lid===l.id&&ps.includes(j.p)),atv=k===0,fila=k>0,q=k>=0,atual=i>=c.ini&&i<=c.fim;
   const sz=tamanho(l.frases.slice(c.ini,c.fim+1).reduce((a,f)=>a+f.t.length,0)/CPS*44100);
   const paginas=c.p1===c.p2?`pág. ${c.p1}`:`págs. ${c.p1}–${c.p2}`;
@@ -55,6 +55,8 @@ function renderCap(){
   dl.setAttribute('aria-label',done?'Capítulo baixado':q?'Cancelar o download de '+c.t:'Baixar '+c.t);
   row.append(nome,det,dl,bar);nova.push(row);
  });
- $('capInfo').textContent=`${caps.length} ${caps.length===1?'capítulo':'capítulos'} · ${feitos} baixado${feitos===1?'':'s'}`;
+ const pctLivro=tt?Math.round(tn*100/tt):0,filaAtiva=filaDl.some(j=>!j.cancel&&j.lid===l.id);
+ $('capInfo').textContent=`${caps.length} ${caps.length===1?'capítulo':'capítulos'} · ${feitos} baixado${feitos===1?'':'s'} · livro ${pctLivro}%`;
+ $('capTudoT').textContent=downloadsPausados?'Continuar downloads':filaAtiva?'Pausar downloads':pctLivro>=100?'Livro baixado ✓':'Baixar livro inteiro';
  $('capLista').replaceChildren(...nova);
 }

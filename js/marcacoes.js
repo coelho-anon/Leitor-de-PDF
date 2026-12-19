@@ -58,8 +58,10 @@ $('capBtn').onclick=()=>{renderCap();$('dCap').showModal()};
 $('dlBtn').onclick=()=>{renderCap();$('dCap').showModal()};
 $('pagBtn').onclick=()=>{renderCap();$('dCap').showModal()};
 $('capDl').onclick=()=>{if(livro)pagClick(livro,pg)};
-$('baixarTudo').onclick=()=>{if(downloadsPausados){retomarDownloads();aviso('Downloads retomados');return}if(filaDl.some(j=>!j.cancel)){pausarDownloads();aviso('Downloads pausados');return}if(livro)baixarLivro(livro)};
-$('capTudo').onclick=()=>{if(livro)baixarLivro(livro)};
+/* o botão do topo agora só abre a lista de capítulos: é lá que ficam os downloads do livro, do capítulo e da página */
+$('baixarTudo').onclick=()=>{renderCap();$('dCap').showModal()};
+/* botão do livro inteiro dentro da lista: inicia, pausa ou retoma a fila */
+$('capTudo').onclick=()=>{if(downloadsPausados){retomarDownloads();aviso('Downloads retomados');return}if(filaDl.some(j=>!j.cancel)){pausarDownloads();aviso('Downloads pausados');return}if(livro)baixarLivro(livro)};
 $('capRetorno').onclick=()=>{if(!livro)return;fecha($('dCap'));setCompacto(false);$('player').hidden=false;$('player').classList.remove('off');$('pmin').classList.remove('off');mostrar()};
 $('faixaX').onclick=e=>{e.stopPropagation();const na=filaDl.filter(j=>!j.cancel).length;if(!na&&!vozDl)return;$('pausaP').textContent=na?`${na} ${na>1?'páginas na fila':'página na fila'}. Você pode cancelar o restante, pausar agora ou continuar normalmente.`:'Uma voz está sendo baixada. Você pode fechar esta janela ou acompanhar o progresso.';$('pausaOk').disabled=!na||downloadsPausados;$('pausaContinuar').disabled=!downloadsPausados;$('pausaCancelar').disabled=!na;$('dPausa').showModal()};
 $('pausaOk').onclick=()=>{fecha($('dPausa'));pausarDownloads();aviso('Downloads pausados')};

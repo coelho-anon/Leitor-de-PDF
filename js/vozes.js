@@ -1,9 +1,22 @@
 'use strict';
 /* ---------- vozes ---------- */
-function pedir(msg,aviso){
- if(!w){w=new Worker('voz.js',{type:'module'});w.onmessage=({data:d})=>{const e=esperas[d.id];if(!e)return;if('pct' in d)return e.aviso?.(d.pct);delete esperas[d.id];d.erro?e.no(Error(d.erro)):e.ok(d.ok)};
-  w.onerror=()=>{Object.values(esperas).forEach(e=>e.no(Error('A voz natural não carregou')));w=null}}
- return new Promise((ok,no)=>{esperas[++n]={ok,no,aviso};w.postMessage({...msg,id:n})});
+/* motores de voz (Workers). Um só por padrão. Um segundo só em aparelho forte (6 GB de RAM e 6 núcleos; o Chrome Android informa isso)
+   e só enquanto há download: cada motor guarda um modelo na memória, então o segundo não pode existir em celular fraco. */
+const PARALELO=navigator.deviceMemory>=6&&navigator.hardwareConcurrency>=6;
+const motores=[];
+function novoMotor(){
+ const m=new Worker('voz.js',{type:'module'});m.pend=0;
+ m.onmessage=({data:d})=>{const e=esperas[d.id];if(!e)return;if('pct' in d)return e.aviso?.(d.pct);delete esperas[d.id];m.pend--;d.erro?e.no(Error(d.erro)):e.ok(d.ok)};
+ m.onerror=()=>{Object.values(esperas).forEach(e=>e.no(Error('A voz natural não carregou')));motores.splice(motores.indexOf(m),1)};
+ return m;
+}
+/* lane 'dl' = download (pode usar o segundo motor); sem lane = leitura (usa o motor menos ocupado) */
+function pedir(msg,aviso,lane){
+ if(!motores.length)motores.push(novoMotor());
+ let alvo=motores.reduce((a,b)=>b.pend<a.pend?b:a);
+ if(lane==='dl'&&PARALELO&&motores.length<2&&alvo.pend>0){motores.push(novoMotor());alvo=motores[1]}
+ alvo.pend++;
+ return new Promise((ok,no)=>{esperas[++n]={ok,no,aviso};alvo.postMessage({...msg,id:n})});
 }
 const baixando={},cbs={},prog={};
 /* depois de uma voz baixar, guarda também o motor (vendor/) para a leitura funcionar sem internet; o service worker põe cada resposta no cache */

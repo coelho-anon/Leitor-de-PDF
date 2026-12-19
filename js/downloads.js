@@ -50,15 +50,27 @@ async function executarPagina(j){
  const fr=await frasesDe({id:j.lid});if(!Array.isArray(fr)){j.cancel=true;return false}
  const ks=await garantirSet(j.lid,j.v),idx=[];
  fr.forEach((f,k)=>{if(f.p===j.p)idx.push(k)});
- j.t=idx.length;j.n=0;ui();
- for(const k of idx){
-  await aguardarDownload();if(j.cancel)return false;
-  if(!ks.has(k)){
-   try{j.ini=Date.now();const b=await pedir({texto:fr[k].t,voz:j.v});j.dts.push(Date.now()-j.ini);if(j.dts.length>10)j.dts.shift();if(j.cancel)return false;await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k);j.ini=0}
-   catch(e){aviso('Download parou: '+(e.message||'erro'),3000);filaDl.forEach(x=>{if(x.lid===j.lid)x.cancel=true});return false}
+ const pend=idx.filter(k=>!ks.has(k));
+ j.t=idx.length;j.n=idx.length-pend.length;ui();
+ /* até 2 frases ao mesmo tempo, só se o aparelho for forte (ver PARALELO em vozes.js); no celular comum, 1 */
+ const conc=PARALELO?2:1;let pos=0,erro=null;
+ const trabalhar=async()=>{
+  while(pos<pend.length&&!j.cancel&&!erro){
+   await aguardarDownload();if(j.cancel||erro)return;
+   const k=pend[pos++];
+   try{
+    const t0=Date.now();j.ini=t0;
+    const b=await pedir({texto:fr[k].t,voz:j.v},undefined,'dl');
+    j.dts.push(Date.now()-t0);if(j.dts.length>10)j.dts.shift();
+    if(j.cancel)return;
+    await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k);
+    j.ini=0;j.n++;ui();
+   }catch(e){erro=e;return}
   }
-  j.n++;ui();
- }
+ };
+ await Promise.all(Array.from({length:conc},trabalhar));
+ if(j.cancel)return false;
+ if(erro){aviso('Download parou: '+(erro.message||'erro'),3000);filaDl.forEach(x=>{if(x.lid===j.lid)x.cancel=true});return false}
  return true;
 }
 function atualizaBotaoDownload(pct,ativo){const b=$('baixarTudo');if(!b)return;if(!ativo){b.classList.remove('download-progresso');b.innerHTML='<i data-i="download"></i>';const i=b.querySelector('[data-i]');if(i)i.innerHTML=svg('download');b.setAttribute('aria-label','Baixar livro inteiro');b.title='Baixar livro inteiro';return}b.classList.add('download-progresso');if(downloadsPausados){b.innerHTML='<i data-i="pause"></i>';b.querySelector('i').innerHTML=svg('pause');b.setAttribute('aria-label','Downloads pausados — clique para retomar');b.title='Downloads pausados · clique para retomar';return}const p=Math.max(0,Math.min(100,Math.round(pct||0)));b.innerHTML=`<span class="dl-pct">${p}%</span><span class="dl-bar"><i style="width:${p}%"></i></span>`;b.setAttribute('aria-label',`Download do livro: ${p}% · clique para pausar`);b.title=`Download do livro: ${p}% · clique para pausar`}
