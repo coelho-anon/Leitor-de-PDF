@@ -294,8 +294,8 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        // Sem COOP/COEP (GitHub Pages) não há SharedArrayBuffer: uma thread só, sem tentativas inúteis.
-        ort.env.wasm.numThreads = 1;
+        // Com isolamento (o service worker envia COOP/COEP) dá para usar vários threads; sem ele, uma thread só.
+        ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2)) : 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }
