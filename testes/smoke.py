@@ -74,6 +74,24 @@ async def testar(b):
         checar("sem erros ao importar e ler", not erros, "; ".join(erros))
         await pg.close()
 
+    # 6. exportar backup: com um livro na estante, o botão Exportar gera um arquivo válido
+    if pdf and os.path.exists(pdf):
+        pg, erros = await abrir(b, "pt")
+        await pg.set_input_files("#arq", pdf)
+        await pg.wait_for_timeout(4000)
+        # simula a janela "salvar arquivo" do navegador e guarda o conteúdo gravado
+        await pg.evaluate("""()=>{window.__bkp=null;window.showSaveFilePicker=async()=>({createWritable:async()=>({
+          write:async f=>{window.__bkp=await f.text()},close:async()=>{}})})}""")
+        await pg.click("#ajustes"); await pg.wait_for_timeout(900)
+        await pg.locator("#dAj details.cfg summary").nth(4).click()  # categoria de armazenamento
+        await pg.wait_for_timeout(500)
+        await pg.locator("button", has_text="Exportar").first.click()
+        await pg.wait_for_timeout(3000)
+        conteudo = await pg.evaluate("window.__bkp || ''")
+        checar("exportar gera backup do Leitor", '"app":"meu-leitor"' in conteudo and "livro-teste" in conteudo, conteudo[:120])
+        checar("sem erros ao exportar", not erros, "; ".join(erros))
+        await pg.close()
+
 def subir_servidor():
     p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
