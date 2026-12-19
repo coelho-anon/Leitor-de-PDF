@@ -104,6 +104,21 @@ async def testar(b):
         checar("sem erros ao abrir metas", not erros, "; ".join(erros))
         await pg.close()
 
+    # 8. paginação: ao ir para a próxima página, o texto começa no topo (não na rolagem anterior)
+    pdf2 = os.path.join(RAIZ, "testes", "livro-2-paginas.pdf")
+    if os.path.exists(pdf2):
+        pg, erros = await abrir(b, "pt")
+        await pg.set_input_files("#arq", pdf2)
+        await pg.wait_for_timeout(4000)
+        await pg.evaluate("document.querySelector('main').scrollTo({top:999999,behavior:'instant'})")
+        await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('.pgP').click()")
+        await pg.wait_for_timeout(1200)
+        topo = await pg.evaluate("document.querySelector('main').scrollTop")
+        inicio = await pg.evaluate("document.querySelector('#texto').innerText.slice(0,20)")
+        checar("próxima página começa no topo", topo == 0 and "Pagina 2" in inicio, f"scroll={topo} inicio={inicio!r}")
+        await pg.close()
+
 def subir_servidor():
     p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

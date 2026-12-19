@@ -45,7 +45,9 @@ new MutationObserver(()=>{$('pmin').hidden=$('player').hidden}).observe($('playe
 $('pmin').addEventListener('click',e=>{if(!e.target.closest('button,input'))setCompacto(false)});
 const toca=(m,a,b)=>m.a<b&&m.b>a;
 let ignorar=0;
+let pagMostrada=0;
 function mostrar(){
+ if(pagMostrada!==pg){pagMostrada=pg;document.querySelector('main')?.scrollTo({top:0,behavior:'instant'})}
  $('texto').className='lendo';
  const nos=[];let pos=0;
  livro.frases.forEach((f,k)=>{if(f.p!==pg)return;const ini=pos,fim=pos+f.t.length,marcas=livro.marcas.filter(m=>m.p===pg);

@@ -294,8 +294,8 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        // Com isolamento (o service worker envia COOP/COEP) dá para usar vários threads; sem ele, uma thread só.
-        ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2)) : 1;
+        // Sem COOP/COEP (GitHub Pages) não há SharedArrayBuffer: uma thread só, sem tentativas inúteis.
+        ort.env.wasm.numThreads = 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }
@@ -306,26 +306,10 @@ const _TtsSession = class _TtsSession {
       `${HF_BASE}/${path}`,
       __privateGet(this, _progressCallback)
     );
-    this._ortCpu = ort;
-    const modelBytes = await modelBlob.arrayBuffer();
-    let sessao = null;
-    if (navigator.gpu) {
-      try {
-        const ortGpu = await import(new URL("./vendor/ort/ort.webgpu.min.mjs", import.meta.url).href);
-        if (ortGpu.env && ortGpu.env.wasm) ortGpu.env.wasm.wasmPaths = ONNX_BASE;
-        sessao = await ortGpu.InferenceSession.create(modelBytes.slice(0), { executionProviders: ["webgpu"] });
-        __privateSet(this, _ort, ortGpu);
-        this.provedor = "webgpu";
-      } catch (e) {
-        console.warn("WebGPU indisponível, usando o processador:", e && (e.message || e));
-        sessao = null;
-      }
-    }
-    if (!sessao) {
-      sessao = await ort.InferenceSession.create(modelBytes, { executionProviders: ["wasm"] });
-      this.provedor = "wasm";
-    }
-    __privateSet(this, _ortSession, sessao);
+    __privateSet(this, _ortSession, await ort.InferenceSession.create(
+      await modelBlob.arrayBuffer(),
+      { executionProviders: ["wasm"] }
+    ));
   }
   async predict(text) {
     var _a, _b, _c, _d, _e;
@@ -441,29 +425,24 @@ predictChunk_fn = async function(text) {
   const noiseScale = __privateGet(this, _modelConfig).inference.noise_scale;
   const lengthScale = __privateGet(this, _modelConfig).inference.length_scale;
   const noiseW = __privateGet(this, _modelConfig).inference.noise_w;
-  const executar = async () => {
-    const O = __privateGet(this, _ort);
-    const feeds = {
-      input: new O.Tensor("int64", phonemeIds, [1, phonemeIds.length]),
-      input_lengths: new O.Tensor("int64", [phonemeIds.length]),
-      scales: new O.Tensor("float32", [noiseScale, lengthScale, noiseW])
-    };
-    if (Object.keys(__privateGet(this, _modelConfig).speaker_id_map).length) {
-      Object.assign(feeds, { sid: new O.Tensor("int64", [speakerId]) });
-    }
-    const saida = await __privateGet(this, _ortSession).run(feeds);
-    return saida.output.data;
+  const session = __privateGet(this, _ortSession);
+  const feeds = {
+    input: new (__privateGet(this, _ort)).Tensor("int64", phonemeIds, [1, phonemeIds.length]),
+    input_lengths: new (__privateGet(this, _ort)).Tensor("int64", [phonemeIds.length]),
+    scales: new (__privateGet(this, _ort)).Tensor("float32", [
+      noiseScale,
+      lengthScale,
+      noiseW
+    ])
   };
-  let pcm;
-  try {
-    pcm = await executar();
-    if (this.provedor === "webgpu" && !audioValido(pcm)) throw new Error("saída inválida na GPU");
-  } catch (e) {
-    if (this.provedor !== "webgpu") throw e;
-    console.warn("WebGPU falhou, usando o processador:", e && (e.message || e));
-    await usarProcessador(this);
-    pcm = await executar();
+  if (Object.keys(__privateGet(this, _modelConfig).speaker_id_map).length) {
+    Object.assign(feeds, {
+      sid: new (__privateGet(this, _ort)).Tensor("int64", [speakerId])
+    });
   }
+  const {
+    output: { data: pcm }
+  } = await session.run(feeds);
   return pcm;
 };
 __publicField(_TtsSession, "WASM_LOCATIONS", DEFAULT_WASM_PATHS);
@@ -471,25 +450,6 @@ __publicField(_TtsSession, "_instance", null);
 let TtsSession = _TtsSession;
 const INFERENCE_PROGRESS_URL = "tts://inference-progress";
 const MAX_CHUNK_LENGTH = 400;
-/* confere se o áudio veio com números finitos e com algum som (a GPU pode devolver lixo ou silêncio) */
-function audioValido(pcm) {
-  if (!pcm || !pcm.length) return false;
-  let max = 0;
-  for (let i = 0; i < pcm.length; i += 37) {
-    const v = Math.abs(pcm[i]);
-    if (!Number.isFinite(v)) return false;
-    if (v > max) max = v;
-  }
-  return max > 0.001;
-}
-/* troca a sessão para o processador (WebAssembly) reaproveitando o modelo que já está no aparelho */
-async function usarProcessador(tts) {
-  const path = PATH_MAP[tts.voiceId];
-  const blob = await getBlob(`${HF_BASE}/${path}`);
-  __privateSet(tts, _ort, tts._ortCpu);
-  __privateSet(tts, _ortSession, await tts._ortCpu.InferenceSession.create(await blob.arrayBuffer(), { executionProviders: ["wasm"] }));
-  tts.provedor = "wasm";
-}
 function splitIntoChunks(text, maxLength = MAX_CHUNK_LENGTH) {
   const trimmed = text.trim();
   if (!trimmed) return [];
