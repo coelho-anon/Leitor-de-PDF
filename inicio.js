@@ -116,6 +116,10 @@ async function abrirAjustes(){
 }
 $('ajustes').onclick=abrirAjustes;
 /* As categorias podem ser abertas independentemente; o scroll permanece na tela de configurações. */
+const diagLiga=()=>{try{return localStorage.diag==='1'}catch{return false}};
+const diagTxt=()=>{$('ajDiagT').textContent=diagLiga()?'Diagnóstico da voz: ligado':'Diagnóstico da voz: desligado'};
+$('ajDiag').onclick=()=>{try{localStorage.diag=diagLiga()?'0':'1'}catch{}diagTxt();aviso(diagLiga()?'Diagnóstico ligado. Toque em ler para ver os números':'Diagnóstico desligado')};
+diagTxt();
 $('ajRestaurar').onclick=()=>{try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
 const CR={run:false,base:0,ini:0,fixo:false,exp:false,seen:0};
 try{Object.assign(CR,JSON.parse(localStorage.crono||'{}'))}catch{}

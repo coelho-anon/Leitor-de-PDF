@@ -4,9 +4,10 @@
    e só enquanto há download: cada motor guarda um modelo na memória, então o segundo não pode existir em celular fraco. */
 const PARALELO=navigator.deviceMemory>=6&&navigator.hardwareConcurrency>=6;
 const motores=[];
-/* diagnóstico: abra o app com ?diag no endereço para ver, no canto da tela, quanto a geração da voz demora (RTF menor que 1 = gera mais rápido do que a fala) */
-const diagVoz=(()=>{if(!/[?&]diag\b/.test(location.search))return()=>{};const h=[];let box;
- return s=>{if(!s.seg)return;h.push((s.fon+s.inf)/1000/s.seg);if(h.length>10)h.shift();
+/* diagnóstico: ligado em Configurações > Outras configurações (ou com ?diag no endereço). Mostra no canto da tela quanto a geração da voz demora (RTF menor que 1 = gera mais rápido do que a fala) */
+const diagVoz=(()=>{const h=[];let box;
+ const liga=()=>{try{return localStorage.diag==='1'||/[?&]diag\b/.test(location.search)}catch{return false}};
+ return s=>{if(!liga()){box?.remove();box=null;return}if(!s.seg)return;h.push((s.fon+s.inf)/1000/s.seg);if(h.length>10)h.shift();
   box??=Object.assign(document.body.appendChild(document.createElement('div')),{style:'position:fixed;left:6px;bottom:70px;z-index:99999;font:11px/1.3 monospace;background:#000c;color:#0f0;padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'});
   box.textContent=`isolado:${s.iso} threads:${s.threads}\nfonemas ${Math.round(s.fon)}ms · modelo ${Math.round(s.inf)}ms\náudio ${s.seg.toFixed(1)}s · ${s.chars} car\nRTF ${h.at(-1).toFixed(2)} (média ${(h.reduce((a,b)=>a+b)/h.length).toFixed(2)})`}})();
 function novoMotor(){
