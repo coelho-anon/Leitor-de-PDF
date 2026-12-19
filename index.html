@@ -155,9 +155,9 @@ progress::-webkit-progress-bar{background:#ffffff40}progress::-webkit-progress-v
 #tirar{color:#d6455d;background:color-mix(in srgb,#d6455d 12%,var(--card))}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:var(--sombra);overflow:hidden}
 dialog.sheet{border-radius:28px 28px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:88dvh}
-#dAj.sheet{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
-#dAj .folha{height:100%;max-height:none;min-height:0;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom));gap:14px}
-#dAj .cab{top:calc(-20px - env(safe-area-inset-top));padding-top:calc(20px + env(safe-area-inset-top))}dialog.flut{border-radius:28px;width:calc(100% - 32px);max-width:380px;margin:auto}
+#dAj.sheet{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;box-sizing:border-box;overflow:hidden;overscroll-behavior:contain}
+#dAj .folha{display:grid;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:none;padding:0 var(--p) calc(20px + env(safe-area-inset-bottom));gap:14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#dAj .cab{position:sticky;top:0;z-index:3;margin:0;padding:calc(16px + env(safe-area-inset-top)) 0 12px;background:var(--card)}dialog.flut{border-radius:28px;width:calc(100% - 32px);max-width:380px;margin:auto}
 dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog.sheet[open]{animation:folhaIn .55s var(--ios)}dialog.flut[open]{animation:pop .45s var(--mola)}dialog[open]::backdrop{animation:fundoIn .45s var(--e)}
 dialog.sai{animation:vai2 .28s cubic-bezier(.4,0,1,1) forwards!important}dialog.sai::backdrop{animation:fundoOut .28s ease-in forwards}
@@ -1919,8 +1919,7 @@ async function abrirAjustes(){
  atualizarArmazenamento();
 }
 $('ajustes').onclick=abrirAjustes;
-/* uma categoria aberta por vez */
-document.querySelectorAll('.cfg').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.cfg').forEach(o=>{if(o!==d)o.open=false})}));
+/* As categorias podem ser abertas independentemente; o scroll permanece na tela de configurações. */
 $('ajRestaurar').onclick=()=>{try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
 const CR={run:false,base:0,ini:0,fixo:false,exp:false,seen:0};
 try{Object.assign(CR,JSON.parse(localStorage.crono||'{}'))}catch{}
