@@ -132,4 +132,6 @@ $('crPin').onclick=()=>{CR.fixo=!CR.fixo;if(CR.fixo)CR.exp=true;crSalva();crVisu
 setInterval(()=>{if(!CR.run)return;crTxt();if(Date.now()-CR.seen>10000){CR.seen=Date.now();crSalva()}},250);
 aplicarTema();aplicarFonte();crVisual();
 escolherVoz();estante().finally(()=>setTimeout(migrarTudo,300));
-pedir({lista:true}).then(l=>baixadas=l).catch(()=>{}).finally(()=>{vozesPronto=true;escolherVoz()});
+pedir({lista:true}).then(l=>baixadas=l).catch(()=>{}).finally(()=>{vozesPronto=true;escolherVoz();aquecerVoz()});
+/* carrega o modelo da voz no motor logo ao abrir (em segundo plano), para o primeiro toque não esperar o carregamento */
+function aquecerVoz(){setTimeout(()=>{if(voz in VOZES&&baixadas.includes(voz))pedir({texto:'Oi.',voz}).catch(()=>{})},1500)}

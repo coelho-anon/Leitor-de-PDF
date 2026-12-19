@@ -25,7 +25,7 @@ function escolherVoz(forcar){
  if(!existe(esc)||(forcar&&livro&&lingua(esc)!==lg))esc=Object.keys(VOZES).find(id=>VOZES[id].l===lg&&baixadas.includes(id))||ap.find(v=>v.lang.startsWith(lg))?.voiceURI||Object.keys(VOZES).find(id=>VOZES[id].l===lg)||esc;
  voz=esc||'pt_BR-faber-medium';rotulo();refrescar();agendarPre();
 }
-function setVoz(id){voz=id;localStorage.voz=id;prox=new Map();rotulo();refrescar();agendarPre();if(tocando)falar()}
+function setVoz(id){voz=id;localStorage.voz=id;prox=new Map();rotulo();refrescar();agendarPre();aquecerVoz();if(tocando)falar()}
 speechSynthesis.onvoiceschanged=()=>escolherVoz();
 const pintar=id=>{const p=prog[id];document.querySelectorAll(`[data-v="${CSS.escape(id)}"]`).forEach(c=>{const t=c.querySelector('.pct'),b=c.querySelector('.pbar');if(t)t.textContent=p<0?'Preparando…':p+'%';if(b){b.classList.toggle('ind',p<0);b.firstChild.style.width=p<0?'':p+'%'}});ui()};
 function agora(){if(!livro)return;const a=$('agora'),p=prog[ocupId];
