@@ -154,7 +154,10 @@ progress::-webkit-progress-bar{background:#ffffff40}progress::-webkit-progress-v
 .l2{display:flex;gap:8px}.l2 button{flex:1 1 0;flex-direction:column;gap:3px;font-size:12px;min-height:56px;padding:6px}
 #tirar{color:#d6455d;background:color-mix(in srgb,#d6455d 12%,var(--card))}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:var(--sombra);overflow:hidden}
-dialog.sheet{border-radius:28px 28px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:88dvh}dialog.flut{border-radius:28px;width:calc(100% - 32px);max-width:380px;margin:auto}
+dialog.sheet{border-radius:28px 28px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:88dvh}
+#dAj.sheet{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
+#dAj .folha{height:100%;max-height:none;min-height:0;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom));gap:14px}
+#dAj .cab{top:calc(-20px - env(safe-area-inset-top));padding-top:calc(20px + env(safe-area-inset-top))}dialog.flut{border-radius:28px;width:calc(100% - 32px);max-width:380px;margin:auto}
 dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog.sheet[open]{animation:folhaIn .55s var(--ios)}dialog.flut[open]{animation:pop .45s var(--mola)}dialog[open]::backdrop{animation:fundoIn .45s var(--e)}
 dialog.sai{animation:vai2 .28s cubic-bezier(.4,0,1,1) forwards!important}dialog.sai::backdrop{animation:fundoOut .28s ease-in forwards}
@@ -436,8 +439,11 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 .meta-st.vencida{background:var(--rosa);color:var(--ink)}
 .meta-ac{display:flex;flex-wrap:wrap;gap:8px}
 .cfg{border-radius:18px;background:var(--card);box-shadow:var(--sombra);overflow:hidden}
-.cfg summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:14px 44px 14px 16px;position:relative}
+.cfg summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 44px 14px 16px;position:relative}
 .cfg summary::-webkit-details-marker{display:none}
+.cfg summary>i{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:13px;background:var(--tom);color:var(--ac)}
+.cfg summary>i svg{width:21px;height:21px}
+.cfg summary>span{display:grid;gap:2px;min-width:0;flex:1}
 .cfg summary b{font-size:15px;font-weight:600}
 .cfg summary small{font-size:12px;color:var(--soft)}
 .cfg summary::after{content:'›';position:absolute;right:18px;top:50%;font-size:24px;line-height:1;color:var(--soft);transform:translateY(-50%) rotate(90deg);transition:transform .25s var(--e)}
@@ -640,12 +646,12 @@ dialog.sheet-meta[open]::backdrop{animation:none}
 <button id="mSalvar" class="pri">Salvar meta</button>
 </div></dialog>
 <dialog id="dAj" class="sheet"><div class="folha"><div class="cab"><div><h3>Configurações</h3><small>Toque em uma categoria para abrir</small></div><button class="ib" data-x="dAj" aria-label="Fechar"><i data-i="close"></i></button></div>
-<details class="cfg"><summary><b>Aparência e temas</b><small>Tema e fonte da leitura</small></summary><div class="cfg-c"><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></details>
-<details class="cfg"><summary><b>Vozes e leitura</b><small id="vsub"></small></summary><div class="cfg-c" id="cfgVozes"></div></details>
-<details class="cfg"><summary><b>Idioma</b><small>Português (Brasil)</small></summary><div class="cfg-c"><p class="sub">O app está em português do Brasil. Outros idiomas ainda não estão disponíveis.</p></div></details>
-<details class="cfg"><summary><b>Player</b><small>Velocidade da leitura em voz</small></summary><div class="cfg-c"><div id="cfgVels" class="cfg-vels"></div></div></details>
-<details class="cfg"><summary><b>Armazenamento</b><small>Livros, vozes e backup</small></summary><div class="cfg-c" id="cfgArm"></div></details>
-<details class="cfg"><summary><b>Outras configurações</b><small>Voltar tudo ao padrão</small></summary><div class="cfg-c"><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button></div></details>
+<details class="cfg"><summary><i data-i="palette"></i><span><b>Aparência e temas</b><small>Tema e fonte da leitura</small></span></summary><div class="cfg-c"><h4 class="aj-t">Tema</h4><div id="ajTemas" class="aj-temas"></div><h4 class="aj-t">Fonte da leitura</h4><div id="ajFontes" class="aj-fontes"></div></div></details>
+<details class="cfg"><summary><i data-i="ear"></i><span><b>Vozes e leitura</b><small id="vsub"></small></span></summary><div class="cfg-c" id="cfgVozes"></div></details>
+<details class="cfg"><summary><i data-i="book"></i><span><b>Idioma</b><small>Português (Brasil)</small></span></summary><div class="cfg-c"><p class="sub">O app está em português do Brasil. Outros idiomas ainda não estão disponíveis.</p></div></details>
+<details class="cfg"><summary><i data-i="play"></i><span><b>Player</b><small>Velocidade da leitura em voz</small></span></summary><div class="cfg-c"><div id="cfgVels" class="cfg-vels"></div></div></details>
+<details class="cfg"><summary><i data-i="box"></i><span><b>Armazenamento</b><small>Livros, vozes e backup</small></span></summary><div class="cfg-c" id="cfgArm"></div></details>
+<details class="cfg"><summary><i data-i="undo"></i><span><b>Outras configurações</b><small>Voltar tudo ao padrão</small></span></summary><div class="cfg-c"><button id="ajRestaurar" class="sec"><i data-i="undo"></i>Restaurar configurações</button></div></details>
 </div></dialog>
 <dialog id="dPag" class="flut"><div class="folha"><div class="cab"><div><h3>Ir para a página</h3><small id="pgInfo"></small></div><button class="ib" data-x="dPag" aria-label="Fechar"><i data-i="close"></i></button></div>
 <div class="step"><button id="pgMenos" class="ib" aria-label="Menos uma"><i data-i="minus"></i></button><input id="pgNum" type="number" inputmode="numeric" min="1" aria-label="Número da página"><button id="pgMais" class="ib" aria-label="Mais uma"><i data-i="plus"></i></button></div>
