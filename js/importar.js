@@ -1,4 +1,16 @@
 'use strict';
+/* frases muito longas são divididas nas vírgulas/ponto e vírgula, em pedaços de até ~160 caracteres:
+   o primeiro trecho fica pronto (e começa a tocar) bem mais cedo. Só vale para livros importados daqui em diante. */
+const LIMITE_CARACTERES_FRASE=160;
+function partirFrase(s){
+  if(s.length<=LIMITE_CARACTERES_FRASE)return[s];
+  const out=[];let cur='';
+  for(const p of s.split(/(?<=[,;:])\s+/)){
+    if(cur&&(cur+' '+p).length>LIMITE_CARACTERES_FRASE){out.push(cur);cur=p}else cur=cur?cur+' '+p:p;
+  }
+  if(cur)out.push(cur);
+  return out;
+}
 /* ---------- importar ---------- */
 async function importar(a){
  const carga=el('div','',0,'ldn'),tt=el('b','Preparando…'),pc=el('div','0%',0,'pc'),bar=el('div','',0,'bar'),sp=el('span'),g=el('div','',0,'grade');bar.append(sp);carga.append(tt,pc,bar);g.append(capaSk(),capaSk());
@@ -13,7 +25,7 @@ async function importar(a){
   try{const p1=await doc.getPage(1),v0=p1.getViewport({scale:1}),vp=p1.getViewport({scale:300/v0.width}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p1.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;capa=cv.toDataURL('image/jpeg',.7)}catch{}
   set(94,'Organizando as frases');
   const lang=detectar(pags.slice(0,8).join(' ')),seg=new Intl.Segmenter({pt:'pt-BR',en:'en',es:'es'}[lang],{granularity:'sentence'}),frases=[];
-  pags.forEach((t,k)=>{for(const s of seg.segment(t))if(s.segment.trim())frases.push({p:k+1,t:s.segment.trim()})});
+  pags.forEach((t,k)=>{for(const s of seg.segment(t)){const txt=s.segment.trim();if(txt)for(const q of partirFrase(txt))frases.push({p:k+1,t:q})}});
   if(!frases.length){alert('Este PDF não tem texto (parece escaneado).');return estante()}
   livro={id:Date.now(),titulo:a.name.replace(/\.pdf$/i,''),frases,...calc(frases,0),paginas:doc.numPages,pos:0,marcas:[],lang,capa,capaUsar:(pags[0]||'').length<600&&capa?'pdf':'web'};
   set(100,'Pronto');await gravarNovo(livro);navigator.storage?.persist?.();const l=livro;abrir(l);
