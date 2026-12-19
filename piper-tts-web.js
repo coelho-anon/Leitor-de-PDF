@@ -294,9 +294,8 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        // Com COOP/COEP ativos (o sw.js os acrescenta) há SharedArrayBuffer e 0 deixa o motor escolher o número de threads.
-        // Sem isolamento (ex.: Safari no iPhone, ou antes do primeiro recarregamento) fica em uma thread só, sem tentativas inúteis.
-        ort.env.wasm.numThreads = self.crossOriginIsolated ? 0 : 1;
+        // Sem COOP/COEP (GitHub Pages) não há SharedArrayBuffer: uma thread só, sem tentativas inúteis.
+        ort.env.wasm.numThreads = 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }
@@ -311,12 +310,10 @@ const _TtsSession = class _TtsSession {
       await modelBlob.arrayBuffer(),
       { executionProviders: ["wasm"] }
     ));
-    this.info = { iso: !!self.crossOriginIsolated, threads: ort.env?.wasm?.numThreads };
   }
   async predict(text) {
     var _a, _b, _c, _d, _e;
     await this.waitReady;
-    this.stats = { fon: 0, inf: 0, chars: text.length };
     const sampleRate = __privateGet(this, _modelConfig).audio.sample_rate;
     const chunks = splitIntoChunks(text);
     if (chunks.length === 0) throw new Error("No text to predict on.");
@@ -346,7 +343,6 @@ const _TtsSession = class _TtsSession {
       });
     }
     const totalLength = pcms.reduce((sum, pcm) => sum + pcm.length, 0);
-    this.stats.seg = totalLength / sampleRate;
     const merged = new Float32Array(totalLength);
     let offset = 0;
     for (const pcm of pcms) {
@@ -367,7 +363,6 @@ _wasmPaths = new WeakMap();
 _logger = new WeakMap();
 _TtsSession_instances = new WeakSet();
 predictChunk_fn = async function(text) {
-  const t0 = performance.now();
   const input = JSON.stringify([{ text: text.trim() }]);
   /* o módulo de fonemas (WebAssembly + dados do espeak) é criado uma vez por sessão e reaproveitado em todas as frases.
      Antes era recriado a cada frase, o que era o maior custo da geração de áudio. */
@@ -426,7 +421,6 @@ predictChunk_fn = async function(text) {
     });
     phonemeIds = await fonemizar(this._fonemas);
   }
-  const t1 = performance.now();
   const speakerId = 0;
   const noiseScale = __privateGet(this, _modelConfig).inference.noise_scale;
   const lengthScale = __privateGet(this, _modelConfig).inference.length_scale;
@@ -449,10 +443,6 @@ predictChunk_fn = async function(text) {
   const {
     output: { data: pcm }
   } = await session.run(feeds);
-  if (this.stats) {
-    this.stats.fon += t1 - t0;
-    this.stats.inf += performance.now() - t1;
-  }
   return pcm;
 };
 __publicField(_TtsSession, "WASM_LOCATIONS", DEFAULT_WASM_PATHS);
