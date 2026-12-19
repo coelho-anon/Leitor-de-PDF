@@ -81,7 +81,15 @@ function telaLixeira(){
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
 addEventListener('appinstalled',()=>{if(!livro)estante()});
-navigator.serviceWorker?.register('sw.js');
+/* O GitHub Pages não envia COOP/COEP; o sw.js os acrescenta, mas o navegador só aplica numa nova navegação.
+   Por isso, quando o service worker assume o controle e a página ainda não está isolada, ela recarrega uma única vez.
+   A trava em sessionStorage impede qualquer laço de recarregamento (inclusive em navegadores sem suporte, como o Safari). */
+{const sw=navigator.serviceWorker;
+ if(sw){
+  try{if(self.crossOriginIsolated)delete sessionStorage.isolar}catch{}
+  sw.register('sw.js').catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(self.crossOriginIsolated)return;try{if(sessionStorage.isolar)return;sessionStorage.isolar='1'}catch{return}location.reload()});
+ }}
 const TEMAS={padrao:{n:'Padrão do sistema'},claro:{n:'Claro',v:{'--bg':'#fbfaf7','--card':'#ffffff','--ink':'#23212b','--soft':'#7b7887','--line':'#eeeaf2','--ac':'#5a4ee0','--ac2':'#8a5bd0','--tom':'#eeecfb'}},escuro:{n:'Escuro',v:{'--bg':'#131218','--card':'#1d1c25','--ink':'#ecebf2','--soft':'#a5a1b3','--line':'#2c2a37','--ac':'#a79eff','--ac2':'#c39bff','--tom':'#2a2740'}},sepia:{n:'Sépia',v:{'--bg':'#f6efe0','--card':'#fffaf0','--ink':'#3b2f22','--soft':'#8a7a63','--line':'#e8dcc4','--ac':'#8a5a2b','--ac2':'#b07a3f','--tom':'#f1e6cf'}},oceano:{n:'Oceano',v:{'--bg':'#eaf3f8','--card':'#ffffff','--ink':'#1d2b36','--soft':'#5d7384','--line':'#d3e2ec','--ac':'#1d6fa3','--ac2':'#2aa3a0','--tom':'#dcecf5'}},floresta:{n:'Floresta',v:{'--bg':'#f1f5ee','--card':'#ffffff','--ink':'#22301f','--soft':'#647560','--line':'#dbe5d4','--ac':'#3f7d3a','--ac2':'#7aa64f','--tom':'#e1ecd9'}},rosa:{n:'Rosa',v:{'--bg':'#fdf4f7','--card':'#ffffff','--ink':'#3a2230','--soft':'#8d6a7b','--line':'#f3dbe5','--ac':'#c2417a','--ac2':'#e0758f','--tom':'#fbe3ec'}}};
 /* Cores de destaque (marcações, notas, frase em foco) por tema: claras em temas claros, escuras no tema Escuro,
    para o texto (--ink) sempre ficar legível em cima delas */
@@ -108,6 +116,10 @@ async function abrirAjustes(){
 }
 $('ajustes').onclick=abrirAjustes;
 /* As categorias podem ser abertas independentemente; o scroll permanece na tela de configurações. */
+const diagLiga=()=>{try{return localStorage.diag==='1'}catch{return false}};
+const diagTxt=()=>{$('ajDiagT').textContent=diagLiga()?'Diagnóstico da voz: ligado':'Diagnóstico da voz: desligado'};
+$('ajDiag').onclick=()=>{try{localStorage.diag=diagLiga()?'0':'1'}catch{}diagTxt();aviso(diagLiga()?'Diagnóstico ligado. Toque em ler para ver os números':'Diagnóstico desligado')};
+diagTxt();
 $('ajRestaurar').onclick=()=>{try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
 const CR={run:false,base:0,ini:0,fixo:false,exp:false,seen:0};
 try{Object.assign(CR,JSON.parse(localStorage.crono||'{}'))}catch{}
