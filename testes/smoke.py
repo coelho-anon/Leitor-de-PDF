@@ -119,6 +119,24 @@ async def testar(b):
         checar("próxima página começa no topo", topo == 0 and "Pagina 2" in inicio, f"scroll={topo} inicio={inicio!r}")
         await pg.close()
 
+    # 9. velocidade salva aparece no botão ao reabrir; avançar frase só move o destaque
+    pg, erros = await abrir(b, "pt")
+    await pg.evaluate("localStorage.vel='1.5'")
+    await pg.reload(); await pg.wait_for_timeout(1200)
+    rotulo = await pg.evaluate("[...document.querySelectorAll('.vel')].map(b=>b.textContent.trim())")
+    checar("velocidade salva aparece no botão", all(r == "1.5x" for r in rotulo), str(rotulo))
+    await pg.close()
+    pdf2 = os.path.join(RAIZ, "testes", "livro-2-paginas.pdf")
+    if os.path.exists(pdf2):
+        pg, erros = await abrir(b, "pt")
+        await pg.set_input_files("#arq", pdf2)
+        await pg.wait_for_timeout(4000)
+        await pg.evaluate("ir(1)")
+        await pg.wait_for_timeout(400)
+        dest = await pg.evaluate("[...document.querySelectorAll('#texto .f')].map(s=>s.dataset.k)")
+        checar("avançar frase move só o destaque", dest == ["1"], str(dest))
+        await pg.close()
+
 def subir_servidor():
     p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

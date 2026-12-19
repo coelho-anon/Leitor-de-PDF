@@ -21,7 +21,7 @@ $('dSair').addEventListener('cancel',e=>{e.preventDefault();pedeSaida()});
 $('sairOk').onclick=()=>{sairOk=true;fecha($('dSair'));history.back()};
 const setVel=v=>{vel=v;try{localStorage.vel=v}catch{}document.querySelectorAll('.vel').forEach(b=>{b.textContent=vel+'x';b.animate([{opacity:.2},{opacity:1}],{duration:200})});tempos();if(tocando){audio.playbackRate=vel;if(!(voz in VOZES))falar()}document.querySelectorAll('#cfgVels button').forEach(b=>{const on=parseFloat(b.dataset.v)===vel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
 const velClk=()=>{const l=[1,1.25,1.5,2,.75];setVel(l[(l.indexOf(vel)+1)%l.length])};
-document.querySelectorAll('.vel').forEach(b=>b.onclick=velClk);
+document.querySelectorAll('.vel').forEach(b=>{b.onclick=velClk;b.textContent=vel+'x'});
 document.querySelectorAll('.prog').forEach(p=>{p.oninput=()=>p.style.setProperty('--p',(p.value-p.min)*100/(p.max-p.min)+'%');p.onchange=()=>ir(+p.value)});
 /* janela flutuante: ir para a página */
 const passo=d=>{const v=Math.min(livro.paginas,Math.max(1,(+$('pgNum').value||pg)+d));$('pgNum').value=$('pgRange').value=v};

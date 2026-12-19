@@ -27,7 +27,7 @@ function excluirSel(){
 const fim_=()=>{limpar();$('player').hidden=false;mostrar()};
 const trechos=()=>[...pend].sort((a,b)=>a.a-b.a).map(x=>textoPagina().slice(x.a,x.b)).join(' ');
 function naLeitura(){return !!livro&&$('texto').className==='lendo'}
-function ir(n,auto){limpar();i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;livro.charsAntes=ac[i];livro.pagAtual=pg;progressoLeitura();salvar();if(naLeitura())mostrar();atualizaMini();if(tocando)falar()}
+function ir(n,auto){const tinhaSel=pend.length>0;limpar();i=Math.max(0,Math.min(n,livro.frases.length-1));livro.pos=i;pg=livro.frases[i].p;livro.charsAntes=ac[i];livro.pagAtual=pg;progressoLeitura();salvar();if(naLeitura()){if(tinhaSel||pagMostrada!==pg)mostrar();else destacarFrase()}atualizaMini();if(tocando)falar()}
 async function falar(){
  const v=++vez;audio.pause();speechSynthesis.cancel();gerando=false;
  const fim=()=>{if(v!==vez)return;i<livro.frases.length-1?ir(i+1,true):parar()},id=voz;

@@ -183,14 +183,6 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 #agora{display:none!important}#agora.sk1,#agora.pct{display:grid!important;gap:6px;margin:4px 0 10px;max-height:48px;min-height:20px}#agora.sk1 #agoraT{display:block!important;color:var(--ac);font:600 13px system-ui,sans-serif;white-space:normal}#agora.sk1 #agoraS{display:none!important}#agoraLinha{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0}#agoraLinha #agoraT{min-width:0;flex:0 1 auto}#agoraBtns{display:flex;gap:6px;flex:none}#agoraBtns .chip{min-height:34px;padding:0 10px}#faixaD{font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #capDl{min-width:44px;justify-content:center}#capDl.pronto{color:var(--ok)}#capDl.baixando{color:var(--ac)}
 .capl{display:grid;gap:10px;margin-top:12px}
-.capr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card)}
-.capt{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:8px;min-width:0}
-.capn{background:none;padding:0;color:var(--ink);font-weight:600;font-size:15px;text-align:left;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.capt small{color:var(--soft);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:48%;min-width:0;text-align:right}
-.capr .cbar{grid-column:1}
-.cdl{grid-row:1/3;grid-column:2;align-self:center;justify-self:center;width:40px;min-height:40px;padding:0;border-radius:50%}
-.cdl i svg{width:18px;height:18px}
-.capr.ok .cdl{color:var(--ok)}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px}
 .topo .ib{background:none;width:36px;min-height:36px}
 #pagBtn{flex:1;min-height:0;padding:6px 10px;border-radius:12px;background:none;color:var(--soft);font-size:17px;font-variant-numeric:tabular-nums;text-align:center}
@@ -208,10 +200,6 @@ textarea:focus,#pgNum:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4p
 #faixa{cursor:pointer}
 #dCap .folha{display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;overflow:hidden}
 #dCap .capfix{flex:none;background:inherit;padding-bottom:6px}
-#capLista{flex:1 1 auto;min-height:0;overflow-y:auto;position:relative;padding-bottom:12px;overscroll-behavior:contain}
-.capr.ativo{box-shadow:inset 0 0 0 1.5px var(--ac)}
-.capr.ativo .capt small{color:var(--soft);font-weight:400}
-.capr.fila{opacity:.85}
 .bx-i{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;margin:0 auto 6px;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--card))}.bx-i svg{width:28px;height:28px}
 .bx-st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .bx-st>div{padding:12px;border-radius:14px;background:var(--tom);display:grid;gap:2px;text-align:center}
@@ -325,20 +313,11 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #texto.marcas .mcb p{line-height:1.4;overflow-wrap:anywhere}
 #texto.marcas .mca{align-self:center;align-items:center;justify-content:center;gap:6px;padding:0}
 #texto.marcas .mca .ib{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
-#capLista .capr{grid-template-columns:minmax(0,1fr) 44px;gap:8px 10px;padding:12px}
-#capLista .capt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:4px 10px}
-#capLista .capn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.3;justify-self:start}
-#capLista .capt small{max-width:100%;min-width:0;text-align:right;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
-#capLista .capr .cbar{grid-column:1;align-self:center}
-#capLista .cdl{grid-column:2;grid-row:1/3;align-self:center;justify-self:center}
 #dlg .fmt{align-items:center;gap:8px}
 #dlg .fmt .ib,#dlg .fmt .fcor{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0}
 #dlg .cores.n{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;min-height:36px}
 #dlg .cores.n .cor{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0}
 @media(max-width:420px){
- #capLista .capr{grid-template-columns:minmax(0,1fr) 40px;gap:7px;padding:10px}
- #capLista .capt{grid-template-columns:minmax(0,1fr);gap:3px}
- #capLista .capt small{text-align:left}
  #texto.marcas .mc{gap:6px;padding:7px}
  #texto.marcas .mca .ib{width:36px;min-width:36px;height:36px;min-height:36px}
 }
@@ -367,12 +346,6 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #player #capPill{display:flex!important;flex:1 1 auto!important;justify-content:center;align-items:center;max-width:none!important;min-width:0!important;white-space:nowrap;overflow:visible}
 #player #capPill #capNome{display:inline!important;visibility:visible!important;flex:0 0 auto;min-width:max-content;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
 #player #capPill i{flex:0 0 auto}
-#capLista .capr{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important;padding:10px 12px!important}
-#capLista .capt{display:flex!important;flex:1 1 auto!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important}
-#capLista .capn{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#capLista .capt small{flex:0 0 auto!important;max-width:none!important;min-width:max-content!important;white-space:nowrap!important;text-align:right!important}
-#capLista .capr .cbar{display:none!important}
-#capLista .cdl{position:relative!important;flex:0 0 40px!important;width:40px!important;min-height:40px!important;align-self:center!important}
 
 
 /* Alça e botão de maximizar do player compacto */
@@ -623,3 +596,14 @@ dialog.sheet-meta[open]::backdrop{animation:none}
 #dAj .cfg[open] summary{background:color-mix(in srgb,var(--ac) 6%,var(--card))}
 #dAj .cfg-c{padding-top:4px}
 .mw-nome.vazio-nome{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;display:block}
+
+/* lista de capítulos (cartões claros: título, detalhe, uma ação com texto e barra de progresso) */
+#capLista{display:grid;gap:10px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 0 12px;overscroll-behavior:contain}
+.capr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.capr.atual{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.capn{grid-column:1;justify-self:stretch;justify-content:flex-start;min-height:0;padding:0;background:none;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.capd{grid-column:1;color:var(--soft);font-size:12px;line-height:1.35}
+.cdl{grid-column:2;grid-row:1/3;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--ac);color:var(--card)}
+.capr.ok .cdl{background:transparent;color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.capr.baixando .cdl{background:transparent;color:var(--ac);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.capr .cbar{grid-column:1/-1;height:4px;margin-top:6px}

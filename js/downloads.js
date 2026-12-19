@@ -42,7 +42,11 @@ async function processar(){
   while(filaDl.length){await aguardarDownload();const j=filaDl[0];if(!j.cancel){if(await executar(j))feitas++}filaDl.shift();ui()}
  }finally{rodando=false;frCache={};ui();if(feitas)aviso('Download concluído',2000)}
 }
-async function executar(j){
+/* atualiza a faixa a cada meio segundo enquanto uma frase é gerada (mostra o tempo que já passou e a estimativa) */
+async function executar(j){const tk=setInterval(()=>{if(!j.cancel)atualizarFaixa()},500);try{return await executarPagina(j)}finally{clearInterval(tk);j.ini=0}}
+const tempoCurto=s=>s<60?s+' s':Math.round(s/60)+' min';
+async function executarPagina(j){
+ j.dts=[];j.ini=0;
  const fr=await frasesDe({id:j.lid});if(!Array.isArray(fr)){j.cancel=true;return false}
  const ks=await garantirSet(j.lid,j.v),idx=[];
  fr.forEach((f,k)=>{if(f.p===j.p)idx.push(k)});
@@ -50,7 +54,7 @@ async function executar(j){
  for(const k of idx){
   await aguardarDownload();if(j.cancel)return false;
   if(!ks.has(k)){
-   try{const b=await pedir({texto:fr[k].t,voz:j.v});if(j.cancel)return false;await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k)}
+   try{j.ini=Date.now();const b=await pedir({texto:fr[k].t,voz:j.v});j.dts.push(Date.now()-j.ini);if(j.dts.length>10)j.dts.shift();if(j.cancel)return false;await audioGravar(chaveAudio(j.lid,j.v,k),b);ks.add(k);j.ini=0}
    catch(e){aviso('Download parou: '+(e.message||'erro'),3000);filaDl.forEach(x=>{if(x.lid===j.lid)x.cancel=true});return false}
   }
   j.n++;ui();
@@ -65,7 +69,8 @@ function atualizarFaixa(){
  if(vd){const p=prog[vd];$('faixaT').textContent=`Baixando a voz ${VOZES[vd]?.n||''}`.trim();$('faixaD').textContent=p<0?'Preparando… pode levar alguns minutos':`${p}% concluído`;$('faixaB').style.width=Math.max(0,p)+'%';atualizaBotaoDownload(p,p>=0);return}
  const j=a[0],pct=Math.min(100,Math.round(cont(j.lid,j.v)*100/Math.max(1,j.nf)));
  $('faixaT').textContent=`Baixando “${j.titulo}” · página ${j.p}`;
- let d=j.t?`Frase ${Math.min(j.n+1,j.t)} de ${j.t} · ${pct}% do livro`:'Preparando a página…';
+ const gastoAgora=j.ini?Math.round((Date.now()-j.ini)/1000):0,media=j.dts?.length?j.dts.reduce((a,b)=>a+b,0)/j.dts.length:0,falta=media&&j.t>j.n?Math.round(media*(j.t-j.n)/1000):0;
+ let d=j.t?`Frase ${Math.min(j.n+1,j.t)} de ${j.t}${j.ini?` · gerando há ${gastoAgora} s`:''}${falta?` · faltam ~${tempoCurto(falta)}`:''} · ${pct}% do livro`:'Preparando a página…';
  if(a.length>1)d+=` · ${a.length-1} ${a.length-1>1?'páginas':'página'} na fila`;
  $('faixaD').textContent=downloadsPausados?'Pausado · '+d:d;
  $('faixaB').style.width=pct+'%';atualizaBotaoDownload(pct,true);

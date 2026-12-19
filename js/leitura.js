@@ -46,13 +46,22 @@ $('pmin').addEventListener('click',e=>{if(!e.target.closest('button,input'))setC
 const toca=(m,a,b)=>m.a<b&&m.b>a;
 let ignorar=0;
 let pagMostrada=0;
+/* só move o destaque para a frase atual (sem redesenhar a página): é o que roda a cada frase lida */
+function destacarFrase(){
+ const txt=$('texto');txt.querySelectorAll('.f').forEach(s=>s.classList.remove('f'));
+ const alvo=[...txt.querySelectorAll('[data-k="'+i+'"]')];alvo.forEach(s=>s.classList.add('f'));
+ const idx=livro.frases.map((f,k)=>f.p===pg?k:-1).filter(k=>k>=0),a0=idx[0],a1=Math.max(idx.at(-1),a0+1);
+ document.querySelectorAll('.prog').forEach(p=>{p.min=a0;p.max=a1;p.value=i;p.style.setProperty('--p',(i-a0)*100/(a1-a0)+'%')});
+ agora();tempos();agendarPre();atualizaMini();
+ if(tocando&&alvo[0]){ignorar=Date.now()+1500;alvo[0].scrollIntoView({block:'center',behavior:'smooth'})}
+}
 function mostrar(){
  if(pagMostrada!==pg){pagMostrada=pg;document.querySelector('main')?.scrollTo({top:0,behavior:'instant'})}
  $('texto').className='lendo';
  const nos=[];let pos=0;
  livro.frases.forEach((f,k)=>{if(f.p!==pg)return;const ini=pos,fim=pos+f.t.length,marcas=livro.marcas.filter(m=>m.p===pg);
   const cortes=[...new Set([ini,fim,...[...marcas,...pend].flatMap(m=>[m.a,m.b]).filter(x=>x>ini&&x<fim)])].sort((x,y)=>x-y);
-  cortes.slice(1).forEach((b,j)=>{const a=cortes[j],s=el('span',f.t.slice(a-ini,b-ini),()=>tocarFrase(ini,fim,a,b));
+  cortes.slice(1).forEach((b,j)=>{const a=cortes[j],s=el('span',f.t.slice(a-ini,b-ini),()=>tocarFrase(ini,fim,a,b));s.dataset.k=k;
    const m=marcas.find(m=>toca(m,a,b));s.className=[m?.c,m?.nota&&'n',k===i&&'f',pend.some(x=>toca(x,a,b))&&'sel'].filter(Boolean).join(' ');if(m)s.classList.add('mk');nos.push(s)});
   nos.push(' ');pos=fim+1});
  ignorar=Date.now()+450;$('texto').replaceChildren(...nos);

@@ -28,28 +28,33 @@ function atualizaCap(){
  else if(q){db.append(el('span',Math.round(r.n*100/Math.max(1,r.t))+'%',0,'pc'));db.setAttribute('aria-label','Baixando esta página: toque para cancelar');db.title='Cancelar o download desta página'}
  else{db.append(ico('pagDown'));db.setAttribute('aria-label','Baixar esta página para ouvir sem internet');db.title='Baixar esta página'}
 }
-/* janela de capítulos (páginas): cada linha tem o progresso e o botão de download */
+/* janela de capítulos: cada capítulo é um cartão com título, detalhe, uma ação com texto (Baixar / Baixando / Na fila / Baixado) e a barra de progresso */
 function renderCap(){
- const l=livro;if(!l)return;const v=vozDoLivro(l),caps=capsDoLivro(l),nova=[],ativas=filaDl.filter(j=>!j.cancel),vd=vozDl&&prog[vozDl]!==undefined;
+ const l=livro;if(!l)return;const v=vozDoLivro(l),caps=capsDoLivro(l),nova=[],ativas=filaDl.filter(j=>!j.cancel);
  let feitos=0;
  caps.forEach(c=>{
   const r=capResumo(c,l.id,v),pct=r.t?Math.round(r.n*100/r.t):0,done=r.n>=r.t,ps=capPaginas(c,l.frases);
   if(done)feitos++;
-  const k=ativas.findIndex(j=>j.lid===l.id&&ps.includes(j.p)),j=ativas[k],atv=k===0,fila=k>0,q=k>=0;
-  let det;
+  const k=ativas.findIndex(j=>j.lid===l.id&&ps.includes(j.p)),atv=k===0,fila=k>0,q=k>=0,atual=i>=c.ini&&i<=c.fim;
   const sz=tamanho(l.frases.slice(c.ini,c.fim+1).reduce((a,f)=>a+f.t.length,0)/CPS*44100);
-  if(done)det=`baixado · ${sz}`;
-  else if(atv)det=j.t?`Página ${j.p} gerando… · ${sz}`:`Preparando${vd?' a voz':''}… · ${sz}`;
-  else if(fila)det=`Na fila · ${k+1}º · ${sz}`;
-  else det=pct>0?`${pct}% baixado · ${sz}`:`págs ${c.p1}–${c.p2} · ${sz}`;
-  const row=el('div','',0,'capr'+(done?' ok':'')+(atv?' ativo':'')+(fila?' fila':'')),tt=el('div','',0,'capt');
-  tt.append(el('button',c.t,()=>{fecha($('dCap'));ir(c.ini)},'capn'),el('small',det));
-  const bar=el('div','',0,'cbar'+(atv?' vivo':'')),sp=el('span');sp.style.width=pct+'%';bar.append(sp);
-  const dl=el('button','',()=>{if(done)return aviso(`Capítulo salvo · ${sz} · pronto sem internet`,2600);if(q){ativas.filter(x=>x.lid===l.id&&ps.includes(x.p)).forEach(x=>{x.cancel=true});ui();return}baixarPaginas(l,ps)},'cdl');
-  dl.append(ico(done?'pagOk':q?'close':'pagDown'));
-  dl.setAttribute('aria-label',done?'Capítulo baixado':q?'Cancelar o download de '+c.t:'Baixar '+c.t);dl.title=dl.getAttribute('aria-label');
-  row.append(tt,bar,dl);nova.push(row);
+  const paginas=c.p1===c.p2?`pág. ${c.p1}`:`págs. ${c.p1}–${c.p2}`;
+  let rotulo,status;
+  if(done){rotulo='Baixado ✓';status='pronto sem internet'}
+  else if(atv){rotulo=`Baixando ${pct}%`;status='baixando agora'}
+  else if(fila){rotulo=`Na fila (${k+1}º)`;status='aguardando'}
+  else{rotulo='Baixar';status=pct>0?`${pct}% baixado`:'não baixado'}
+  const row=el('div','',0,'capr'+(done?' ok':'')+(atual?' atual':'')+(q?' baixando':'')),
+   nome=el('button',c.t,()=>{fecha($('dCap'));ir(c.ini)},'capn'),
+   det=el('small',`${atual?'Lendo agora · ':''}${paginas} · ${sz} · ${status}`,0,'capd'),
+   bar=el('div','',0,'cbar'+(atv?' vivo':'')),sp=el('span');
+  sp.style.width=pct+'%';bar.append(sp);
+  const dl=el('button',rotulo,()=>{
+   if(done)return aviso(`Capítulo salvo · ${sz} · pronto sem internet`,2600);
+   if(q){ativas.filter(x=>x.lid===l.id&&ps.includes(x.p)).forEach(x=>{x.cancel=true});ui();return}
+   baixarPaginas(l,ps)},'cdl');
+  dl.setAttribute('aria-label',done?'Capítulo baixado':q?'Cancelar o download de '+c.t:'Baixar '+c.t);
+  row.append(nome,det,dl,bar);nova.push(row);
  });
- $('capInfo').textContent=`${caps.length} capítulos · ${feitos} baixados`;
+ $('capInfo').textContent=`${caps.length} ${caps.length===1?'capítulo':'capítulos'} · ${feitos} baixado${feitos===1?'':'s'}`;
  $('capLista').replaceChildren(...nova);
 }
