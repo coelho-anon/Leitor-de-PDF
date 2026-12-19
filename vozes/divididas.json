@@ -1,0 +1,50 @@
+{
+ "en_GB-alba-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "en_US-hfc_female-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "en_US-lessac-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "en_US-ryan-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "es_ES-davefx-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "es_MX-ald-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ },
+ "pt_BR-edresson-low": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56484397,
+  "hop": 256
+ },
+ "pt_BR-faber-medium": {
+  "corte": "/Mul_7_output_0",
+  "dec_bytes": 6670284,
+  "enc_bytes": 56581165,
+  "hop": 256
+ }
+}
