@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de voz do sistema</title>
+<style>
+  :root{--bg:#f6f4ef;--ink:#1d1d1b;--card:#fff;--line:#ddd8cc;--ac:#2f6f5e;--ok:#2e7d32;--err:#b3261e}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--ink:#eee;--card:#1f2226;--line:#3a3f46;--ac:#6fc3a9;--ok:#7bd88f;--err:#ff8a80}}
+  :root[data-theme="dark"]{--bg:#15171a;--ink:#eee;--card:#1f2226;--line:#3a3f46;--ac:#6fc3a9;--ok:#7bd88f;--err:#ff8a80}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:8px 0 4px}
+  p.sub{margin:0 0 16px;opacity:.8;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .v{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .nome{font-weight:600}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+  .tag.loc{color:var(--ok);border-color:var(--ok)}
+  .tag.rede{color:var(--err);border-color:var(--err)}
+  button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ac);background:var(--ac);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+  button.sec{background:transparent;color:var(--ac)}
+  #log{font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .vazio{color:var(--err)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste de voz do sistema (pt-BR)</h1>
+  <p class="sub">Toque em uma voz para ouvir. Depois toque em "Texto longo" e veja se a leitura termina sozinha.</p>
+  <div class="card">
+    <div class="v">
+      <span id="estado">Procurando vozes…</span>
+      <button id="longo" class="sec">Texto longo (≈300 caracteres)</button>
+    </div>
+  </div>
+  <div id="vozes"></div>
+  <div class="card"><div id="log">Registro de eventos aparece aqui.</div></div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const log = (t) => { const e = $('log'); if (e.textContent.startsWith('Registro')) e.textContent = ''; e.textContent += `${new Date().toLocaleTimeString('pt-BR')}  ${t}\n`; e.scrollTop = e.scrollHeight; };
+const FRASE = 'Esta é uma frase de teste para a leitura do livro.';
+const LONGO = 'Este é um texto mais longo para verificar a leitura contínua no celular. Ele tem várias frases seguidas, para testar se a voz termina sozinha ou se para no meio. A leitura de um livro costuma ter muitas frases, então esse comportamento importa bastante. Se o áudio parar antes do fim, o aplicativo precisa reiniciar a leitura. Vamos ver o que acontece com este aparelho agora.';
+
+function falar(voz, texto, rotulo) {
+  if (!('speechSynthesis' in window)) { log('speechSynthesis não existe neste navegador'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'pt-BR';
+  if (voz) u.voice = voz;
+  let palavras = 0, t0 = Date.now();
+  u.onstart = () => log(`[${rotulo}] início`);
+  u.onboundary = () => { palavras++; };
+  u.onend = () => log(`[${rotulo}] fim normal após ${((Date.now() - t0) / 1000).toFixed(1)} s · eventos de palavra: ${palavras}`);
+  u.onerror = e => log(`[${rotulo}] ERRO: ${e.error}`);
+  speechSynthesis.speak(u);
+}
+
+function mostrar() {
+  const todas = speechSynthesis.getVoices();
+  const pt = todas.filter(v => /^pt/i.test(v.lang));
+  const box = $('vozes');
+  box.replaceChildren();
+  $('estado').textContent = `${todas.length} vozes no total · ${pt.length} em português`;
+  if (!pt.length) {
+    const p = document.createElement('p');
+    p.className = 'vazio';
+    p.textContent = 'Nenhuma voz em português encontrada. Instale a voz pt-BR nas configurações de síntese de voz do Android.';
+    box.append(p);
+    return;
+  }
+  pt.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.className = 'card v';
+    const info = document.createElement('div');
+    const n = document.createElement('div'); n.className = 'nome'; n.textContent = v.name;
+    const tag = document.createElement('span');
+    tag.className = 'tag ' + (v.localService ? 'loc' : 'rede');
+    tag.textContent = `${v.lang} · ${v.localService ? 'local (offline)' : 'rede (precisa de internet)'}`;
+    info.append(n, document.createElement('br'), tag);
+    const b = document.createElement('button');
+    b.textContent = 'Ouvir';
+    b.onclick = () => falar(v, FRASE, v.name);
+    c.append(info, b);
+    box.append(c);
+  });
+  log(`Vozes pt-BR: ${pt.map(v => v.name + (v.localService ? ' [local]' : ' [rede]')).join(' | ')}`);
+}
+
+$('longo').onclick = () => {
+  const v = speechSynthesis.getVoices().find(v => /^pt/i.test(v.lang));
+  falar(v, LONGO, 'longo');
+};
+
+speechSynthesis.onvoiceschanged = mostrar;
+setTimeout(mostrar, 300);
+</script>
+</body>
+</html>
