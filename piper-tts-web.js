@@ -294,9 +294,12 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        // Com COOP/COEP ativos (o sw.js os acrescenta) há SharedArrayBuffer e 0 deixa o motor escolher o número de threads.
-        // Sem isolamento (ex.: Safari no iPhone, ou antes do primeiro recarregamento) fica em uma thread só, sem tentativas inúteis.
-        ort.env.wasm.numThreads = self.crossOriginIsolated ? 0 : 1;
+        // Com COOP/COEP ativos (o sw.js os acrescenta) há SharedArrayBuffer e dá para usar várias threads. Esta versão do onnxruntime-web
+        // NÃO escolhe sozinha (0 ou vazio = uma thread só), então o número é definido aqui: metade dos núcleos, entre 1 e 4.
+        // Sem isolamento (ex.: Safari no iPhone, ou antes do primeiro recarregamento) fica em uma thread só.
+        ort.env.wasm.numThreads = self.crossOriginIsolated
+          ? Math.min(4, Math.max(1, Math.round((navigator.hardwareConcurrency || 2) / 2)))
+          : 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }
