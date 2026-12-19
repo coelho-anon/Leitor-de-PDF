@@ -83,8 +83,13 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
 addEventListener('appinstalled',()=>{if(!livro)estante()});
 navigator.serviceWorker?.register('sw.js');
 const TEMAS={padrao:{n:'Padrão do sistema'},claro:{n:'Claro',v:{'--bg':'#fbfaf7','--card':'#ffffff','--ink':'#23212b','--soft':'#7b7887','--line':'#eeeaf2','--ac':'#5a4ee0','--ac2':'#8a5bd0','--tom':'#eeecfb'}},escuro:{n:'Escuro',v:{'--bg':'#131218','--card':'#1d1c25','--ink':'#ecebf2','--soft':'#a5a1b3','--line':'#2c2a37','--ac':'#a79eff','--ac2':'#c39bff','--tom':'#2a2740'}},sepia:{n:'Sépia',v:{'--bg':'#f6efe0','--card':'#fffaf0','--ink':'#3b2f22','--soft':'#8a7a63','--line':'#e8dcc4','--ac':'#8a5a2b','--ac2':'#b07a3f','--tom':'#f1e6cf'}},oceano:{n:'Oceano',v:{'--bg':'#eaf3f8','--card':'#ffffff','--ink':'#1d2b36','--soft':'#5d7384','--line':'#d3e2ec','--ac':'#1d6fa3','--ac2':'#2aa3a0','--tom':'#dcecf5'}},floresta:{n:'Floresta',v:{'--bg':'#f1f5ee','--card':'#ffffff','--ink':'#22301f','--soft':'#647560','--line':'#dbe5d4','--ac':'#3f7d3a','--ac2':'#7aa64f','--tom':'#e1ecd9'}},rosa:{n:'Rosa',v:{'--bg':'#fdf4f7','--card':'#ffffff','--ink':'#3a2230','--soft':'#8d6a7b','--line':'#f3dbe5','--ac':'#c2417a','--ac2':'#e0758f','--tom':'#fbe3ec'}}};
+/* Cores de destaque (marcações, notas, frase em foco) por tema: claras em temas claros, escuras no tema Escuro,
+   para o texto (--ink) sempre ficar legível em cima delas */
+const PAL_CLARO={'--amarelo':'#ffeaa0','--laranja':'#ffd3aa','--rosa':'#ffd9e3','--lilas':'#e3d6ff','--azul':'#cfe4ff','--turquesa':'#c3efe8','--verde':'#cdeed1','--fala':'#e4e0ff'};
+const PAL_ESCURO={'--amarelo':'#6a5608','--laranja':'#6e3f12','--rosa':'#6d2b42','--lilas':'#4f3b88','--azul':'#1f4b7c','--turquesa':'#16565b','--verde':'#1f5530','--fala':'#352f6e'};
+for(const k in TEMAS){if(TEMAS[k].v)Object.assign(TEMAS[k].v,k==='escuro'?PAL_ESCURO:PAL_CLARO)}
 const FONTES={literata:{n:'Literata',f:'Literata,Georgia,serif'},georgia:{n:'Georgia',f:'Georgia,serif'},verdana:{n:'Verdana',f:'Verdana,sans-serif'},sistema:{n:'Sistema',f:'system-ui,sans-serif'}};
-const CHAVES_TEMA=['--bg','--card','--ink','--soft','--line','--ac','--ac2','--tom'];
+const CHAVES_TEMA=['--bg','--card','--ink','--soft','--line','--ac','--ac2','--tom',...Object.keys(PAL_CLARO)];
 function aplicarTema(){const id=TEMAS[localStorage.tema]?localStorage.tema:'padrao',st=document.documentElement.style;CHAVES_TEMA.forEach(k=>st.removeProperty(k));const v=TEMAS[id].v||{};for(const k in v)st.setProperty(k,v[k])}
 function aplicarFonte(){const id=FONTES[localStorage.fonte]?localStorage.fonte:'literata';document.documentElement.style.setProperty('--fonte-leitura',FONTES[id].f)}
 function montaAjustes(){montaIdiomas();const t=TEMAS[localStorage.tema]?localStorage.tema:'padrao',f=FONTES[localStorage.fonte]?localStorage.fonte:'literata';

@@ -4,7 +4,7 @@ function widgetsMetas(){
  const l=metasLista().filter(m=>m.inicial&&estadoDe(m)==='ativa').sort((a,b)=>ehDiaria(a)-ehDiaria(b));
  if(!l.length){
   const c=el('div','',0,'mcard vazio');
-  c.append(el('b','Nenhuma meta na tela inicial',0,'mw-nome'),el('span','Abra Metas e escolha até uma meta fixa e uma constância.',0,'mt-linha'),el('button','Abrir Metas',()=>telaMetas(),'sec sm'));
+  c.append(el('b','Nenhuma meta na tela inicial',0,'mw-nome vazio-nome'),el('span','Abra Metas e escolha até uma meta fixa e uma constância.',0,'mt-linha'),el('button','Abrir Metas',()=>telaMetas(),'sec sm'));
   return [c];
  }
  return l.map(m=>cartaoMeta(m,{destaque:true,compacto:true,onclick:()=>telaMetas()}));

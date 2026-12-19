@@ -402,8 +402,8 @@ h1,h2,h3,h4,.cap{font-family:Literata,Georgia,serif}.lendo{font-family:var(--fon
 #min::before{width:58px;height:5px;background:color-mix(in srgb,var(--ink) 28%,transparent);transition:background .18s,box-shadow .18s,filter .18s}
 #player.arrastando #min::before,#pmin.arrastando .pmin-handle{background:var(--ac);filter:brightness(1.25);box-shadow:0 0 5px var(--ac),0 0 12px var(--ac),0 0 22px color-mix(in srgb,var(--ac) 75%,#38cfff)}
 #pmin .prog{height:14px}
-#pmin .playB{width:44px!important;height:44px!important}
-#pmin .playB i svg{width:20px;height:20px}
+#pmin .playB{flex:0 0 52px;width:52px!important;height:52px!important;min-height:52px}
+#pmin .playB i svg{width:22px;height:22px}
 #pmin .ctl button:not(.playB){width:36px;height:36px;min-height:36px;padding:0}
 #pmin .ctl{margin-top:-1px}
 .cap{border-color:color-mix(in srgb,var(--ac) 55%,var(--line))!important;transition:border-color .3s var(--e),transform .4s var(--mola),box-shadow .3s}
@@ -622,3 +622,4 @@ dialog.sheet-meta[open]::backdrop{animation:none}
 #dAj .cfg{flex:none;width:100%}
 #dAj .cfg[open] summary{background:color-mix(in srgb,var(--ac) 6%,var(--card))}
 #dAj .cfg-c{padding-top:4px}
+.mw-nome.vazio-nome{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;display:block}
