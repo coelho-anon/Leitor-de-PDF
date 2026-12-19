@@ -1,6 +1,7 @@
 name: Baixar vozes
 # Roda sozinho quando este arquivo é enviado ao GitHub e também manualmente (Actions > Baixar vozes > Run workflow).
 # Só baixa o que ainda não está na pasta vozes/.
+# Voz já dividida (<id>.enc.onnx existe, ver dividir-vozes.yml) NÃO baixa o .onnx inteiro de novo.
 # ATENÇÃO: antes de publicar o repositório, confira a licença de cada voz (cada uma tem a sua, na página dela no Hugging Face:
 # https://huggingface.co/diffusionstudio/piper-voices). Algumas licenças limitam o uso comercial ou pedem crédito ao autor.
 on:
@@ -29,6 +30,7 @@ jobs:
             es/es_MX/claude/high/es_MX-claude-high; do
             for e in onnx onnx.json; do
               f=$(basename "$v").$e
+              [ "$e" = onnx ] && [ -s "$(basename "$v").enc.onnx" ] && continue
               [ -s "$f" ] || curl -fL --retry 3 -o "$f" "$B/$v.$e"
             done
           done
