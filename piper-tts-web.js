@@ -294,8 +294,9 @@ const _TtsSession = class _TtsSession {
     if (ort.env) {
       if ("allowLocalModels" in ort.env) ort.env.allowLocalModels = false;
       if (ort.env.wasm) {
-        // Sem COOP/COEP (GitHub Pages) não há SharedArrayBuffer: uma thread só, sem tentativas inúteis.
-        ort.env.wasm.numThreads = 1;
+        // Com COOP/COEP ativos (o sw.js os acrescenta) há SharedArrayBuffer e 0 deixa o motor escolher o número de threads.
+        // Sem isolamento (ex.: Safari no iPhone, ou antes do primeiro recarregamento) fica em uma thread só, sem tentativas inúteis.
+        ort.env.wasm.numThreads = self.crossOriginIsolated ? 0 : 1;
         ort.env.wasm.wasmPaths = __privateGet(this, _wasmPaths).onnxWasm;
       }
     }
