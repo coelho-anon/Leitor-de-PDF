@@ -9,5 +9,5 @@ onmessage=({data:d})=>{fila=fila.then(async()=>{try{
   if(!(await tts.stored()).includes(d.voz))throw Error('O navegador não conseguiu guardar a voz. Verifique o espaço livre.');postMessage({id:d.id,ok:true})}
  else if(d.remover){await tts.remove(d.voz);if(atual===d.voz){atual=null;tts.TtsSession._instance=null}postMessage({id:d.id,ok:true})}
  else if(d.lista)postMessage({id:d.id,ok:await tts.stored()});
- else{if(atual!==d.voz){tts.TtsSession._instance=null;atual=d.voz}postMessage({id:d.id,ok:await tts.predict({text:d.texto,voiceId:d.voz})})}
+ else{if(atual!==d.voz){tts.TtsSession._instance=null;atual=d.voz}const b=await tts.predict({text:d.texto,voiceId:d.voz}),s=tts.TtsSession._instance;postMessage({id:d.id,ok:b,st:s&&{...s.stats,...s.info}})}
 }catch(e){atual=null;tts.TtsSession._instance=null;postMessage({id:d.id,erro:String(e.message||e)})}})};
