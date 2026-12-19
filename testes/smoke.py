@@ -1,0 +1,85 @@
+"""Testes de fumaça do Leitor: rode com `python3 testes/smoke.py` na raiz do projeto.
+Sobe um servidor local, abre o app em português, inglês e espanhol e confere o essencial.
+Precisa do Playwright (pip install playwright) e de um Chrome (variável CHROME_PATH, ou o do próprio Playwright)."""
+import asyncio, os, subprocess, sys, time, urllib.request
+from playwright.async_api import async_playwright
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORTA = 8799
+URL = f"http://localhost:{PORTA}/index.html"
+CHROME = os.environ.get("CHROME_PATH") or None
+falhas = []
+
+def checar(nome, ok, detalhe=""):
+    print(("OK   " if ok else "FALHA") + " " + nome + (f"  [{detalhe}]" if detalhe and not ok else ""))
+    if not ok: falhas.append(nome)
+
+async def abrir(b, idioma):
+    pg = await b.new_page(viewport={"width": 390, "height": 844})
+    erros = []
+    pg.on("pageerror", lambda e: erros.append(str(e)[:150]))
+    await pg.goto(URL)
+    await pg.evaluate(f"localStorage.idioma='{idioma}'")
+    await pg.reload()
+    await pg.wait_for_timeout(1200)
+    return pg, erros
+
+async def testar(b):
+    # 1. sem erros de script nos três idiomas
+    for idi in ["pt", "en", "es"]:
+        pg, erros = await abrir(b, idi)
+        checar(f"abre sem erros ({idi})", not erros, "; ".join(erros))
+        await pg.close()
+
+    # 2. configurações: cada categoria abre inteira e só uma por vez
+    pg, erros = await abrir(b, "pt")
+    await pg.click("#ajustes"); await pg.wait_for_timeout(900)
+    n = await pg.evaluate("document.querySelectorAll('#dAj details.cfg').length")
+    checar("configurações têm 6 categorias", n == 6, str(n))
+    for i in range(n):
+        await pg.locator("#dAj details.cfg summary").nth(i).click()
+        await pg.wait_for_timeout(500)
+        r = await pg.evaluate("""(i)=>{const ds=[...document.querySelectorAll('#dAj details.cfg')];const d=ds[i];const c=d.querySelector('.cfg-c');
+          return {abertos:ds.filter(x=>x.open).length,cortado:c.clientHeight<c.scrollHeight,nome:d.querySelector('b').textContent}}""", i)
+        checar(f"categoria '{r['nome']}' abre sem cortar", not r["cortado"] and r["abertos"] == 1, str(r))
+    await pg.close()
+
+    # 3. armazenamento aparece direto na categoria (sem cartão aninhado)
+    pg, _ = await abrir(b, "pt")
+    await pg.click("#ajustes"); await pg.wait_for_timeout(900)
+    tem_box = await pg.evaluate("!!document.querySelector('#cfgArm #armBox')")
+    aninhado = await pg.evaluate("!!document.querySelector('#cfgArm .cartaoV')")
+    checar("armazenamento mostra o conteúdo direto", tem_box and not aninhado)
+    await pg.close()
+
+    # 4. seletor de idioma: três bandeiras e o idioma atual marcado
+    pg, _ = await abrir(b, "en")
+    await pg.click("#ajustes"); await pg.wait_for_timeout(900)
+    r = await pg.evaluate("({svgs:document.querySelectorAll('#ajIdiomas svg').length,on:document.querySelector('#ajIdiomas .on')?.textContent.trim()})")
+    checar("seletor de idioma tem 3 bandeiras", r["svgs"] == 3, str(r))
+    checar("idioma atual marcado (English)", r["on"] == "English", str(r))
+    await pg.close()
+
+def subir_servidor():
+    p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(URL, timeout=1); return p
+        except Exception:
+            time.sleep(0.1)
+    raise SystemExit("servidor não subiu")
+
+async def main():
+    srv = subir_servidor()
+    try:
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+            await testar(b)
+            await b.close()
+    finally:
+        srv.terminate()
+    print("\nResultado:", "todos passaram" if not falhas else f"{len(falhas)} falha(s)")
+    sys.exit(1 if falhas else 0)
+
+asyncio.run(main())

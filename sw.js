@@ -1,4 +1,4 @@
-const C='leitor-v15',M='leitor-motor',F=['./','index.html','manifest.json','pdf.min.mjs','pdf.worker.min.mjs','voz.js','piper-tts-web.js','piper-o91UDS6e.js','voices_static-D_OtJDHM.js','icon-192.png','icon-512.png'],
+const C='leitor-v16',M='leitor-motor',F=['./','index.html','styles.css','manifest.json','pdf.min.mjs','pdf.worker.min.mjs','voz.js','piper-tts-web.js','piper-o91UDS6e.js','voices_static-D_OtJDHM.js','icon-192.png','icon-512.png'],
 // Fontes ficam numa lista à parte e tolerante: se um arquivo faltar, o app ainda instala e atualiza (addAll falha por inteiro se um item não existir).
 FONTES=['fonts/literata-latin-400-normal.woff2','fonts/literata-latin-ext-400-normal.woff2','fonts/literata-latin-600-normal.woff2','fonts/literata-latin-ext-600-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'}))).then(()=>Promise.allSettled(FONTES.map(u=>c.add(new Request(u,{cache:'reload'})))))).then(()=>self.skipWaiting())));
