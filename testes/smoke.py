@@ -92,6 +92,18 @@ async def testar(b):
         checar("sem erros ao exportar", not erros, "; ".join(erros))
         await pg.close()
 
+    # 7. metas: o botão Metas abre a tela de metas sem erros
+    if pdf and os.path.exists(pdf):
+        pg, erros = await abrir(b, "pt")
+        await pg.set_input_files("#arq", pdf)
+        await pg.wait_for_timeout(4000)
+        await pg.locator("button", has_text="Metas").first.click()
+        await pg.wait_for_timeout(800)
+        tem_opcoes = await pg.evaluate("document.body.innerText.includes('Metas de leitura') && document.body.innerText.includes('Nova meta')")
+        checar("botão Metas abre a tela de metas", tem_opcoes)
+        checar("sem erros ao abrir metas", not erros, "; ".join(erros))
+        await pg.close()
+
 def subir_servidor():
     p = subprocess.Popen([sys.executable, "-m", "http.server", str(PORTA)], cwd=RAIZ,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
