@@ -1,0 +1,59 @@
+name: Dividir vozes
+# Manual: Actions > Dividir vozes > Run workflow (escolha a branch organizar-codigo).
+# Divide cada voz em <id>.enc.onnx (CPU) + <id>.dec.onnx (GPU ou CPU), confere que o áudio é idêntico e, se der certo,
+# APAGA o .onnx inteiro (o limite do GitHub Pages é ~1 GB; enc+dec somam o mesmo tamanho do inteiro).
+# Voz que não divide de forma limpa (ex.: es_MX-claude-high) continua inteira. Gera vozes/divididas.json.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dividir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install onnx onnxruntime numpy
+      - name: Dividir
+        run: |
+          mkdir -p /tmp/meta
+          for f in vozes/*.onnx; do
+            case "$f" in *.enc.onnx|*.dec.onnx) continue;; esac
+            id=$(basename "$f" .onnx)
+            if [ -s "vozes/$id.enc.onnx" ] && [ -s "vozes/$id.dec.onnx" ]; then
+              echo "== $id: já dividida; removendo o inteiro que sobrou"
+              git rm -q "$f"
+              continue
+            fi
+            echo "== $id"
+            if out=$(python3 tools/dividir_voz.py "$f" 2>&1); then
+              echo "$out"
+              echo "$out" | grep '^META ' | sed 's/^META //' > "/tmp/meta/$id.json"
+              git rm -q "$f"
+            else
+              echo "$out" | tail -n 5
+              echo "::warning::$id não foi dividida; continua inteira"
+              rm -f "vozes/$id.enc.onnx" "vozes/$id.dec.onnx"
+            fi
+          done
+      - name: Gravar vozes/divididas.json
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          p = 'vozes/divididas.json'
+          d = json.load(open(p)) if os.path.exists(p) else {}
+          for f in glob.glob('/tmp/meta/*.json'):
+              m = json.load(open(f)); d[m.pop('id')] = m
+          # só fica quem realmente tem os dois arquivos
+          d = {k: v for k, v in d.items() if os.path.exists(f'vozes/{k}.enc.onnx') and os.path.exists(f'vozes/{k}.dec.onnx')}
+          json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
+          print(json.dumps(d, indent=1, sort_keys=True))
+          PY
+          du -sh vozes; ls -lh vozes
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A vozes
+          git diff --cached --quiet || (git commit -m "Divide vozes em enc/dec" && git push)
