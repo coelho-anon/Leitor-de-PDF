@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste GPU da voz</title>
+<style>
+  body { font: 20px/1.5 system-ui, sans-serif; margin: 0; padding: 16px; color: #000; background: #fff; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 24px; margin: 28px 0 8px; }
+  button { font-size: 24px; padding: 14px 20px; width: 100%; }
+  pre { font: 18px/1.4 monospace; white-space: pre-wrap; margin: 0; }
+  #info, #log, #veredito { border: 2px solid #000; padding: 10px; }
+  #veredito { border-width: 4px; }
+</style>
+</head>
+<body>
+<h1>Teste GPU da voz</h1>
+<pre id="info">carregando…</pre>
+<button id="btn">Rodar teste</button>
+
+<h2>Resultado</h2>
+<pre id="log">aguardando…</pre>
+
+<h2>Veredito (copie ou fotografe)</h2>
+<pre id="veredito">—</pre>
+
+<script type="module">
+// Teste isolado do passo 3. Usa a mesma versão do onnxruntime (vendor/ort-webgpu) para o encoder (CPU/wasm)
+// e para o decodificador (GPU ou CPU). Na integração final, o encoder usará vendor/ort (1.18.0).
+import * as ort from './vendor/ort-webgpu/ort.webgpu.min.mjs';
+
+const $ = (id) => document.getElementById(id);
+const BASE = new URL('vozes/pt_BR-faber-medium', location.href).href;
+const TA = 15, TB = 45;          // dois tamanhos de frase (em fonemas) para testar troca de formato
+const CORTE = '/Mul_7_output_0';
+let saida = '';
+const logar = (t) => { saida += t + '\n'; $('log').textContent = saida; };
+const ms = (t0) => performance.now() - t0;
+
+// sequência de fonemas fixa (gerador determinístico): o teste mede velocidade, não qualidade do áudio
+function ids(n, pool) {
+  let s = 1;
+  const r = () => (s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff;
+  const out = [1];
+  for (let i = 0; i < n; i++) out.push(pool[Math.floor(r() * pool.length)], 0);
+  out.push(2);
+  return out;
+}
+
+async function detectarGpu() {
+  if (localStorage.gpuOff === '1') return { ad: null, motivo: 'desligada (localStorage.gpuOff=1)' };
+  if (!navigator.gpu) return { ad: null, motivo: 'navegador sem WebGPU' };
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    return ad ? { ad } : { ad: null, motivo: 'requestAdapter devolveu nulo' };
+  } catch (e) { return { ad: null, motivo: 'requestAdapter: ' + e.message }; }
+}
+
+async function mostrarInfo(ad, threads) {
+  let i = {};
+  if (ad) {
+    try { i = ad.info || (ad.requestAdapterInfo ? await ad.requestAdapterInfo() : {}); } catch {}
+  }
+  const nome = [i.vendor, i.architecture, i.device, i.description].filter(Boolean).join(' / ');
+  $('info').textContent = [
+    'navigator.gpu: ' + (navigator.gpu ? 'SIM' : 'NÃO'),
+    'adaptador: ' + (ad ? (nome || 'sem nome') : 'nenhum'),
+    'crossOriginIsolated: ' + (crossOriginIsolated ? 'SIM' : 'NÃO'),
+    'threads (CPU): ' + threads,
+  ].join('\n');
+}
+
+async function rodar() {
+  saida = '';
+  logar('Iniciando…');
+  $('veredito').textContent = '…';
+  try {
+    const cfg = await (await fetch(BASE + '.onnx.json')).json();
+    const SR = cfg.audio.sample_rate;
+    const pool = Object.entries(cfg.phoneme_id_map)
+      .filter(([k]) => !['^', '$', '_'].includes(k)).map(([, v]) => v[0]);
+
+    const threads = crossOriginIsolated ? Math.min(4, Math.max(1, Math.round(navigator.hardwareConcurrency / 2))) : 1;
+    ort.env.wasm.numThreads = threads;
+
+    const { ad, motivo } = await detectarGpu();
+    await mostrarInfo(ad, threads);
+
+    const enc = await ort.InferenceSession.create(BASE + '.enc.onnx', { executionProviders: ['wasm'] });
+    const cpuDec = await ort.InferenceSession.create(BASE + '.dec.onnx', { executionProviders: ['wasm'] });
+
+    // tenta a GPU; qualquer falha cai para a CPU sem parar o teste
+    let gpuDec = null, motivoCpu = motivo;
+    if (ad) {
+      try {
+        gpuDec = await ort.InferenceSession.create(BASE + '.dec.onnx', { executionProviders: ['webgpu'] });
+        // aquecimento com z zerado: a saída precisa ter 64*256 amostras e nenhum NaN
+        const w = await gpuDec.run({ [CORTE]: new ort.Tensor('float32', new Float32Array(192 * 64), [1, 192, 64]) });
+        const pcm = await w[gpuDec.outputNames[0]].getData();
+        if (pcm.length !== 64 * 256 || pcm.some(Number.isNaN)) throw new Error('saída inválida no aquecimento');
+      } catch (e) {
+        gpuDec = null;
+        motivoCpu = 'erro na GPU: ' + e.message;
+      }
+    }
+    logar(gpuDec ? 'GPU pronta (webgpu).' : 'Sem GPU: ' + motivoCpu);
+
+    const temSid = enc.inputNames.includes('sid');
+    const feeds = (n) => {
+      const idl = ids(n, pool);
+      const f = {
+        input: new ort.Tensor('int64', BigInt64Array.from(idl.map(BigInt)), [1, idl.length]),
+        input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(idl.length)]), [1]),
+        scales: new ort.Tensor('float32', Float32Array.from([0, 1, 0]), [3]),
+      };
+      if (temSid) f.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+      return f;
+    };
+
+    const rodarEnc = async (n) => {
+      const t0 = performance.now();
+      const o = await enc.run(feeds(n));
+      const z = o[CORTE];
+      if (!z) throw new Error('encoder não entregou o tensor de corte');
+      return { z, t: ms(t0) };
+    };
+    const rodarDec = async (sess, z) => {
+      const t0 = performance.now();
+      const o = await sess.run({ [CORTE]: z });
+      const pcm = await o[sess.outputNames[0]].getData();
+      return { pcm, t: ms(t0) };
+    };
+
+    // 1) sequência: mesmo T, depois T novo, depois volta ao T antigo (mede recompilação de shader)
+    const sequencia = [TA, TA, TA, TB, TB, TA];
+    const rel = [];
+    for (let k = 0; k < sequencia.length; k++) {
+      const e = await rodarEnc(sequencia[k]);
+      const d = await rodarDec(gpuDec || cpuDec, e.z);
+      const dur = d.pcm.length / SR;
+      const rtf = (e.t + d.t) / 1000 / dur;
+      rel.push({ T: e.z.dims[2], enc: e.t, dec: d.t, dur, rtf });
+      logar(`#${k + 1} T=${e.z.dims[2]}: enc ${e.t.toFixed(0)} ms | dec ${d.t.toFixed(0)} ms | ` +
+            `áudio ${dur.toFixed(2)} s | RTF ${rtf.toFixed(2)} ${gpuDec ? '(GPU)' : '(CPU)'}`);
+    }
+
+    // 2) GPU contra CPU com a mesma entrada: diferença máxima das amostras
+    let difMax = null, tCpu = null, tGpu = null;
+    if (gpuDec) {
+      const e = await rodarEnc(TA);
+      const g = await rodarDec(gpuDec, e.z);
+      const c = await rodarDec(cpuDec, e.z);
+      if (g.pcm.length !== c.pcm.length) throw new Error('tamanhos diferentes GPU x CPU');
+      difMax = 0;
+      for (let i = 0; i < g.pcm.length; i++) difMax = Math.max(difMax, Math.abs(g.pcm[i] - c.pcm[i]));
+      tGpu = g.t; tCpu = c.t;
+      logar(`GPU x CPU (T=${TA}): dif. máx ${difMax.toExponential(2)} | dec GPU ${tGpu.toFixed(0)} ms x CPU ${tCpu.toFixed(0)} ms`);
+    }
+
+    // 3) veredito
+    const medias = rel.slice(1);
+    const rtfMedio = medias.reduce((a, r) => a + r.rtf, 0) / medias.length;
+    const novoLento = rel[3].dec > 200 && rel[3].dec > 2 * rel[4].dec;
+    const linhas = [
+      gpuDec ? 'GPU ok' : 'usando CPU por: ' + motivoCpu,
+      'ep: ' + (gpuDec ? 'webgpu' : 'wasm'),
+      'RTF médio (sem a 1ª rodada): ' + rtfMedio.toFixed(2) + '   (hoje no celular: 1,57)',
+      `1ª com T novo: dec ${rel[3].dec.toFixed(0)} ms | 2ª com o mesmo T: ${rel[4].dec.toFixed(0)} ms`,
+      'formas novas lentas (recompilando)? ' + (novoLento ? 'SIM' : 'NÃO'),
+      difMax === null ? 'diferença GPU x CPU: não medida' : 'diferença máx GPU x CPU: ' + difMax.toExponential(2),
+    ];
+    $('veredito').textContent = linhas.join('\n');
+  } catch (e) {
+    logar('ERRO: ' + e.message);
+    $('veredito').textContent = 'ERRO no teste: ' + e.message + '\n(tire esta foto e me mande)';
+  }
+}
+
+$('btn').onclick = rodar;
+$('info').textContent = 'toque em "Rodar teste"';
+</script>
+</body>
+</html>
