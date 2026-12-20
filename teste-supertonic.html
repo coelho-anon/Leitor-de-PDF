@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste Supertonic</title>
+<style>
+  body { font: 20px/1.5 system-ui, sans-serif; margin: 0; padding: 16px; color: #000; background: #fff; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 24px; margin: 28px 0 8px; }
+  label { display: block; margin: 10px 0 2px; }
+  select, button { font-size: 22px; padding: 12px; width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+  pre { font: 18px/1.4 monospace; white-space: pre-wrap; margin: 0; }
+  #info, #log, #veredito, #status { border: 2px solid #000; padding: 10px; margin-top: 8px; }
+  #veredito { border-width: 4px; }
+  audio { width: 100%; margin: 6px 0 14px; }
+</style>
+</head>
+<body>
+<h1>Teste Supertonic (voz em português)</h1>
+<pre id="info">carregando…</pre>
+
+<label for="variante">Versão do modelo</label>
+<select id="variante">
+  <option value="leve">Leve (int8, ~180 MB) — comece por esta</option>
+  <option value="oficial">Oficial (fp32, ~365 MB)</option>
+</select>
+<label for="voz">Voz</label>
+<select id="voz">
+  <option>F1</option><option>F2</option><option>F3</option>
+  <option>M1</option><option>M2</option><option>M3</option>
+</select>
+
+<button id="bCpu">Testar na CPU (wasm)</button>
+<button id="bGpu">Testar na GPU (só versão Oficial)</button>
+<pre id="status">parado</pre>
+
+<h2>Resultado</h2>
+<pre id="log">aguardando…</pre>
+
+<h2>Veredito (copie ou fotografe)</h2>
+<pre id="veredito">—</pre>
+
+<h2>Áudios gerados</h2>
+<div>2 passos (mais rápido):</div><audio id="a2" controls></audio>
+<div>5 passos (melhor qualidade):</div><audio id="a5" controls></audio>
+
+<script type="module">
+// Teste isolado do Supertonic 3 (modelo de voz leve, fala português). Baixa os modelos do Hugging Face e guarda no cache do navegador.
+// Usa o onnxruntime já enviado em vendor/ort-webgpu (suporta CPU/wasm e GPU).
+import * as ort from './vendor/ort-webgpu/ort.webgpu.min.mjs';
+
+const $ = (id) => document.getElementById(id);
+let saida = '';
+const logar = (t) => { saida += t + '\n'; $('log').textContent = saida; };
+const status = (t) => { $('status').textContent = t; };
+
+const ARQ = 'https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/';
+const ORIG = 'https://huggingface.co/Supertone/supertonic-3/resolve/main/';
+const INT8 = 'https://huggingface.co/robbiemed/supertonic-3-int8/resolve/main/';
+const TEXTO = 'O vento soprava suave entre as árvores, enquanto a cidade lentamente despertava para mais um dia de trabalho.';
+const CACHE = 'supertonic-teste-v1';
+
+function fontes(variante, voz) {
+  const of = (p) => [ARQ + p, ORIG + p];
+  const leve = variante === 'leve';
+  return {
+    cfg: of('onnx/tts.json'), idx: of('onnx/unicode_indexer.json'), sty: of(`voice_styles/${voz}.json`),
+    dp: of('onnx/duration_predictor.onnx'),
+    enc: leve ? [INT8 + 'text_encoder.onnx'] : of('onnx/text_encoder.onnx'),
+    est: leve ? [INT8 + 'vector_estimator.onnx'] : of('onnx/vector_estimator.onnx'),
+    voc: of('onnx/vocoder.onnx'),
+  };
+}
+
+// ---- lógica (testável sem navegador) ----
+// mesmo pré-processamento do código oficial (web/helper.js), só para português
+export function preparar(texto, indexer) {
+  let t = texto.normalize('NFKD');
+  t = t.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]+/gu, '');
+  const troca = { '–': '-', '‑': '-', '—': '-', '_': ' ', '\u201C': '"', '\u201D': '"', '\u2018': "'", '\u2019': "'", '´': "'", '`': "'", '[': ' ', ']': ' ', '|': ' ', '/': ' ', '#': ' ' };
+  for (const [k, v] of Object.entries(troca)) t = t.replaceAll(k, v);
+  t = t.replace(/[♥☆♡©\\]/g, '');
+  t = t.replace(/ ,/g, ',').replace(/ \./g, '.').replace(/ !/g, '!').replace(/ \?/g, '?').replace(/ ;/g, ';').replace(/ :/g, ':').replace(/ '/g, "'");
+  t = t.replace(/\s+/g, ' ').trim();
+  if (!/[.!?;:,'"')\]}…。」』】〉》›»]$/.test(t)) t += '.';
+  t = `<pt>${t}</pt>`;
+  const ids = new BigInt64Array(t.length);
+  for (let j = 0; j < t.length; j++) {
+    const cp = t.codePointAt(j);
+    ids[j] = BigInt(cp < indexer.length ? indexer[cp] : -1);
+  }
+  return ids;
+}
+
+function gaussiano(n) {
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u1 = Math.max(0.0001, Math.random()), u2 = Math.random();
+    a[i] = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+  return a;
+}
+
+export function estilo(j) {
+  const f = (o) => new ort.Tensor('float32', Float32Array.from(o.data.flat(Infinity)), o.dims);
+  return { ttl: f(j.style_ttl), dp: f(j.style_dp) };
+}
+
+export async function sintetizar(S, texto, passos, velocidade = 1.05) {
+  const T = { est: [] };
+  let t0 = performance.now(), tIni = t0;
+  const ids = preparar(texto, S.indexer), n = ids.length;
+  const tIds = new ort.Tensor('int64', ids, [1, n]);
+  const tMask = new ort.Tensor('float32', new Float32Array(n).fill(1), [1, 1, n]);
+  const dp = await S.dp.run({ text_ids: tIds, style_dp: S.style.dp, text_mask: tMask });
+  const dur = dp.duration.data[0] / velocidade;
+  T.dp = performance.now() - t0; t0 = performance.now();
+  const enc = await S.enc.run({ text_ids: tIds, style_ttl: S.style.ttl, text_mask: tMask });
+  const emb = enc.text_emb;
+  T.enc = performance.now() - t0;
+
+  const sr = S.cfg.ae.sample_rate;
+  const chunk = S.cfg.ae.base_chunk_size * S.cfg.ttl.chunk_compress_factor;
+  const L = Math.floor((Math.floor(dur * sr) + chunk - 1) / chunk);
+  const D = S.cfg.ttl.latent_dim * S.cfg.ttl.chunk_compress_factor;
+  let xt = gaussiano(D * L);
+  const lMask = new ort.Tensor('float32', new Float32Array(L).fill(1), [1, 1, L]);
+  const total = new ort.Tensor('float32', Float32Array.of(passos), [1]);
+  for (let s = 0; s < passos; s++) {
+    t0 = performance.now();
+    const o = await S.est.run({
+      noisy_latent: new ort.Tensor('float32', xt, [1, D, L]), text_emb: emb, style_ttl: S.style.ttl,
+      latent_mask: lMask, text_mask: tMask,
+      current_step: new ort.Tensor('float32', Float32Array.of(s), [1]), total_step: total,
+    });
+    xt = new Float32Array(o.denoised_latent.data);
+    T.est.push(performance.now() - t0);
+  }
+  t0 = performance.now();
+  const voc = await S.voc.run({ latent: new ort.Tensor('float32', xt, [1, D, L]) });
+  const wav = voc.wav_tts.data;
+  T.voc = performance.now() - t0;
+  T.total = performance.now() - tIni;
+  const pcm = wav.subarray(0, Math.min(wav.length, Math.floor(dur * sr)));
+  const seg = pcm.length / sr;
+  let pico = 0, ruim = 0;
+  for (let i = 0; i < pcm.length; i++) { const v = Math.abs(pcm[i]); if (Number.isNaN(v)) ruim++; else if (v > pico) pico = v; }
+  return { T, pcm, sr, seg, rtf: T.total / 1000 / seg, pico, ruim };
+}
+
+export function wavBlob(pcm, sr) {
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const txt = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+// --- interface ---
+
+async function baixar(nome, urls) {
+  let cache = null;
+  try { cache = await caches.open(CACHE); } catch {}
+  let erro = '';
+  for (const u of urls) {
+    try {
+      const c = cache && await cache.match(u);
+      if (c) { logar(`${nome}: do cache`); return new Uint8Array(await c.arrayBuffer()); }
+      const r = await fetch(u);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const total = +r.headers.get('content-length') || 0;
+      const partes = []; let lido = 0, ult = 0;
+      const rd = r.body.getReader();
+      for (;;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        partes.push(value); lido += value.length;
+        if (performance.now() - ult > 400) { ult = performance.now(); status(`baixando ${nome}: ${(lido / 1e6).toFixed(0)}${total ? ' de ' + (total / 1e6).toFixed(0) : ''} MB`); }
+      }
+      const bytes = new Uint8Array(lido); let o = 0;
+      for (const p of partes) { bytes.set(p, o); o += p.length; }
+      try { if (cache) await cache.put(u, new Response(bytes)); } catch {}
+      logar(`${nome}: ${(lido / 1e6).toFixed(1)} MB baixados`);
+      return bytes;
+    } catch (e) { erro += `\n  ${u} -> ${e.message}`; }
+  }
+  throw new Error(`não consegui baixar ${nome}:${erro}`);
+}
+
+const params = new URLSearchParams(location.search);
+const threads = +params.get('threads') || (crossOriginIsolated ? Math.min(4, Math.max(1, Math.round(navigator.hardwareConcurrency / 2))) : 1);
+
+let ocupado = false;
+async function testar(ep) {
+  if (ocupado) return;
+  ocupado = true; $('bCpu').disabled = $('bGpu').disabled = true;
+  saida = ''; $('log').textContent = ''; $('veredito').textContent = '…';
+  const sessoes = [];
+  try {
+    const variante = $('variante').value, voz = $('voz').value;
+    if (ep === 'webgpu') {
+      if (variante === 'leve') throw new Error('a GPU não roda a versão Leve (int8). Escolha "Oficial".');
+      if (!navigator.gpu || !(await navigator.gpu.requestAdapter())) throw new Error('este aparelho não tem WebGPU');
+    }
+    ort.env.wasm.numThreads = threads;
+    const F = fontes(variante, voz);
+    const dec = new TextDecoder();
+    const cfg = JSON.parse(dec.decode(await baixar('config', F.cfg)));
+    const indexer = JSON.parse(dec.decode(await baixar('índice', F.idx)));
+    const style = estilo(JSON.parse(dec.decode(await baixar('voz ' + voz, F.sty))));
+    const S = { cfg, indexer, style };
+    const t0 = performance.now();
+    for (const [k, nome] of [['dp', 'duração'], ['enc', 'texto'], ['est', 'estimador'], ['voc', 'vocoder']]) {
+      const bytes = await baixar(nome, F[k]);
+      status(`criando sessão: ${nome}…`);
+      S[k] = await ort.InferenceSession.create(bytes, { executionProviders: [ep], graphOptimizationLevel: 'all' });
+      sessoes.push(S[k]);
+    }
+    logar(`modelos prontos em ${((performance.now() - t0) / 1000).toFixed(0)} s (${ep}, ${ep === 'wasm' ? threads + ' threads' : 'GPU'})`);
+
+    const resumo = {};
+    for (const passos of [2, 5]) {
+      for (let i = 0; i < 2; i++) {
+        status(`gerando: ${passos} passos, rodada ${i + 1}/2…`);
+        const r = await sintetizar(S, TEXTO, passos);
+        const estMed = r.T.est.reduce((a, b) => a + b, 0) / r.T.est.length;
+        logar(`${passos} passos #${i + 1}: dur ${r.T.dp.toFixed(0)} | texto ${r.T.enc.toFixed(0)} | estimador ${estMed.toFixed(0)} ms/passo | ` +
+              `vocoder ${r.T.voc.toFixed(0)} | total ${(r.T.total / 1000).toFixed(2)} s | áudio ${r.seg.toFixed(2)} s | RTF ${r.rtf.toFixed(2)}` +
+              (r.ruim ? ' | AVISO: NaN na saída' : '') + (r.pico < 0.01 ? ' | AVISO: áudio mudo' : ''));
+        if (i === 1) {
+          resumo[passos] = r;
+          $('a' + passos).src = URL.createObjectURL(wavBlob(r.pcm, r.sr));
+        }
+      }
+    }
+    const nota = (r) => (r < 0.6 ? 'ÓTIMO' : r < 1 ? 'serve' : 'NÃO resolve');
+    $('veredito').textContent = [
+      `Supertonic 3 | versão: ${variante} | ep: ${ep}${ep === 'wasm' ? ' | threads: ' + threads : ''}`,
+      `2 passos: RTF ${resumo[2].rtf.toFixed(2)}  (${nota(resumo[2].rtf)})`,
+      `5 passos: RTF ${resumo[5].rtf.toFixed(2)}  (${nota(resumo[5].rtf)})`,
+      'Piper hoje neste celular: RTF 1,57',
+      'Ouça os dois áudios abaixo e me diga se a voz está boa.',
+    ].join('\n');
+    status('terminou');
+  } catch (e) {
+    logar('ERRO: ' + e.message);
+    $('veredito').textContent = 'ERRO: ' + e.message + '\n(tire esta foto e me mande)';
+    status('erro');
+  } finally {
+    for (const s of sessoes) { try { await s.release(); } catch {} }
+    ocupado = false; $('bCpu').disabled = $('bGpu').disabled = false;
+  }
+}
+
+$('info').textContent = [
+  'navigator.gpu: ' + (navigator.gpu ? 'SIM' : 'NÃO'),
+  'crossOriginIsolated: ' + (crossOriginIsolated ? 'SIM' : 'NÃO'),
+  'núcleos: ' + navigator.hardwareConcurrency + ' | memória: ' + (navigator.deviceMemory || '?') + ' GB',
+  'threads (CPU): ' + threads,
+].join('\n');
+$('bCpu').onclick = () => testar('wasm');
+$('bGpu').onclick = () => testar('webgpu');
+</script>
+</body>
+</html>
