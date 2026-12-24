@@ -19,10 +19,20 @@ const garantir=(id,cb)=>{if(baixadas.includes(id))return Promise.resolve();(cbs[
 const aparelho=()=>speechSynthesis.getVoices().filter(v=>/^(pt|en|es)/.test(v.lang));
 const rotulo=()=>{$('vozNome').textContent=VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'Voz'};
 const resumoVoz=()=>`${baixadas.filter(x=>x in VOZES).length} de ${Object.keys(VOZES).length} baixadas · em uso: ${VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'—'}`;
+/* voz do aparelho para o idioma: prefere as que funcionam no próprio aparelho (instantâneas, sem rede) */
+const melhorAparelho=lg=>aparelho().filter(v=>v.lang.startsWith(lg)).sort((a,b)=>(b.localService===true)-(a.localService===true))[0]?.voiceURI||null;
+/* modo da voz padrão: 'aparelho' ou 'natural' */
+const modoAtual=()=>(voz in VOZES?'natural':'aparelho');
+function usarModo(m){
+ const lg=livro?.lang||'pt';
+ if(m==='aparelho'){const id=melhorAparelho(lg);if(id)setVoz(id);else aviso('Este aparelho não tem voz instalada para este idioma',2600);return}
+ const id=Object.keys(VOZES).find(x=>VOZES[x].l===lg&&baixadas.includes(x))||Object.keys(VOZES).find(x=>VOZES[x].l===lg)||'pt_BR-faber-medium';
+ setVoz(id);
+}
 function escolherVoz(forcar){
  const lg=livro?.lang||'pt',ap=aparelho(),lingua=v=>VOZES[v]?.l||ap.find(x=>x.voiceURI===v)?.lang.slice(0,2),existe=v=>v in VOZES||ap.some(x=>x.voiceURI===v);
  let esc=localStorage.voz;
- if(!existe(esc)||(forcar&&livro&&lingua(esc)!==lg))esc=Object.keys(VOZES).find(id=>VOZES[id].l===lg&&baixadas.includes(id))||ap.find(v=>v.lang.startsWith(lg))?.voiceURI||Object.keys(VOZES).find(id=>VOZES[id].l===lg)||esc;
+ if(!existe(esc)||(forcar&&livro&&lingua(esc)!==lg))esc=melhorAparelho(lg)||Object.keys(VOZES).find(id=>VOZES[id].l===lg&&baixadas.includes(id))||Object.keys(VOZES).find(id=>VOZES[id].l===lg)||esc;
  voz=esc||'pt_BR-faber-medium';rotulo();refrescar();agendarPre();
 }
 function setVoz(id){voz=id;localStorage.voz=id;prox=new Map();rotulo();refrescar();agendarPre();if(tocando)falar()}

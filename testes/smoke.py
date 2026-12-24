@@ -17,6 +17,8 @@ def checar(nome, ok, detalhe=""):
 
 async def abrir(b, idioma):
     pg = await b.new_page(viewport={"width": 390, "height": 844})
+    # a introdução do primeiro acesso já foi vista (ela tem o próprio teste abaixo, se houver)
+    await pg.add_init_script("try{localStorage.introOk='1'}catch(e){}")
     erros = []
     pg.on("pageerror", lambda e: erros.append(str(e)[:150]))
     await pg.goto(URL)

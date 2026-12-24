@@ -19,7 +19,6 @@ jobs:
           B=https://huggingface.co/diffusionstudio/piper-voices/resolve/main
           for v in \
             pt/pt_BR/faber/medium/pt_BR-faber-medium \
-            pt/pt_BR/edresson/low/pt_BR-edresson-low \
             en/en_US/hfc_female/medium/en_US-hfc_female-medium \
             en/en_US/ryan/medium/en_US-ryan-medium \
             en/en_US/lessac/medium/en_US-lessac-medium \

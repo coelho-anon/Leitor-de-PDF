@@ -5575,38 +5575,6 @@ const voices_static = {
       "pl-mls_6892-low"
     ]
   },
-  "pt_BR-edresson-low": {
-    key: "pt_BR-edresson-low",
-    name: "edresson",
-    language: {
-      code: "pt_BR",
-      family: "pt",
-      region: "BR",
-      name_native: "Português",
-      name_english: "Portuguese",
-      country_english: "Brazil"
-    },
-    quality: "low",
-    num_speakers: 1,
-    speaker_id_map: {},
-    files: {
-      "pt/pt_BR/edresson/low/pt_BR-edresson-low.onnx": {
-        size_bytes: 63104526,
-        md5_digest: "53e365c040dd07890fe1855b64c7cc58"
-      },
-      "pt/pt_BR/edresson/low/pt_BR-edresson-low.onnx.json": {
-        size_bytes: 4168,
-        md5_digest: "806966b457e27c01d9b8eed2bc76a185"
-      },
-      "pt/pt_BR/edresson/low/MODEL_CARD": {
-        size_bytes: 283,
-        md5_digest: "62cde47b9a3214109e601f90eeadea11"
-      }
-    },
-    aliases: [
-      "pt-br-edresson-low"
-    ]
-  },
   "pt_BR-faber-medium": {
     key: "pt_BR-faber-medium",
     name: "faber",

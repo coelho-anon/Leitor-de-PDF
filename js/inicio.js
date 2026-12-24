@@ -98,7 +98,7 @@ function montaAjustes(){montaIdiomas();const t=TEMAS[localStorage.tema]?localSto
 async function abrirAjustes(){
  montaAjustes();
  $('vsub').textContent=resumoVoz();
- $('cfgVozes').replaceChildren(painel());
+ $('cfgVozes').replaceChildren(vozPadraoCartoes(),painel(()=>{atualizaVozPadrao();$('vsub').textContent=resumoVoz()}));atualizaVozPadrao();
  $('cfgVels').replaceChildren(...[.75,1,1.25,1.5,2].map(v=>{const b=el('button',v+'x',()=>setVel(v),'chip'+(v===vel?' on':''));b.dataset.v=v;b.setAttribute('aria-pressed',v===vel);return b}));
  estante.abertoB=true;
  $('dAj').showModal();
@@ -131,5 +131,5 @@ $('crMin').onclick=()=>{if(CR.fixo)return;CR.exp=false;crSalva();crVisual()};
 $('crPin').onclick=()=>{CR.fixo=!CR.fixo;if(CR.fixo)CR.exp=true;crSalva();crVisual()};
 setInterval(()=>{if(!CR.run)return;crTxt();if(Date.now()-CR.seen>10000){CR.seen=Date.now();crSalva()}},250);
 aplicarTema();aplicarFonte();crVisual();
-escolherVoz();estante().finally(()=>setTimeout(migrarTudo,300));
+escolherVoz();estante().finally(()=>{setTimeout(migrarTudo,300);if(!introOk())setTimeout(abrirTour,500)});
 pedir({lista:true}).then(l=>baixadas=l).catch(()=>{}).finally(()=>{vozesPronto=true;escolherVoz()});
