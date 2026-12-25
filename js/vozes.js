@@ -18,7 +18,7 @@ const garantir=(id,cb)=>{if(baixadas.includes(id))return Promise.resolve();(cbs[
  return baixando[id]??=pedir({baixar:true,voz:id},p=>cbs[id]?.forEach(f=>f?.(p))).then(()=>{baixadas.push(id);navigator.storage?.persist?.();atualizarArmazenamento();guardarMotor()}).finally(()=>{delete baixando[id];delete cbs[id]})};
 const aparelho=()=>speechSynthesis.getVoices().filter(v=>/^(pt|en|es)/.test(v.lang));
 const rotulo=()=>{$('vozNome').textContent=VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'Voz'};
-const resumoVoz=()=>`${baixadas.filter(x=>x in VOZES).length} de ${Object.keys(VOZES).length} baixadas · em uso: ${VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'—'}`;
+const resumoVoz=()=>VOZES[voz]?.n||aparelho().find(v=>v.voiceURI===voz)?.name||'—';
 /* voz do aparelho para o idioma: prefere as que funcionam no próprio aparelho (instantâneas, sem rede) */
 const melhorAparelho=lg=>aparelho().filter(v=>v.lang.startsWith(lg)).sort((a,b)=>(b.localService===true)-(a.localService===true))[0]?.voiceURI||null;
 /* modo da voz padrão: 'aparelho' ou 'natural' */

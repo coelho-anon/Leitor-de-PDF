@@ -34,17 +34,16 @@ async def testar(b):
         checar(f"abre sem erros ({idi})", not erros, "; ".join(erros))
         await pg.close()
 
-    # 2. configurações: cada categoria abre inteira e só uma por vez
+    # 2. configurações: cada categoria abre uma tela própria e volta para a lista
     pg, erros = await abrir(b, "pt")
     await pg.click("#ajustes"); await pg.wait_for_timeout(900)
-    n = await pg.evaluate("document.querySelectorAll('#dAj details.cfg').length")
-    checar("configurações têm 6 categorias", n == 6, str(n))
-    for i in range(n):
-        await pg.locator("#dAj details.cfg summary").nth(i).click()
-        await pg.wait_for_timeout(500)
-        r = await pg.evaluate("""(i)=>{const ds=[...document.querySelectorAll('#dAj details.cfg')];const d=ds[i];const c=d.querySelector('.cfg-c');
-          return {abertos:ds.filter(x=>x.open).length,cortado:c.clientHeight<c.scrollHeight,nome:d.querySelector('b').textContent}}""", i)
-        checar(f"categoria '{r['nome']}' abre sem cortar", not r["cortado"] and r["abertos"] == 1, str(r))
+    ids = await pg.evaluate("[...document.querySelectorAll('#dAj [data-ir]')].map(x=>x.dataset.ir)")
+    checar("configurações têm 5 categorias", len(ids) == 5, str(ids))
+    for k in ids:
+        await pg.click(f"#dAj [data-ir='{k}']"); await pg.wait_for_timeout(600)
+        x = await pg.evaluate("(k)=>Math.round(document.querySelector(`[data-tela='${k}']`).getBoundingClientRect().x)", k)
+        checar(f"tela '{k}' abre", x == 0, str(x))
+        await pg.click(f"#dAj [data-tela='{k}'] [data-volta]"); await pg.wait_for_timeout(600)
     await pg.close()
 
     # 3. armazenamento aparece direto na categoria (sem cartão aninhado)
@@ -85,7 +84,7 @@ async def testar(b):
         await pg.evaluate("""()=>{window.__bkp=null;window.showSaveFilePicker=async()=>({createWritable:async()=>({
           write:async f=>{window.__bkp=await f.text()},close:async()=>{}})})}""")
         await pg.click("#ajustes"); await pg.wait_for_timeout(900)
-        await pg.locator("#dAj details.cfg summary").nth(4).click()  # categoria de armazenamento
+        await pg.click("#dAj [data-ir='arm']")
         await pg.wait_for_timeout(500)
         await pg.locator("button", has_text="Exportar").first.click()
         await pg.wait_for_timeout(3000)

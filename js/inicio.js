@@ -92,23 +92,39 @@ const FONTES={literata:{n:'Literata',f:'Literata,Georgia,serif'},georgia:{n:'Geo
 const CHAVES_TEMA=['--bg','--card','--ink','--soft','--line','--ac','--ac2','--tom',...Object.keys(PAL_CLARO)];
 function aplicarTema(){const id=TEMAS[localStorage.tema]?localStorage.tema:'padrao',st=document.documentElement.style;CHAVES_TEMA.forEach(k=>st.removeProperty(k));const v=TEMAS[id].v||{};for(const k in v)st.setProperty(k,v[k])}
 function aplicarFonte(){const id=FONTES[localStorage.fonte]?localStorage.fonte:'literata';document.documentElement.style.setProperty('--fonte-leitura',FONTES[id].f)}
-function montaAjustes(){montaIdiomas();const t=TEMAS[localStorage.tema]?localStorage.tema:'padrao',f=FONTES[localStorage.fonte]?localStorage.fonte:'literata';
+function montaAjustes(){montaIdiomas();atualizaResumos();const t=TEMAS[localStorage.tema]?localStorage.tema:'padrao',f=FONTES[localStorage.fonte]?localStorage.fonte:'literata';
  $('ajTemas').replaceChildren(...Object.entries(TEMAS).map(([id,x])=>{const b=el('button','',()=>{try{localStorage.tema=id}catch{}aplicarTema();montaAjustes()},'aj-tema'+(id===t?' on':''));const sw=el('span','',0,'aj-sw');sw.style.setProperty('--a',x.v?.['--bg']||'#faf8f5');sw.style.setProperty('--b',x.v?.['--ac']||'#5a4ee0');b.append(sw,el('b',x.n));b.setAttribute('aria-pressed',id===t);return b}));
  $('ajFontes').replaceChildren(...Object.entries(FONTES).map(([id,x])=>{const b=el('button','',()=>{try{localStorage.fonte=id}catch{}aplicarFonte();montaAjustes()},'aj-fonte'+(id===f?' on':''));b.style.fontFamily=x.f;b.textContent='Aa · '+x.n;b.setAttribute('aria-pressed',id===f);return b}))}
+/* linhas das configurações mostram o valor atual */
+function atualizaResumos(){
+ const t=TEMAS[localStorage.tema]?localStorage.tema:'padrao',f=FONTES[localStorage.fonte]?localStorage.fonte:'literata';
+ $('vsub').textContent=resumoVoz();$('velSub').textContent=vel+'x';
+ $('temaSub').textContent=traduzir(TEMAS[t].n)+' · '+FONTES[f].n;
+}
+/* cada categoria é uma tela que desliza por cima da lista */
+function telaCfg(id){
+ document.querySelectorAll('#dAj .cfg-tela.filha').forEach(x=>{const on=x.dataset.tela===id;x.classList.toggle('on',on);x.inert=!on;if(on)x.scrollTop=0});
+ $('cfgMain').classList.toggle('atras',!!id);$('cfgMain').inert=!!id;
+ if(!id){atualizaResumos();pararAmostra()}
+}
+document.querySelectorAll('#dAj [data-ir]').forEach(b=>b.onclick=()=>telaCfg(b.dataset.ir));
+document.querySelectorAll('#dAj [data-volta]').forEach(b=>b.onclick=()=>telaCfg());
+$('dAj').addEventListener('cancel',e=>{if(document.querySelector('#dAj .cfg-tela.filha.on')){e.preventDefault();telaCfg()}});
+$('dAj').addEventListener('close',pararAmostra);
 async function abrirAjustes(){
+ telaCfg();
  montaAjustes();
- $('vsub').textContent=resumoVoz();
- $('cfgVozes').replaceChildren(vozPadraoCartoes(),painel(()=>{atualizaVozPadrao();$('vsub').textContent=resumoVoz()}));atualizaVozPadrao();
+ $('cfgVozes').replaceChildren(vozPadraoCartoes(),painel(()=>{atualizaVozPadrao();atualizaResumos()}));atualizaVozPadrao();
  $('cfgVels').replaceChildren(...[.75,1,1.25,1.5,2].map(v=>{const b=el('button',v+'x',()=>setVel(v),'chip'+(v===vel?' on':''));b.dataset.v=v;b.setAttribute('aria-pressed',v===vel);return b}));
  estante.abertoB=true;
  $('dAj').showModal();
  const todos=await op('readonly',s=>s.getAll());
  {const cartao=cartaoArmazenamento(todos);$('cfgArm').replaceChildren(...cartao.querySelector('.corpo').childNodes)}
- atualizarArmazenamento();
+ await atualizarArmazenamento();
+ const usado=document.querySelector('#armUsado')?.textContent;$('armSub').textContent=usado&&usado!=='—'?usado:'';
 }
 $('ajustes').onclick=abrirAjustes;
-/* As categorias podem ser abertas independentemente; o scroll permanece na tela de configurações. */
-$('ajRestaurar').onclick=()=>{try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
+$('ajRestaurar').onclick=()=>{if(!confirm('Voltar tema e fonte ao padrão?'))return;try{localStorage.removeItem('tema');localStorage.removeItem('fonte')}catch{}aplicarTema();aplicarFonte();montaAjustes();aviso('Configurações restauradas')};
 const CR={run:false,base:0,ini:0,fixo:false,exp:false,seen:0};
 try{Object.assign(CR,JSON.parse(localStorage.crono||'{}'))}catch{}
 if(CR.run){CR.base+=Math.max(0,(CR.seen||CR.ini)-CR.ini);CR.run=false}
