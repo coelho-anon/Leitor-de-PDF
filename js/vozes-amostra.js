@@ -41,7 +41,7 @@ const bandeira=lg=>{const s=el('span','',0,'bandeira');s.innerHTML=BANDEIRAS[lg]
 const regiao=l=>{const r=(l.split(/[-_]/)[1]||'').toUpperCase();try{return r?new Intl.DisplayNames([IDIOMAS[IDIOMA]],{type:'region'}).of(r):LANG[l.slice(0,2)]}catch{return l}};
 const itemAparelho=v=>({id:v.voiceURI,nome:v.name,sub:v.lang,ap:true,desc:regiao(v.lang)+(v.localService?' · sem internet':' · usa internet')});
 function painel(aoEscolher){
- const box=el('div'),abas=el('div','',0,'vtabs'),ind=el('span','',0,'ind'),lista=el('div','',0,'vlista'),btns={},cache=new Map();const atual=el('div','',0,'atual');box.append(atual,abas,lista);let aba=null,chave='',tr=0,sigAtual='';
+ const box=el('div'),abas=el('div','',0,'vtabs'),ind=el('span','',0,'ind'),lista=el('div','',0,'vlista'),btns={},cache=new Map();const atual=el('div','',0,'voz-atual');box.append(atual,abas,lista);let aba=null,chave='',tr=0,sigAtual='';
  const grupos=new Map(),abertos=new Set([livro?.lang||'pt']);
  /* a voz em uso fica sempre no topo, em destaque */
  const pintaAtual=()=>{
